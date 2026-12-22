@@ -13,7 +13,7 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
@@ -22,6 +22,7 @@ function merge(a, b) {
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
   for (const k of ['read', 'talk', 'found', 'path', 'sung']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
+  o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
   return o;
 }
@@ -154,7 +155,7 @@ function cheer(title, next, label = 'つぎへ') {
   const d = document.createElement('div'); d.className = 'pop'; d.setAttribute('role', 'dialog');
   const newOnes = BADGES.filter(b => !S.badges[b[0]] && b[3](S));
   newOnes.forEach(b => S.badges[b[0]] = today()); if (newOnes.length) save();
-  d.innerHTML = `<div>${newOnes.length ? `<div class="row" style="margin:0">${newOnes.map(b => `<div class="medal"><img src="${src(b[2])}" alt=""></div>`).join('')}</div><h1>${newOnes.map(b => b[1]).join('<br>')}</h1><p>バッジを もらったよ！</p>` : `${heroSvg('cheer', 'jump')}<h1>${title}</h1>`}<button class="big sun">${label} ${I('next')}</button></div>`;
+  d.innerHTML = `<div>${newOnes.length ? `<div class="row" style="margin:0">${newOnes.map(b => `<div class="medal"><img src="${src(b[2])}" alt=""></div>`).join('')}</div><h1>${newOnes.map(b => b[1]).join('<br>')}</h1><p>バッジを もらったよ！</p>` : `${meSvg('cheer', 'jump')}<h1>${title}</h1>`}<button class="big sun">${label} ${I('next')}</button></div>`;
   document.body.append(d); const b = $('button', d); b.focus(); keys = { ' ': () => b.click(), Enter: () => b.click() };
   speak(newOnes.length ? 'すごい！バッジをもらったよ！' : title.replace(/ /g, ''));
   b.onclick = () => { d.remove(); document.querySelectorAll('.bit').forEach(x => x.remove()); next(); };
@@ -167,10 +168,11 @@ function confetti() {
   }
 }
 
+const meSvg = (pose, move) => dressed(S.look, () => heroSvg(pose, move)); // him, in the clothes he chose
 /* start page: the first click also lets the browser play sound */
 screens.start = () => {
   keys = { ' ': act.begin, Enter: act.begin };
-  return `<section class="start">${scene({ who: ['cheer', 600, 'jump'], one: [450, 'hop'], ichigo: [705, 'bob'], props: [['1f980', 880, 510, 56, 'side'], ['1f41a', 330, 525, 42]], cam: [600, 1.02] }, 'beach')}
+  return `<section class="start">${dressed(S.look, () => scene({ who: ['cheer', 600, 'jump'], one: [450, 'hop'], ichigo: [705, 'bob'], props: [['1f980', 880, 510, 56, 'side'], ['1f41a', 330, 525, 42]], cam: [600, 1.02] }, 'beach'))}
     <div class="title"><h1>Tちゃんと よもう</h1><button class="big" data-a="begin">${Object.keys(S.path).length ? 'つづきから' : 'はじめる'} ${I('next')}</button></div>
     <button class="adults" data-a="go" data-v="parent">Grown-ups</button></section>`;
 };
@@ -193,6 +195,7 @@ screens.home = () => {
   const cur = nodeAt(), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
   const line = a => a.map((n, i) => i ? `C${a[i - 1].x} ${a[i - 1].y + 60} ${n.x} ${n.y - 60} ${n.x} ${n.y}` : `M${n.x} ${n.y}`).join('');
+  const pal = ITEMS.find(x => x[0] === S.look.with);
   const waiting = at.li >= openStories() && !S.all && !S.path[at.id];
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
@@ -202,16 +205,16 @@ screens.home = () => {
     const eye = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '80px' });
     document.querySelectorAll('.land').forEach(x => eye.observe(x));
     if (arg.fresh) { arg.fresh = 0; scrollTo(0, Math.max(0, $('.map').offsetTop + at.y - innerHeight * .55)); }
-    if (from !== at) { t.style.left = at.x + '%'; t.style.top = at.y + 'px'; $('.hero', t).classList.add('walk'); setTimeout(() => $('.hero', t)?.classList.remove('walk'), 1500); arg.from = null; }
+    if (from !== at) { t.style.left = at.x + '%'; t.style.top = at.y + 'px'; const svg = $('svg', t), rest = svg.innerHTML; svg.innerHTML = `<g ${at.x < from.x ? 'transform="translate(240 0) scale(-1 1)"' : ''}>${dressed(S.look, () => S.look.with === 'bike' ? hero('point', 'walk fast', 'bike') : hero('run', 'walk'))}</g>`; t.classList.add('going'); setTimeout(() => { t.classList.remove('going'); if (svg.isConnected) svg.innerHTML = rest; }, 1500); // on his bike if he chose it, otherwise on foot
+      arg.from = null; }
   }, 60);
-  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}</nav>
-  <section class="map" style="height:${mapH}px">${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px;background:${l.color}">
-      ${i ? `<svg class="edge" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V20Q150-10 300 20T600 20T900 20T1200 20V40Z" fill="${l.color}"/></svg>` : ''}
+  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}${place('kigae', '1f381', 'きせかえ')}</nav>
+  <section class="map" style="height:${mapH}px">${LANDS.map(floorArt).join('')}${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px">
       ${scenery(l, i)}
-      <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<span>${I('star')}</span>` : ''}</h2></div>`).join('')}
+      <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<em>${I('star')}</em>` : ''}</h2></div>`).join('')}
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
-    <div class="walker" style="left:${from.x}%;top:${from.y}px">${heroSvg(waiting ? 'wave' : 'peace')}${waiting ? '<p>また あした！</p>' : ''}</div></section>
+    <div class="walker" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p>' : ''}</div></section>
   <div class="grown"><button data-a="go" data-v="parent">Grown-ups</button></div>`;
 };
 // Every so often he does something silly on the path, never the same thing twice running.
@@ -222,9 +225,9 @@ function antics(first) {
   anticTimer = setTimeout(() => {
     const el = $('.walker svg'); if (view !== 'home' || !el) return;
     if (document.hidden) return antics();
-    const k = lastAntic = pick(Object.keys(ANTICS).filter(k => k !== lastAntic && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
-    el.innerHTML = ANTICS[k][1](); el.dataset.antic = k;
-    anticTimer = setTimeout(() => { if (el.isConnected) { el.innerHTML = rest; delete el.dataset.antic; } antics(); }, ANTICS[k][0]);
+    const k = lastAntic = pick(Object.keys(ANTICS).filter(k => k !== lastAntic && (k !== 'bike' || S.look.with === 'bike') && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
+    el.innerHTML = dressed(S.look, ANTICS[k][1]); el.dataset.antic = k; $('.walker').classList.toggle('riding', k === 'bike');
+    anticTimer = setTimeout(() => { if (el.isConnected) { el.innerHTML = rest; delete el.dataset.antic; $('.walker').classList.remove('riding'); } antics(); }, ANTICS[k][0]);
   }, first ? 3000 : 5000 + Math.random() * 7000);
 }
 act.walkon = () => { const i = nodeAt(); if (nodeOpen(i)) act.node(i); };
@@ -245,8 +248,25 @@ act.node = i => {
 function finish(title, to) {
   const id = arg.node; if (!id) return cheer(title, () => go(to));
   const again = S.path[id]; S.path[id] = 1; save();
-  cheer(id.endsWith('-end') && !again ? LANDS.find(l => id.startsWith(l.story)).s.title.replace('^', '') + ' クリア！' : title, () => go('home', { from: again ? null : id }));
+  const gifts = again || !id.endsWith('-end') ? [] : ITEMS.filter(x => id === x[4] + '-end').map(x => x[0]);
+  cheer(id.endsWith('-end') && !again ? LANDS.find(l => id.startsWith(l.story)).s.title.replace('^', '') + ' クリア！' : title, () => gifts.length ? go('kigae', { gifts, back: id }) : go('home', { from: again ? null : id }));
 }
+
+/* presents: dress up, and choose who walks along */
+const palArt = x => `<div class="pal pal-${x[0]}"><img src="${src(x[3])}" alt="${x[1]}"></div>`;
+const owned = x => S.all || S.path[x[4] + '-end'];
+const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', with: 'いっしょに あるく' };
+const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 -72 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
+screens.kigae = () => {
+  const gifts = arg.gifts || [], pal = ITEMS.find(x => x[0] === S.look.with);
+  const next = () => act.dressed(); keys = { ' ': next, Enter: next };
+  return head(gifts.length ? 'プレゼントを もらったよ！' : 'きせかえ') + `<div class="wrap closet"><div class="mirror">${meSvg(gifts.length ? 'cheer' : 'peace')}${pal ? palArt(pal) : ''}<button class="big" data-a="dressed">できた！ ${I('next')}</button></div>
+    <div>${Object.entries(SLOTS).map(([k, t]) => { const list = ITEMS.filter(x => x[2] === k).sort((a, b) => gifts.includes(b[0]) - gifts.includes(a[0])); return `<h2>${t}</h2><div class="rackrow">${list.map(x => owned(x)
+      ? `<button class="hang ${S.look[k] === x[0] ? 'on' : ''} ${gifts.includes(x[0]) ? 'gift' : ''}" data-a="put" data-v="${x[0]}" aria-pressed="${S.look[k] === x[0]}">${itemArt(x)}<span>${x[1]}</span></button>`
+      : `<button class="hang" disabled aria-label="まだ">${itemArt(x)}<span><img src="${src(STORIES.find(s => s.id === x[4]).pic)}" alt="">${markup(STORIES.find(s => s.id === x[4]).title)}</span></button>`).join('')}</div>`; }).join('')}</div></div>`;
+};
+act.put = id => { const x = ITEMS.find(i => i[0] === id), y = scrollY; tap(); S.look = { ...S.look, [x[2]]: S.look[x[2]] === id ? '' : id }; save(); show(); scrollTo(0, y); speak(x[1].replace(/ /g, '')); };
+act.dressed = () => { tap(); go('home', { from: arg.back || null }); };
 
 screens.shelf = () => { const n = openStories(); return head('おはなし') + `<div class="wrap levels">${STORIES.map((s, i) => `<button class="card" data-a="story" data-v="${s.id}" ${i < n ? '' : 'disabled'}><img src="${src(s.pic)}" alt=""><span>${i < n ? markup(s.title) : 'また あした'}</span><span class="dots">${[1, 2, 3].map(k => `<i class="${(S.read[s.id] || 0) >= k ? 'star' : ''}"></i>`).join('')}</span></button>`).join('')}</div>`; };
 
@@ -281,7 +301,7 @@ act.answer = async (v, el) => {
 };
 screens.chat = () => {
   if (!arg.s) arg = { s: STORIES[0] }; const t = arg.s.talk;
-  return head('おうちの ひとと はなそう', 'shelf') + `<div class="wrap game"><div class="duo">${heroSvg('wave', 'talk')}<p class="bub">${markup(t.ask)}</p></div><button class="big sun" data-a="askhear">${I('play')} きく</button><p class="bub" style="border-style:dashed">${t.frame}</p><button class="big" data-a="chatted">${I('ok')} はなした！</button></div>`;
+  return head('おうちの ひとと はなそう', 'shelf') + `<div class="wrap game"><div class="duo">${meSvg('wave', 'talk')}<p class="bub">${markup(t.ask)}</p></div><button class="big sun" data-a="askhear">${I('play')} きく</button><p class="bub" style="border-style:dashed">${t.frame}</p><button class="big" data-a="chatted">${I('ok')} はなした！</button></div>`;
 };
 act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
@@ -448,7 +468,7 @@ screens.scene = () => {
   if (!arg.s) { view = 'talk'; return screens.talk(); }
   const [them, good, silly] = arg.s.turns[arg.n]; arg.o ||= shuffle([good, silly]);
   return head(arg.s.title, 'talk') + `<div class="wrap game"><div class="duo"><img src="${src(arg.s.who)}" alt=""><p class="bub">${markup(them)}</p><button class="big sun" data-a="them" aria-label="きく">${I('play')}</button></div>
-    ${arg.said ? `<div class="duo">${heroSvg('wave', 'talk')}<p class="bub">${good}</p></div><h2>いっしょに いってみよう！</h2><div class="row"><button class="big sun" data-a="mine">${I('play')} きく</button><button class="big" data-a="said">${I('ok')} いえた！</button></div>`
+    ${arg.said ? `<div class="duo">${meSvg('wave', 'talk')}<p class="bub">${good}</p></div><h2>いっしょに いってみよう！</h2><div class="row"><button class="big sun" data-a="mine">${I('play')} きく</button><button class="big" data-a="said">${I('ok')} いえた！</button></div>`
       : `<h2>なんて いう？</h2><div class="opts">${arg.o.map(t => `<button class="opt say" data-a="reply" data-v="${t}">${t}</button>`).join('')}</div>`}</div>`;
 };
 act.them = () => speak(plain2(arg.s.turns[arg.n][0]));

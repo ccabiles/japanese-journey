@@ -120,6 +120,19 @@ const STORIES = [
     q: { t: 'いぬ^は なにが すきですか？', a: '26bd', o: [['1f34e', 'りんご'], ['1f4d6', 'ほん'], ['26bd', 'ボール']] },
     talk: { ask: 'どんな どうぶつが すき？', say: 'どんな動物が好き？', frame: '＿＿＿が すき！', en: 'What animal do you like?' } },
 
+  { id: 'bike', title: 'きいろい バイク', pic: 'bike', kanji: '黄', bg: 'park', en: 'The yellow push bike (no pedals)',
+    pages: [
+      { t: 'Tちゃんの バイクです。 {黄色|きいろ}いよ！', say: 'ティーちゃんの、バイクです。黄色いよ！', en: "This is T-chan's bike. It's yellow!", who: ['point', 340], props: [['bike', 560, 290, 290]] },
+      { t: 'あしで けって、 ビューン！', say: '足で、けって、ビューン！', en: 'Kick with your feet and... zoom!', who: ['point', 520, 'walk', 'bike'], top: [['dash', 230, 330, 150, 'side']] },
+      { t: 'かめさんを ぬいた！ はやい！', say: '亀さんを、ぬいた！速い！', en: 'He passed the turtle! So fast!', who: ['point', 700, 'walk', 'bike'], props: [['1f422', 330, 470, 92, 'side', 1]], top: [['dash', 440, 330, 130, 'side']] },
+      { t: 'いぬさんも ぬいた！ はやい、 はやい！', say: '犬さんも、ぬいた！速い、速い！', en: 'He passed the dog too! So, so fast!', who: ['point', 860, 'walk', 'bike'], dog: [330, 390, 'run'] },
+      { t: 'あれ？ いちごさんに ぬかれた！', say: 'あれ？いちごさんに、ぬかれた！', en: 'Huh? Ichigo-san passed us!', who: ['point', 340, 'walk', 'bike'], props: [['board', 748, 410, 150, 'side']], ichigo: [820, 'side', 512, .36], top: [['dash', 600, 440, 110, 'side']] },
+      { t: '「まってー！」 いちごさん^は とまらない！', say: '待ってー！いちごさんは、止まらない！', en: '"Wait!" Ichigo-san will not stop!', who: ['cheer', 260, 'run'], props: [['board', 888, 410, 150, 'side']], ichigo: [960, 'side', 512, .36], top: [['dash', 740, 440, 110, 'side']] },
+      { t: 'ゴール！ いちごさんが {一|いち}ばん！', say: 'ゴール！いちごさんが、一番！', en: 'Finish! Ichigo-san came first!', who: ['cheer', 300, 'jump'], close: 0, props: [['1f3c1', 860, 250, 280, 'swing'], ['board', 612, 352, 236]], ichigo: [730, 'bob', 508, .6], top: [['1f3c6', 640, 270, 110, 'hop']] }
+    ],
+    q: { t: 'だれが {一|いち}ばん？', a: 'ichigo', o: [['1f422', 'かめ'], ['ichigo', 'いちごさん'], ['1f415', 'いぬ']] },
+    talk: { ask: 'バイクで どこに いきたい？', say: 'バイクで、どこに行きたい？', frame: '＿＿＿に いきたい！', en: 'Where do you want to go on your bike? (こうえん, うみ, おみせ...)' } },
+
   { id: 'zoo', title: 'どうぶつえん', pic: '1f418', kanji: '鳥', bg: 'savanna', en: 'The zoo',
     pages: [
       { t: 'どうぶつえんに きました！', say: '動物園に、来ました！', en: 'We came to the zoo!', bg: 'park', who: ['cheer', 330, 'jump'], props: [['1f418', 570, 330, 210, 'side'], ['1f992', 800, 260, 270, 'bob']] },
@@ -157,6 +170,19 @@ const STORIES = [
     ],
     q: { t: 'なにを つくりましたか？', a: '1f359', o: [['1f370', 'ケーキ'], ['1f359', 'おにぎり'], ['1f35e', 'パン']] },
     talk: { ask: 'なにを つくりたい？', say: '何を作りたい？', frame: '＿＿＿を つくりたい！', en: 'What do you want to cook? A good one to ask while cooking together.' } },
+
+  { id: 'oyatsu', title: 'おやつの じかん', pic: '1f353', kanji: '大', bg: 'park', en: 'Snack time',
+    pages: [
+      { t: 'おやつの じかんです。 やったー！', say: 'おやつの時間です。やったー！', en: "It's snack time. Hooray!", who: ['cheer', 320, 'jump'], props: [['1f369', 570, 420, 130, 'hop'], ['1f36a', 740, 420, 130, 'hop'], ['1f36e', 910, 420, 130, 'hop']] },
+      { t: 'りんご、 バナナ、 ぶどう。 ぜんぶ すき！', say: 'りんご、バナナ、ぶどう。全部好き！', en: 'Apple, banana, grapes. I like them all!', who: ['cheer', 300], props: [['1f34e', 540, 400, 150, 'bob'], ['1f34c', 740, 400, 150, 'bob'], ['1f347', 940, 400, 150, 'bob']] },
+      { t: '{大|おお}きい すいか！ もぐもぐ。', say: '大きいすいか！もぐもぐ。', en: 'A big watermelon! Munch, munch.', who: ['cheer', 300], props: [['1f349', 580, 190, 360, 'side']] },
+      { t: '{小|ちい}さい いちご！ あーん！', say: '小さい、いちご！あーん！', en: 'A small strawberry! Open wide!', who: ['point', 400], props: [['1f353', 590, 415, 70, 'bob']], cam: [480, 1.25] },
+      { t: '「いちごさんも あーん！」 「えっ？」', say: 'いちごさんも、あーん！えっ？', en: '"Ichigo-san, open wide too!" "What?" (Ichigo means strawberry, so it sounds like he might be eaten!)', who: ['point', 400], ichigo: [640, 'shiver'], cam: [480, 1.25] },
+      { t: '「わたしを たべないで！」 ぴゅーん！', say: 'わたしを、食べないで！ぴゅーん！', en: '"Don\'t eat me!" Zoom! (He runs away.)', who: ['wave', 300], ichigo: [900, 'run', 556, .5], top: [['dash', 640, 420, 130, 'side']] },
+      { t: 'いちごさんが いちごを ぜんぶ たべた！', say: 'いちごさんが、いちごを、全部食べた！', en: 'Ichigo-san ate all the strawberries!', close: 1, ichigo: [430, 250, 1.15, 'puff'], props: [['1f353', 300, 470, 80, 'hop'], ['1f353', 860, 470, 80, 'hop']] }
+    ],
+    q: { t: 'いちごさん^は なにを たべた？', a: '1f353', o: [['1f349', 'すいか'], ['1f34c', 'バナナ'], ['1f353', 'いちご']] },
+    talk: { ask: 'おやつ^は なにが いい？', say: 'おやつは、何がいい？', frame: '＿＿＿が いい！', en: 'What would you like for a snack? (バナナ, クッキー, おせんべい...)' } },
 
   { id: 'yama', title: 'やまのぼり', pic: '26f0', kanji: '山', bg: 'mountain', en: 'Climbing a mountain',
     pages: [
@@ -244,12 +270,13 @@ const LEVELS = [
   { name: 'かたちの ことば', en: 'Shape words', free: 1, words: [['まる', 'maru'], ['さんかく', 'sankaku'], ['しかく', 'shikaku'], ['ながしかく', 'nagashikaku'], ['だえん', 'daen'], ['ハート', 'heart']] },
   { name: 'ばしょの ことば', en: 'Place words', free: 1, words: [['うえ', 'p-ue'], ['した', 'p-shita'], ['なか', 'p-naka'], ['まえ', 'p-mae'], ['うしろ', 'p-ushiro'], ['となり', 'p-tonari']] },
   { name: 'りょうりの ことば', en: 'Cooking words', free: 1, words: [['ごはん', '1f35a'], ['しお', '1f9c2'], ['にんじん', '1f955'], ['きゅうり', '1f952'], ['スプーン', '1f944'], ['フライパン', '1f373']] },
-  { name: 'のりものの ことば', en: 'Trains and other vehicles', free: 1, words: [['しんかんせん', '1f685'], ['ちかてつ', '1f687'], ['ふね', '1f6a2'], ['じてんしゃ', '1f6b2'], ['トラック', '1f69a'], ['ヘリコプター', '1f681']] },
+  { name: 'のりものの ことば', en: 'Trains and other vehicles', free: 1, words: [['しんかんせん', '1f685'], ['ちかてつ', '1f687'], ['ふね', '1f6a2'], ['じてんしゃ', '1f6b2'], ['トラック', '1f69a'], ['ヘリコプター', '1f681'], ['バイク', 'bike']] },
   { name: 'いろの ことば', en: 'Color words', free: 1, words: [['あか', 'c-aka'], ['あお', 'c-ao'], ['きいろ', 'c-kiiro'], ['みどり', 'c-midori'], ['オレンジ', 'c-orange'], ['むらさき', 'c-murasaki'], ['ピンク', 'c-pink'], ['ちゃいろ', 'c-chairo'], ['しろ', 'c-shiro'], ['くろ', 'c-kuro']] },
   { name: 'きせつの ことば', en: 'Seasons and holidays', free: 1, words: [['はる', '1f338'], ['なつ', '1f33b'], ['あき', '1f341'], ['ふゆ', '26c4'], ['クリスマス', '1f384'], ['おしょうがつ', '1f38d'], ['ひなまつり', '1f38e'], ['こいのぼり', '1f38f'], ['おつきみ', '1f391'], ['ハロウィン', '1f383']] },
   { name: 'せかいの ことば', en: 'Continents, each with something found there', free: 1, words: [['アジア', '1f43c'], ['アフリカ', '1f981'], ['ヨーロッパ', '1f3f0'], ['なんきょく', '1f427'], ['きたアメリカ', '1f5fd'], ['みなみアメリカ', '1f999'], ['オーストラリア', '1f998']] },
   { name: 'からだの ことば', en: 'Body words', free: 1, words: [['あたま', 'b-atama'], ['かた', 'b-kata'], ['おなか', 'b-onaka'], ['ひざ', 'b-hiza'], ['おしり', 'b-oshiri'], ['て', '270b'], ['あし', '1f9b6-1f3fb'], ['め', '1f440'], ['みみ', '1f442-1f3fb'], ['はな', '1f443-1f3fb'], ['くち', '1f444']] },
-  { name: 'どうぶつの ことば', en: 'Animal words', free: 1, words: [['ぞう', '1f418'], ['きりん', '1f992'], ['さる', '1f412'], ['ぶた', '1f416'], ['うま', '1f40e'], ['ひつじ', '1f411'], ['かえる', '1f438'], ['とら', '1f405'], ['かめ', '1f422'], ['とり', '1f426'], ['ねずみ', '1f42d'], ['ゴリラ', '1f98d'], ['ライオン', '1f981'], ['ペンギン', '1f427']] }
+  { name: 'どうぶつの ことば', en: 'Animal words', free: 1, words: [['ぞう', '1f418'], ['きりん', '1f992'], ['さる', '1f412'], ['ぶた', '1f416'], ['うま', '1f40e'], ['ひつじ', '1f411'], ['かえる', '1f438'], ['とら', '1f405'], ['かめ', '1f422'], ['とり', '1f426'], ['ねずみ', '1f42d'], ['ゴリラ', '1f98d'], ['ライオン', '1f981'], ['ペンギン', '1f427']] },
+  { name: 'おやつの ことば', en: 'Fruit and snack words', free: 1, words: [['いちご', '1f353'], ['ぶどう', '1f347'], ['もも', '1f351'], ['みかん', '1f34a'], ['メロン', '1f348'], ['すいか', '1f349'], ['りんご', '1f34e'], ['バナナ', '1f34c'], ['アイス', '1f366'], ['プリン', '1f36e'], ['チョコ', '1f36b'], ['クッキー', '1f36a'], ['ドーナツ', '1f369'], ['おせんべい', '1f358']] }
 ];
 // What animals say in Japanese, for the sound game: [sound, name, picture].
 const VOICES = [['ワンワン', 'いぬ', '1f415'], ['ニャーニャー', 'ねこ', '1f408'], ['モーモー', 'うし', '1f404'], ['ブーブー', 'ぶた', '1f416'], ['メーメー', 'ひつじ', '1f411'], ['ケロケロ', 'かえる', '1f438'], ['コケコッコー', 'にわとり', '1f414'], ['ガーガー', 'あひる', '1f986'], ['チューチュー', 'ねずみ', '1f42d'], ['ヒヒーン', 'うま', '1f40e'], ['パオーン', 'ぞう', '1f418'], ['ウキー', 'さる', '1f412'], ['ガオー', 'ライオン', '1f981']];
@@ -263,6 +290,7 @@ const ALIKE = {
 };
 
 const KANJI = [
+  ['黄', 'き', 'c-kiiro', 'yellow'], ['大', 'おおきい', '1f349', 'big'], ['小', 'ちいさい', '1f353', 'small'],
   ['山', 'やま', '26f0', 'mountain'], ['川', 'かわ', '1f3de', 'river'], ['木', 'き', '1f333', 'tree'], ['日', 'ひ', '2600', 'sun, day'],
   ['月', 'つき', '1f319', 'moon'], ['火', 'ひ', '1f525', 'fire'], ['水', 'みず', '1f4a7', 'water'], ['犬', 'いぬ', '1f415', 'dog'],
   ['口', 'くち', '1f444', 'mouth, opening'], ['人', 'ひと', '1f9cd', 'person'], ['雨', 'あめ', '2614', 'rain'], ['一', 'いち', '#1', 'one'], ['二', 'に', '#2', 'two'], ['三', 'さん', '#3', 'three'], ['四', 'よん', '#4', 'four'], ['五', 'ご', '#5', 'five'],
@@ -323,9 +351,11 @@ const LANDS = [
   { story: 'densha', song: 'densha', color: '#d3ebbd', words: [0, 4, 8], kana: [1, 'あいうえおかきくけこ'], kanji: '口人' },
   { story: 'korokoro', color: '#c9e7c4', words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'count', scene: 'youchien' },
   { story: 'inu', song: 'chocho', color: '#a5d584', words: [1, 0, 4], kana: [1, 'さしすせそたちつてと'], kanji: '犬', math: 'shape', scene: 'park' },
+  { story: 'bike', color: '#ffe680', words: [7, 0, 7], kana: [1, 'ばいくびゆぬたそつし'], kanji: '黄', math: 'shape' },
   { story: 'zoo', color: '#cfe39a', words: [12, 0, 14], kana: [0, 'ぞきりんさるかめとら'], kanji: '鳥虫', math: 'koe' },
   { story: 'pan', color: '#ffd08a', words: [1, 4, 8], kana: [1, 'なにぬねのはひふへほ'], kanji: '三五', math: 'count', scene: 'store' },
   { story: 'ryouri', song: 'onigiri', color: '#f9c9a8', words: [6, 0, 6], kana: [0, 'がぎぐげござじずぜぞ'], kanji: '手七', math: 'where' },
+  { story: 'oyatsu', color: '#ffc4d0', words: [13, 0, 14], kana: [0, 'おやつりんごもぐたべ'], kanji: '大小', math: 'count' },
   { story: 'yama', color: '#86bf72', words: [2, 0, 4], kana: [1, 'まみむめもやゆよ'], kanji: '山日' },
   { story: 'tsuki', color: '#274a7c', words: [2, 4, 8], kana: [1, 'らりるれろわん'], kanji: '月六', math: 'times' },
   { story: 'jump', color: '#8fd0ee', words: [3, 0, 5], kana: [1, 'だでどがぎぐげごじず'], kanji: '右左', math: 'add' },
@@ -371,23 +401,49 @@ BADGES.push(['song', 'うたが だいすき', '1f3b5', s => Object.keys(s.sung 
 
 // What lives beside the path in each land. x and y are percent of the land; sizes are pixels on a laptop.
 // still: [picture, x, y, size, motion]. cross: things that travel over the land: [picture, y, size, seconds, 1 = to the right, motion].
-// fall: [picture, how many, 'up' for bubbles and balloons]. road: [edge, middle, texture]. The keep-clear strip for the path is x 24 to 76.
+// fall: [picture, how many, 'up' for bubbles and balloons]. road: [edge, middle, texture]. tex: ground textures from make-textures.py, and the part of the land they cover. The keep-clear strip for the path is x 24 to 76.
 const SCENERY = {
-  umi: { road: ['#b98a4e', '#e9c48c', 'plank'], still: [['1f334', 90, 22, 190, 'sway'], ['1f980', 86, 48, 90, 'scuttle'], ['1f41a', 24, 34, 60, 'rock'], ['26f5', 8, 32, 120, 'bob'], ['1f42c', 7, 60, 130, 'leap'], ['1f334', 93, 74, 200, 'sway'], ['1f980', 80, 92, 80, 'scuttle'], ['1f420', 9, 88, 80, 'bob']], fall: ['bubble', 6, 'up'] },
-  kazu: { road: ['#c93721', '#ffd9cf', 'dots'], still: [['one', 11, 20, 120, 'hop'], ['cube', 90, 20, 90, 'tumble'], ['sankaku', 8, 48, 100, 'rock'], ['maru', 91, 45, 90, 'bounce'], ['shikaku', 12, 74, 100, 'tumble'], ['one', 88, 70, 110, 'hop'], ['heart', 91, 91, 80, 'beat']] },
-  iro: { road: 'rainbow', still: [['c-aka', 9, 18, 110, 'hop'], ['c-ao', 91, 20, 110, 'hop'], ['c-kiiro', 13, 45, 100, 'wob'], ['c-midori', 88, 46, 100, 'wob'], ['c-murasaki', 8, 72, 110, 'hop'], ['c-orange', 92, 72, 110, 'hop'], ['c-pink', 14, 92, 80, 'wob']], fall: ['drops', 9] },
-  doko: { road: ['#d9708a', '#fff0f3', 'dots'], still: [['p-naka', 10, 18, 150, 'shake'], ['1f337', 90, 14, 90, 'sway'], ['ichigo', 90, 36, 120, 'peek'], ['1f33c', 8, 44, 90, 'sway'], ['p-ushiro', 91, 62, 150, 'shake'], ['ichigo', 11, 68, 110, 'peek'], ['1f337', 13, 90, 90, 'sway'], ['1f98b', 82, 86, 70, 'flutter']], cross: [['1f41d', 52, 60, 17, 0, 'flutter']] },
-  dansu: { road: ['#7a3fa0', '#f3dcff', 'tile'], still: [['1f941', 10, 20, 120, 'beat'], ['1f3b8', 91, 22, 130, 'rock'], ['one', 10, 46, 110, 'hop'], ['ichigo', 90, 48, 120, 'hop'], ['1f3b9', 9, 74, 120, 'beat'], ['1f3b6', 91, 74, 110, 'bounce']], fall: ['1f3b5', 7, 'up'] },
-  densha: { road: ['#6b5a4c', '#d9cdbd', 'plank'], rails: [34, 73], still: [['1f689', 10, 15, 150, ''], ['1f6a6', 91, 17, 100, 'beat'], ['1f333', 8, 53, 150, 'sway'], ['1f33b', 90, 52, 110, 'sway'], ['1f333', 91, 92, 140, 'sway']], cross: [['1f685', 34, 170, 9, 0, 'chug'], ['1f682', 73, 170, 14, 1, 'chug']] },
-  korokoro: { road: ['#3f8f6a', '#e6fff0', 'plank'], ramp: [2, 12], domino: [78, 40], still: [['1f514', 91, 16, 100, 'ring'], ['1f697', 10, 88, 110, 'scuttle'], ['1f6a9', 91, 72, 110, 'sway'], ['maru', 86, 92, 80, 'bounce']] },
-  inu: { road: ['#8a6a3f', '#e7cfa4', ''], still: [['1f333', 8, 14, 190, 'sway'], ['1f33c', 90, 18, 90, 'sway'], ['1f98b', 88, 32, 80, 'flutter'], ['1f337', 12, 46, 90, 'sway'], ['1f333', 92, 58, 190, 'sway'], ['1f98b', 14, 66, 70, 'flutter'], ['1f33b', 9, 86, 120, 'sway'], ['26bd', 88, 90, 80, 'bounce']], cross: [['26bd', 76, 60, 9, 1, 'roll'], ['1f415', 76, 130, 9, 1, 'gallop', 1.1]] },
-  zoo: { road: ['#9a7a3a', '#f3e2b4', 'plank'], still: [['1f418', 9, 17, 180, 'rock'], ['1f992', 91, 20, 200, 'sway'], ['1f412', 10, 42, 110, 'swing'], ['1f981', 90, 46, 120, 'hop'], ['1f438', 11, 66, 90, 'leap'], ['1f422', 89, 70, 100, 'scuttle'], ['1f98d', 9, 90, 130, 'beat'], ['1f427', 91, 91, 100, 'rock']], cross: [['1f426', 32, 70, 15, 0, 'flutter'], ['1f99c', 56, 80, 19, 1, 'flutter']] },
-  pan: { road: ['#a9682c', '#ffe9c4', 'dots'], still: [['1f3ea', 10, 17, 170, ''], ['1f35e', 90, 20, 120, 'hop'], ['1f9c1', 9, 46, 110, 'rock'], ['1f370', 91, 48, 110, 'hop'], ['1f35e', 11, 74, 120, 'hop'], ['ichigo', 90, 75, 110, 'peek'], ['1f9c1', 88, 93, 80, 'rock']], fall: ['steam', 7, 'up'] },
-  ryouri: { road: ['#c06a4a', '#fff3e6', 'tile'], still: [['1f373', 10, 18, 140, 'toss'], ['1f955', 90, 19, 100, 'rock'], ['1f359', 9, 46, 120, 'hop'], ['1f35a', 91, 48, 120, 'beat'], ['1f345', 10, 74, 100, 'bounce'], ['1f952', 90, 75, 100, 'rock'], ['1f95a', 12, 93, 70, 'shake']], fall: ['steam', 7, 'up'] },
-  yama: { road: ['#7a6040', '#e2cfa8', 'plank'], still: [['26f0', 10, 18, 230, ''], ['1f332', 88, 22, 150, 'sway'], ['1f43f', 87, 44, 90, 'hop'], ['1f332', 7, 50, 160, 'sway'], ['1f344', 15, 64, 70, 'beat'], ['26f0', 90, 72, 230, ''], ['1f43b', 11, 88, 120, 'peek']], cross: [['cloud', 9, 190, 40, 1, ''], ['1f6a0', 34, 110, 24, 0, 'rock'], ['cloud', 56, 160, 52, 0, '']] },
-  tsuki: { road: ['#1b3259', '#c9d6f2', 'stars'], still: [['1f315', 11, 18, 180, 'float'], ['1f407', 90, 26, 100, 'hop'], ['2b50', 88, 48, 80, 'twinkle'], ['1f407', 9, 60, 110, 'hop'], ['1f6f8', 90, 70, 130, 'flutter'], ['2b50', 14, 86, 70, 'twinkle']], cross: [['1f680', 40, 130, 11, 1, 'fly45'], ['2604', 14, 90, 7, 0, '']], fall: ['stars', 26] },
-  jump: { road: ['#b5562a', '#ffd9a0', 'brick'], blocks: [[5, 26], [83, 20], [4, 62], [82, 58], [84, 88]], still: [['1fa99', 7, 18, 70, 'coin'], ['1fa99', 13, 18, 70, 'coin'], ['2b50', 90, 12, 80, 'twinkle'], ['one', 10, 55, 100, 'hop'], ['1fa99', 86, 50, 70, 'coin'], ['1fa99', 92, 50, 70, 'coin'], ['ichigo', 89, 81, 100, 'hop'], ['1f6a9', 10, 88, 120, 'sway']], cross: [['cloud', 38, 170, 36, 0, ''], ['cloud', 74, 150, 48, 1, '']] },
-  yuki: { road: ['#8fb4c9', '#ffffff', 'steps'], still: [['26c4', 10, 18, 160, 'rock'], ['1f332', 91, 17, 170, 'sway'], ['1f427', 89, 42, 100, 'hop'], ['1f332', 8, 48, 170, 'sway'], ['1f9e3', 12, 68, 90, 'sway'], ['26c4', 90, 70, 150, 'rock'], ['1f9ca', 11, 90, 90, 'shake'], ['1f407', 87, 91, 90, 'hop']], fall: ['snow', 26] },
-  kisetsu: { road: ['#b98a5a', '#fff4dc', ''], still: [['1f38f', 91, 15, 130, 'sway'], ['1f338', 9, 13, 110, 'rock'], ['1f33b', 10, 38, 130, 'sway'], ['1f349', 90, 38, 110, 'rock'], ['1f383', 90, 63, 120, 'beat'], ['1f341', 9, 63, 110, 'rock'], ['1f384', 10, 89, 160, 'beat'], ['26c4', 90, 89, 130, 'rock']], fall: ['season', 24] },
-  sekai: { road: ['#4b8f9c', '#fff6dd', 'stars'], isles: [[90, 26], [9, 44], [91, 62], [9, 84]], still: [['1f30f', 10, 16, 170, 'float'], ['1f981', 90, 20, 110, 'hop'], ['1f998', 9, 38, 110, 'leap'], ['1f427', 91, 56, 100, 'rock'], ['1f43c', 9, 78, 110, 'rock'], ['1f433', 90, 88, 130, 'leap']], cross: [['2708', 30, 120, 13, 1, 'fly45'], ['1f6a2', 70, 130, 22, 0, 'bob']] }
+  umi: { tex: ['sand', 'water left'], road: ['#b98a4e', '#e9c48c', 'plank'], still: [['1f334', 90, 22, 190, 'sway'], ['1f980', 86, 48, 90, 'scuttle'], ['1f41a', 24, 34, 60, 'rock'], ['26f5', 8, 32, 120, 'bob'], ['1f42c', 7, 60, 130, 'leap'], ['1f334', 93, 74, 200, 'sway'], ['1f980', 80, 92, 80, 'scuttle'], ['1f420', 9, 88, 80, 'bob']], fall: ['bubble', 6, 'up'] },
+  kazu: { tex: ['paper'], road: ['#c93721', '#ffd9cf', 'dots'], still: [['one', 11, 20, 120, 'hop'], ['cube', 90, 20, 90, 'tumble'], ['sankaku', 8, 48, 100, 'rock'], ['maru', 91, 45, 90, 'bounce'], ['shikaku', 12, 74, 100, 'tumble'], ['one', 88, 70, 110, 'hop'], ['heart', 91, 91, 80, 'beat']] },
+  iro: { tex: ['paper'], road: 'rainbow', still: [['c-aka', 9, 18, 110, 'hop'], ['c-ao', 91, 20, 110, 'hop'], ['c-kiiro', 13, 45, 100, 'wob'], ['c-midori', 88, 46, 100, 'wob'], ['c-murasaki', 8, 72, 110, 'hop'], ['c-orange', 92, 72, 110, 'hop'], ['c-pink', 14, 92, 80, 'wob']], fall: ['drops', 9] },
+  doko: { tex: ['grass'], road: ['#d9708a', '#fff0f3', 'dots'], still: [['p-naka', 10, 18, 150, 'shake'], ['1f337', 90, 14, 90, 'sway'], ['ichigo', 90, 36, 120, 'peek'], ['1f33c', 8, 44, 90, 'sway'], ['p-ushiro', 91, 62, 150, 'shake'], ['ichigo', 11, 68, 110, 'peek'], ['1f337', 13, 90, 90, 'sway'], ['1f98b', 82, 86, 70, 'flutter']], cross: [['1f41d', 52, 60, 17, 0, 'flutter']] },
+  dansu: { tex: ['wood'], road: ['#7a3fa0', '#f3dcff', 'tile'], still: [['1f941', 10, 20, 120, 'beat'], ['1f3b8', 91, 22, 130, 'rock'], ['one', 10, 46, 110, 'hop'], ['ichigo', 90, 48, 120, 'hop'], ['1f3b9', 9, 74, 120, 'beat'], ['1f3b6', 91, 74, 110, 'bounce']], fall: ['1f3b5', 7, 'up'] },
+  densha: { tex: ['grass'], road: ['#6b5a4c', '#d9cdbd', 'plank'], rails: [34, 73], still: [['1f689', 10, 15, 150, ''], ['1f6a6', 91, 17, 100, 'beat'], ['1f333', 8, 53, 150, 'sway'], ['1f33b', 90, 52, 110, 'sway'], ['1f333', 91, 92, 140, 'sway']], cross: [['1f685', 34, 170, 9, 0, 'chug'], ['1f682', 73, 170, 14, 1, 'chug']] },
+  korokoro: { tex: ['cloth'], road: ['#3f8f6a', '#e6fff0', 'plank'], ramp: [2, 12], domino: [78, 40], still: [['1f514', 91, 16, 100, 'ring'], ['1f697', 10, 88, 110, 'scuttle'], ['1f6a9', 91, 72, 110, 'sway'], ['maru', 86, 92, 80, 'bounce']] },
+  inu: { tex: ['grass'], road: ['#8a6a3f', '#e7cfa4', ''], still: [['1f333', 8, 14, 190, 'sway'], ['1f33c', 90, 18, 90, 'sway'], ['1f98b', 88, 32, 80, 'flutter'], ['1f337', 12, 46, 90, 'sway'], ['1f333', 92, 58, 190, 'sway'], ['1f98b', 14, 66, 70, 'flutter'], ['1f33b', 9, 86, 120, 'sway'], ['26bd', 88, 90, 80, 'bounce']], cross: [['26bd', 76, 60, 9, 1, 'roll'], ['1f415', 76, 130, 9, 1, 'gallop', 1.1]] },
+  bike: { tex: ['stone'], road: ['#5b636b', '#8b949c', 'lane'], still: [['bike', 10, 18, 170, 'rock'], ['1f6a6', 91, 16, 110, 'beat'], ['1f3c1', 90, 42, 120, 'swing'], ['1f333', 8, 48, 160, 'sway'], ['bike', 90, 70, 160, 'hop'], ['1f33c', 12, 74, 90, 'sway'], ['1f333', 9, 92, 150, 'sway'], ['1f3c6', 90, 92, 90, 'beat']], cross: [['skate', 58, 120, 12, 1, 'bob']] },
+  zoo: { tex: ['grass'], road: ['#9a7a3a', '#f3e2b4', 'plank'], still: [['1f418', 9, 17, 180, 'rock'], ['1f992', 91, 20, 200, 'sway'], ['1f412', 10, 42, 110, 'swing'], ['1f981', 90, 46, 120, 'hop'], ['1f438', 11, 66, 90, 'leap'], ['1f422', 89, 70, 100, 'scuttle'], ['1f98d', 9, 90, 130, 'beat'], ['1f427', 91, 91, 100, 'rock']], cross: [['1f426', 32, 70, 15, 0, 'flutter'], ['1f99c', 56, 80, 19, 1, 'flutter']] },
+  pan: { tex: ['cloth'], road: ['#a9682c', '#ffe9c4', 'dots'], still: [['1f3ea', 10, 17, 170, ''], ['1f35e', 90, 20, 120, 'hop'], ['1f9c1', 9, 46, 110, 'rock'], ['1f370', 91, 48, 110, 'hop'], ['1f35e', 11, 74, 120, 'hop'], ['ichigo', 90, 75, 110, 'peek'], ['1f9c1', 88, 93, 80, 'rock']], fall: ['steam', 7, 'up'] },
+  ryouri: { tex: ['stone'], road: ['#c06a4a', '#fff3e6', 'tile'], still: [['1f373', 10, 18, 140, 'toss'], ['1f955', 90, 19, 100, 'rock'], ['1f359', 9, 46, 120, 'hop'], ['1f35a', 91, 48, 120, 'beat'], ['1f345', 10, 74, 100, 'bounce'], ['1f952', 90, 75, 100, 'rock'], ['1f95a', 12, 93, 70, 'shake']], fall: ['steam', 7, 'up'] },
+  oyatsu: { tex: ['cloth'], road: ['#a4552f', '#ffe2ec', 'dots'], still: [['1f353', 10, 15, 120, 'hop'], ['1f349', 90, 17, 140, 'rock'], ['1f366', 9, 36, 110, 'sway'], ['1f347', 91, 38, 110, 'swing'], ['1f369', 10, 57, 120, 'tumble'], ['1f36e', 90, 58, 120, 'wob'], ['1f34c', 9, 77, 110, 'rock'], ['ichigo', 90, 78, 120, 'peek'], ['1f36a', 11, 94, 90, 'tumble'], ['1f34a', 89, 95, 80, 'bounce']], fall: ['fruit', 10] },
+  yama: { tex: ['grass'], road: ['#7a6040', '#e2cfa8', 'plank'], still: [['26f0', 10, 18, 230, ''], ['1f332', 88, 22, 150, 'sway'], ['1f43f', 87, 44, 90, 'hop'], ['1f332', 7, 50, 160, 'sway'], ['1f344', 15, 64, 70, 'beat'], ['26f0', 90, 72, 230, ''], ['1f43b', 11, 88, 120, 'peek']], cross: [['cloud', 9, 190, 40, 1, ''], ['1f6a0', 34, 110, 24, 0, 'rock'], ['cloud', 56, 160, 52, 0, '']] },
+  tsuki: { tex: ['moon'], road: ['#1b3259', '#c9d6f2', 'stars'], still: [['1f315', 11, 18, 180, 'float'], ['1f407', 90, 26, 100, 'hop'], ['2b50', 88, 48, 80, 'twinkle'], ['1f407', 9, 60, 110, 'hop'], ['1f6f8', 90, 70, 130, 'flutter'], ['2b50', 14, 86, 70, 'twinkle']], cross: [['1f680', 40, 130, 11, 1, 'fly45'], ['2604', 14, 90, 7, 0, '']], fall: ['stars', 26] },
+  jump: { tex: ['cloud'], road: ['#b5562a', '#ffd9a0', 'brick'], blocks: [[5, 26], [83, 20], [4, 62], [82, 58], [84, 88]], still: [['1fa99', 7, 18, 70, 'coin'], ['1fa99', 13, 18, 70, 'coin'], ['2b50', 90, 12, 80, 'twinkle'], ['one', 10, 55, 100, 'hop'], ['1fa99', 86, 50, 70, 'coin'], ['1fa99', 92, 50, 70, 'coin'], ['ichigo', 89, 81, 100, 'hop'], ['1f6a9', 10, 88, 120, 'sway']], cross: [['cloud', 38, 170, 36, 0, ''], ['cloud', 74, 150, 48, 1, '']] },
+  yuki: { tex: ['snow'], road: ['#8fb4c9', '#ffffff', 'steps'], still: [['26c4', 10, 18, 160, 'rock'], ['1f332', 91, 17, 170, 'sway'], ['1f427', 89, 42, 100, 'hop'], ['1f332', 8, 48, 170, 'sway'], ['1f9e3', 12, 68, 90, 'sway'], ['26c4', 90, 70, 150, 'rock'], ['1f9ca', 11, 90, 90, 'shake'], ['1f407', 87, 91, 90, 'hop']], fall: ['snow', 26] },
+  kisetsu: { tex: ['grass upper', 'snow lower'], road: ['#b98a5a', '#fff4dc', ''], still: [['1f38f', 91, 15, 130, 'sway'], ['1f338', 9, 13, 110, 'rock'], ['1f33b', 10, 38, 130, 'sway'], ['1f349', 90, 38, 110, 'rock'], ['1f383', 90, 63, 120, 'beat'], ['1f341', 9, 63, 110, 'rock'], ['1f384', 10, 89, 160, 'beat'], ['26c4', 90, 89, 130, 'rock']], fall: ['season', 24] },
+  sekai: { tex: ['water'], road: ['#4b8f9c', '#fff6dd', 'stars'], isles: [[90, 26], [9, 44], [91, 62], [9, 84]], still: [['1f30f', 10, 16, 170, 'float'], ['1f981', 90, 20, 110, 'hop'], ['1f998', 9, 38, 110, 'leap'], ['1f427', 91, 56, 100, 'rock'], ['1f43c', 9, 78, 110, 'rock'], ['1f433', 90, 88, 130, 'leap']], cross: [['2708', 30, 120, 13, 1, 'fly45'], ['1f6a2', 70, 130, 22, 0, 'bob']] }
 };
+
+// Presents: finishing a land gives him these to wear or walk with. [id, name, slot, picture for friends, land].
+// Slots: head, wear (jacket), extra, with (a friend or ride beside him). The drawings of the clothes are in art.js.
+const ITEMS = [
+  ['mugi', 'むぎわら ぼうし', 'head', '', 'umi'], ['kani', 'かにさん', 'with', '1f980', 'umi'],
+  ['wan', 'ワン', 'with', 'one', 'kazu'],
+  ['ao', 'あおい ジャケット', 'wear', '', 'iro'],
+  ['ichigo', 'いちごさん', 'with', 'ichigo', 'doko'],
+  ['megane', 'サングラス', 'extra', '', 'dansu'],
+  ['untenshu', 'うんてんしゅの ぼうし', 'head', '', 'densha'], ['densha', 'でんしゃ', 'with', '1f683', 'densha'],
+  ['fuusen', 'ふうせん', 'with', '1f388', 'korokoro'],
+  ['inu', 'しろい いぬ', 'with', 'dog', 'inu'], ['soccer', 'サッカーの ふく', 'wear', '', 'inu'],
+  ['bike', 'きいろい バイク', 'with', 'bike', 'bike'],
+  ['kuma', 'くまの みみ', 'head', '', 'zoo'], ['tori', 'とりさん', 'with', '1f99c', 'zoo'],
+  ['midori', 'みどりの ジャケット', 'wear', '', 'pan'],
+  ['cook', 'コックさんの ぼうし', 'head', '', 'ryouri'],
+  ['ichigobou', 'いちごの ぼうし', 'head', '', 'oyatsu'],
+  ['ryukku', 'リュック', 'extra', '', 'yama'],
+  ['uchuu', 'うちゅうふく', 'wear', '', 'tsuki'],
+  ['manto', 'マント', 'extra', '', 'jump'],
+  ['mafura', 'マフラー', 'extra', '', 'yuki'],
+  ['santa', 'サンタの ぼうし', 'head', '', 'kisetsu'],
+  ['kanmuri', 'かんむり', 'head', '', 'sekai'], ['pengin', 'ペンギンさん', 'with', '1f427', 'sekai']
+];

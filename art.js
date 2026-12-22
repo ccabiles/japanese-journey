@@ -21,6 +21,43 @@ const DEFS = `<defs>${ball('skin', '#ffe9cf', '#fbcb9f', '#dd925f')}${ball('face
 if (typeof document !== 'undefined') document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg>`);
 const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx * 1.25}" ry="${rx * .2}" fill="url(#ground)"/>`;
 
+// Kneeling the Japanese way (seiza): two knees in front, his shoes tucked behind.
+const KNEES = '<g stroke-width="1.500"><path d="M36 336Q22 318 44 312L70 322V338Z M204 336Q218 318 196 312L170 322V338Z" fill="url(#shoe)" stroke="#9a6500"/><path d="M66 286Q42 292 42 316Q42 338 76 338H100Q120 338 119 314Q116 284 92 282Z M174 286Q198 292 198 316Q198 338 164 338H140Q120 338 121 314Q124 284 148 282Z" fill="url(#pant)" stroke="#0c0d12"/><path d="M58 304Q66 292 86 292M146 294Q168 290 182 304" stroke="#fff" stroke-width="4" opacity=".25" fill="none"/></g>';
+// His yellow push bike: no pedals, he kicks along with his feet. Drawn in the same space as he is, so he can sit on it.
+const wheel = x => `<g class="wheel"><circle cx="${x}" cy="364" r="37" fill="none" stroke="#1b1c20" stroke-width="13"/><circle cx="${x}" cy="364" r="37" fill="none" stroke="#5c606a" stroke-width="3" opacity=".8"/><circle cx="${x}" cy="364" r="29" fill="none" stroke="url(#steel)" stroke-width="4"/><path d="M${x - 28} 364h56M${x} 336v56M${x - 20} 344l40 40M${x + 20} 344l-40 40" stroke="#dfe6ea" stroke-width="2.500"/><circle cx="${x}" cy="364" r="7" fill="#ffcb1f" stroke="#9a6500" stroke-width="2"/></g>`;
+const pipe = (d, w) => `<path d="${d}" stroke="#9a6500" stroke-width="${w + 4}"/><path d="${d}" stroke="#ffc21a" stroke-width="${w}"/><path d="${d}" stroke="#fff3b8" stroke-width="${w * .28}" transform="translate(-1 -3)"/>`;
+const bike = () => `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${wheel(40)}${wheel(222)}${pipe('M40 364L98 340Q140 336 196 286', 13)}${pipe('M98 340L92 312', 9)}${pipe('M194 268L222 364', 11)}<path d="M193 272L184 226" stroke="#4a4f58" stroke-width="9"/><path d="M160 226Q184 216 206 224" stroke="#4a4f58" stroke-width="9"/><path d="M152 227h16M200 223l16 3" stroke="#17181c" stroke-width="14"/><path d="M66 306Q92 298 124 306Q124 318 92 318Q66 318 66 306Z" fill="#17181c" stroke="#000" stroke-width="2"/><path d="M74 306Q92 301 114 306" stroke="#666c76" stroke-width="3"/></g>`;
+// Clothes he earns. Only screens that ask for it through dressed() show them; stories keep his red jacket, because their words mention it.
+let look = null;
+const dressed = (l, draw) => { look = l || {}; try { return draw(); } finally { look = null; } };
+// Each outfit swaps the jacket's reds for its own shades, from darkest to lightest.
+const REDS = ['#5c0f05', '#6d1408', '#7f1a0c', '#8d2010', '#a32915', '#c93721', '#e9553b', '#ee6046', '#ff9e85', '#ffab95'];
+const WEAR = {
+  ao: ['#0c2350', '#123064', '#163a78', '#1a4488', '#2255a4', '#2a69c6', '#4b8ee6', '#5a9aec', '#a5cbff', '#b8d6ff'],
+  midori: ['#0c3418', '#11441f', '#165427', '#1b602d', '#257a3a', '#2f9447', '#52b867', '#5fc274', '#abe6b4', '#bdeec4'],
+  soccer: ['#101a4a', '#16225a', '#1b2a6c', '#20327c', '#22368c', '#2a44b0', '#4a68d8', '#3c58c8', '#a8b8ff', '#7d92ec'],
+  uchuu: ['#5a6673', '#66727f', '#7a8794', '#8b98a5', '#e8622c', '#c9d2da', '#eaf0f4', '#ff9a5c', '#ffffff', '#ffd0ad']
+};
+const recolor = s => { const w = WEAR[look?.wear]; if (!w) return s; const id = 'puff' + look.wear; return `<defs>${ball(id, w[8], w[5], w[1], 'cx=".36" cy=".2" r=".85"')}</defs>` + s.replace(/url\(#puff\)/g, `url(#${id})`).replace(/#[0-9a-f]{6}/g, h => w[REDS.indexOf(h)] || h); };
+const HEAD = {
+  mugi: '<ellipse cx="118" cy="62" rx="124" ry="25" fill="#e3b85e" stroke="#9a6b1c" stroke-width="2"/><path d="M48 58Q46-30 118-32Q190-30 188 58Q118 78 48 58Z" fill="#f2d27e" stroke="#9a6b1c" stroke-width="2"/><path d="M52 14Q118 32 184 14M60-8Q118 8 176-8M4 62Q118 100 232 62" stroke="#c99a3e" stroke-width="2.500" fill="none"/><path d="M47 40Q118 62 189 40V60Q118 82 47 60Z" fill="#d2452f"/><path d="M68 12Q76-14 106-22" stroke="#fff6d8" stroke-width="8" fill="none" opacity=".7"/>',
+  untenshu: '<path d="M30 50Q18-10 118-24Q218-10 206 50Q118 76 30 50Z" fill="#27407c" stroke="#101d40" stroke-width="2"/><path d="M38 40Q118 66 198 40V62Q118 88 38 62Z" fill="#1a2c58"/><path d="M38 44Q118 70 198 44" stroke="#ffcb1f" stroke-width="4" fill="none"/><path d="M56 68Q118 88 180 68Q176 94 118 98Q60 94 56 68Z" fill="#15171d" stroke="#000" stroke-width="1.500"/><path d="M74 82Q118 94 150 86" stroke="#fff" stroke-width="4" opacity=".35" fill="none"/><circle cx="118" cy="24" r="17" fill="#ffcb1f" stroke="#9a6500" stroke-width="2"/><path d="M110 16h16v14h-16ZM112 34l-4 5M124 34l4 5" fill="#27407c" stroke="#27407c" stroke-width="3"/><path d="M52 14Q70-8 106-12" stroke="#8ea8e8" stroke-width="7" fill="none" opacity=".6"/>',
+  kuma: '<path d="M38 62Q50-8 118-8Q186-8 198 62" stroke="#6b3f1f" stroke-width="9" fill="none"/><g stroke="#5a3216" stroke-width="2"><circle cx="52" cy="6" r="31" fill="#a3683a"/><circle cx="184" cy="6" r="31" fill="#a3683a"/></g><circle cx="54" cy="10" r="17" fill="#f3b8a0"/><circle cx="182" cy="10" r="17" fill="#f3b8a0"/><path d="M34-6Q42-18 54-18M168-6Q176-18 188-18" stroke="#fff" stroke-width="5" opacity=".4" fill="none"/>',
+  cook: '<g fill="#fff" stroke="#b9c3cb" stroke-width="2"><circle cx="62" cy="-8" r="37"/><circle cx="174" cy="-8" r="37"/><circle cx="118" cy="-28" r="46"/></g><path d="M50 0Q118 24 186 0V50Q118 74 50 50Z" fill="#fff"/><path d="M44 28Q118 52 192 28V60Q118 86 44 60Z" fill="#f4f7f9" stroke="#b9c3cb" stroke-width="2"/><path d="M84 6v22M118 8v24M152 6v22" stroke="#d3dbe1" stroke-width="4"/>',
+  ichigobou: '<path d="M30 58Q22-26 118-46Q214-26 206 58Q118 86 30 58Z" fill="#e8334a" stroke="#8c1023" stroke-width="2"/><path d="M56 6Q74-24 104-30" stroke="#ffb3bd" stroke-width="9" fill="none" opacity=".7"/><g fill="#ffe08a"><ellipse cx="70" cy="34" rx="4" ry="6"/><ellipse cx="102" cy="8" rx="4" ry="6"/><ellipse cx="118" cy="46" rx="4" ry="6"/><ellipse cx="146" cy="10" rx="4" ry="6"/><ellipse cx="168" cy="38" rx="4" ry="6"/></g><path d="M118-40Q84-34 66-14Q92-12 104-24Q108-4 118 4Q128-4 132-24Q144-12 170-14Q152-34 118-40Z" fill="#4fae4a" stroke="#256b26" stroke-width="2"/><path d="M118-38Q116-58 128-64" stroke="#3b8a38" stroke-width="8" fill="none"/>',
+  santa: '<path d="M36 46Q46-46 140-46Q214-38 226 44Q206 24 184 16Q196 34 194 50Z" fill="#d9302c" stroke="#7d110f" stroke-width="2"/><path d="M66 6Q88-28 126-32" stroke="#ff9d94" stroke-width="8" fill="none" opacity=".7"/><circle cx="224" cy="56" r="19" fill="#fff" stroke="#c3ccd3" stroke-width="2"/><rect x="26" y="38" width="184" height="32" rx="16" fill="#fff" stroke="#c3ccd3" stroke-width="2"/>',
+  kanmuri: '<path d="M46 56L36-14L82 20L118-32L154 20L200-14L190 56Q118 78 46 56Z" fill="#ffc91a" stroke="#9a6500" stroke-width="3" stroke-linejoin="round"/><path d="M47 38Q118 60 189 38" stroke="#fff0a0" stroke-width="5" fill="none"/><circle cx="36" cy="-14" r="8" fill="#e8334a"/><circle cx="118" cy="-32" r="9" fill="#3d8fd8"/><circle cx="200" cy="-14" r="8" fill="#e8334a"/><circle cx="118" cy="30" r="10" fill="#e8334a" stroke="#8c1023" stroke-width="2"/><circle cx="76" cy="26" r="7" fill="#55b05a"/><circle cx="160" cy="26" r="7" fill="#55b05a"/>'
+};
+const onHead = back => (look.wear === 'uchuu' ? '<circle cx="118" cy="98" r="118" fill="#d5efff" opacity=".12"/><circle cx="118" cy="98" r="118" fill="none" stroke="#fff" stroke-width="7"/><path d="M34 62Q52 18 96 2" stroke="#fff" stroke-width="12" fill="none" opacity=".85"/>' : '')
+  + (look.extra === 'megane' && !back ? '<path d="M58 122Q38 118 30 124M180 122Q196 118 204 124M110 122Q119 116 128 122" stroke="#15171d" stroke-width="6"/><rect x="58" y="106" width="54" height="42" rx="17" fill="#1b1e27" stroke="#ff4f8b" stroke-width="5"/><rect x="126" y="106" width="54" height="42" rx="17" fill="#1b1e27" stroke="#ff4f8b" stroke-width="5"/><path d="M68 120l12-8M136 120l12-8" stroke="#fff" stroke-width="5" opacity=".8"/>' : '') + (HEAD[look.head] || '');
+const cape = '<path d="M84 204Q34 280 22 366Q46 354 66 368Q92 354 120 368Q148 354 174 368Q194 354 218 366Q206 280 156 204Z" fill="#7a35c9" stroke="#3f1572" stroke-width="2"/><path d="M78 226Q50 290 42 350M162 226Q190 290 198 350" stroke="#4d1c8a" stroke-width="6" opacity=".5" fill="none"/>';
+const pack = '<path d="M66 214Q64 196 88 196H152Q176 196 174 214V300Q172 318 152 318H88Q68 318 66 300Z" fill="#2f9fb5" stroke="#12505d" stroke-width="2"/><rect x="82" y="254" width="76" height="48" rx="12" fill="#ffcb1f" stroke="#9a6500" stroke-width="2"/><path d="M82 270h76" stroke="#9a6500" stroke-width="3"/><path d="M80 210Q98 202 130 204" stroke="#a9e6f0" stroke-width="6" fill="none"/>';
+const behind = back => !back && look.extra === 'manto' ? cape : !back && look.extra === 'ryukku' ? '<g transform="translate(-24 -8) scale(1.2 1)">' + pack + '</g>' : '';
+const onBody = back => ({
+  manto: back ? cape + '<path d="M120 246l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3Z" fill="#ffcb1f" stroke="#9a6500" stroke-width="2"/>' : '<path d="M78 202Q120 236 162 202L160 216Q120 248 80 216Z" fill="#7a35c9" stroke="#3f1572" stroke-width="2"/><circle cx="120" cy="230" r="10" fill="#ffcb1f" stroke="#9a6500" stroke-width="2"/>',
+  ryukku: back ? pack : '<path d="M84 208Q76 250 82 296M156 208Q164 250 158 296" stroke="#12505d" stroke-width="17"/><path d="M84 208Q76 250 82 296M156 208Q164 250 158 296" stroke="#2f9fb5" stroke-width="13"/>',
+  mafura: '<path d="M70 196Q120 236 170 196L172 222Q120 258 68 222Z" fill="#ffb21f" stroke="#a35f00" stroke-width="2"/><path d="M140 226L152 300L176 294L162 218Z" fill="#ffb21f" stroke="#a35f00" stroke-width="2"/><path d="M84 212l4 22M104 222l2 20M126 224l0 20M148 216l-3 20M146 250l22-5M150 274l22-5" stroke="#e8503a" stroke-width="7"/>'
+}[look.extra] || '') + (look.wear === 'soccer' ? '<text x="120" y="290" text-anchor="middle" font-size="58" font-weight="700" fill="#fff" stroke="#16225a" stroke-width="3" paint-order="stroke">7</text>' : '');
 function hero(pose = 'down', move = '', extra = '') {
   // A sleeve is a tube: dark edge, body color, then two offset highlights, with seams across it.
   const arm = (d, hx, hy, extra = '') => `<path d="${d}" stroke="#7f1a0c" stroke-width="41"/><path d="${d}" stroke="#c93721" stroke-width="37"/><path d="${d}" stroke="#e9553b" stroke-width="24" transform="translate(-3 -4)"/><path d="${d}" stroke="#ff9e85" stroke-width="8" opacity=".75" transform="translate(-8 -8)"/>
@@ -29,16 +66,16 @@ function hero(pose = 'down', move = '', extra = '') {
   const fingers = (x, y) => { const d = `M${x - 5} ${y - 8}l-9-30M${x + 5} ${y - 8}l8-30`; return `<path d="${d}" stroke="#a9673c" stroke-width="13"/><path d="${d}" stroke="#f7c294" stroke-width="10.500"/><path d="${d}" stroke="#ffe6cc" stroke-width="3.500" transform="translate(-2 0)"/>`; };
   const hook = (x, y, X, Y) => { const d = `M${x} ${y}L${X} ${Y}`; return `<path d="${d}" stroke="#a9673c" stroke-width="13"/><path d="${d}" stroke="#f7c294" stroke-width="10.500"/>`; };
   // Shoulders sit at the sides of the body. The right arm is the left one mirrored.
-  const L = { down: ['M74 224Q43 246 45 284', 45, 304], up: ['M76 226Q36 238 28 206', 25, 184], high: ['M76 226Q38 226 14 190', 7, 171], head: ['M66 226Q0 190 30 96', 42, 74], kata: ['M66 236C14 266 2 218 50 220', 72, 212], hiza: ['M66 228Q22 282 74 322', 92, 334], pull: ['M66 232Q4 238 38 196', 48, 180], clap: ['M64 230Q20 288 84 262', 104, 252], run: ['M64 230Q26 262 68 266', 86, 262] };
-  const R = { out: ['M164 226Q198 238 220 226', 242, 220] };
+  const L = { down: ['M74 224Q43 246 45 284', 45, 304], up: ['M76 226Q36 238 28 206', 25, 184], high: ['M76 226Q38 226 14 190', 7, 171], head: ['M66 226Q0 190 30 96', 42, 74], kata: ['M66 236C14 266 2 218 50 220', 72, 212], hiza: ['M66 228Q22 282 74 322', 92, 334], pull: ['M66 232Q4 238 38 196', 48, 180], clap: ['M64 230Q20 288 84 262', 104, 252], run: ['M64 230Q26 262 68 266', 86, 262], seiza: ['M64 230Q26 276 76 298', 93, 303] };
+  const R = { raise: ['M164 226Q216 206 220 112', 220, 94], out: ['M164 226Q198 238 220 226', 242, 220] };
   for (const k in L) R[k] = [L[k][0].replace(/([MQC ])(\d+) (\d+)/g, (_, c, x, y) => `${c}${240 - x} ${y}`), 240 - L[k][1], L[k][2]];
-  const [l, r] = { down: [L.down, R.down], peace: [L.up, R.down], wave: [L.down, R.high], cheer: [L.high, R.high], point: [L.down, R.out], left: [L.high, R.down], head: [L.head, R.head], kata: [L.kata, R.kata], hiza: [L.hiza, R.hiza], kick: [L.high, R.high], pull: [L.pull, R.pull], clap: [L.clap, R.clap], run: [L.run, R.run] }[pose];
-  const back = extra === 'back', over = /head|kata|hiza|pull|clap|run/.test(pose); // over: his hands come in front of him. back: seen from behind, so his right is the reader's right
+  const [l, r] = { down: [L.down, R.down], peace: [L.up, R.down], wave: [L.down, R.high], cheer: [L.high, R.high], point: [L.down, R.out], left: [L.high, R.down], head: [L.head, R.head], kata: [L.kata, R.kata], hiza: [L.hiza, R.hiza], kick: [L.high, R.high], pull: [L.pull, R.pull], clap: [L.clap, R.clap], run: [L.run, R.run], raise: [L.down, R.raise], seiza: [L.seiza, R.seiza] }[pose];
+  const back = extra === 'back', over = /head|kata|hiza|pull|clap|run|seiza/.test(pose); // over: his hands come in front of him. back: seen from behind, so his right is the reader's right
   const leg = (x, c) => `<g class="leg ${c}"><path d="M${x - 19} 340Q${x - 28} 356 ${x - 18} 372H${x + 18}Q${x + 28} 356 ${x + 19} 340Z" fill="url(#pant)" stroke="#0c0d12" stroke-width="1.500"/><path d="M${x - 21} 308Q${x - 31} 332 ${x - 21} 348Q${x} 357 ${x + 21} 348Q${x + 31} 332 ${x + 21} 308Z" fill="url(#pant)" stroke="#0c0d12" stroke-width="1.500"/>
     <path d="M${x - 17} 370Q${x - 29} 390 ${x - 25} 396H${x + 25}Q${x + 29} 390 ${x + 17} 370Z" fill="url(#shoe)" stroke="#9a6500" stroke-width="1.500"/><rect x="${x - 27}" y="392" width="54" height="8" rx="4" fill="url(#steel)"/><path d="M${x - 9} 378h16M${x - 11} 385h20" stroke="#fff" stroke-width="3"/></g>`;
   const roll = (y, h, w) => `<rect x="${120 - w}" y="${y}" width="${w * 2}" height="${h}" rx="${h * .46}" fill="url(#puff)" stroke="#7f1a0c" stroke-width="1.500"/>`;
   // Faces: 'smile' has happy closed eyes, 'funny' has crossed eyes and a mouth stretched wide by his fingers.
-  const eyes = extra === 'smile' || extra === 'wind' ? '<path d="M462 800Q530 700 598 796M786 800Q854 704 922 804" stroke="#241610" stroke-width="24"/>'
+  const eyes = extra === 'sleep' ? '<path d="M462 776Q530 850 598 780M786 784Q854 858 922 786" stroke="#241610" stroke-width="24"/>' : extra === 'smile' || extra === 'wind' ? '<path d="M462 800Q530 700 598 796M786 800Q854 704 922 804" stroke="#241610" stroke-width="24"/>'
     : extra === 'funny' ? '<circle cx="530" cy="777" r="78" fill="url(#eye)" stroke="#241610" stroke-width="9"/><circle cx="854" cy="782" r="78" fill="url(#eye)" stroke="#241610" stroke-width="9"/><g class="silly" fill="#17151a"><circle cx="574" cy="790" r="30"/><circle cx="810" cy="795" r="30"/></g><circle cx="584" cy="780" r="9" fill="#fff"/><circle cx="820" cy="785" r="9" fill="#fff"/>'
     : `<g class="eyes"><ellipse cx="530" cy="777" rx="69" ry="78" fill="url(#eye)"/><ellipse cx="854" cy="782" rx="69" ry="78" fill="url(#eye)"/>
         <ellipse cx="543" cy="784" rx="46" ry="62" fill="#17151a"/><ellipse cx="841" cy="789" rx="46" ry="62" fill="#17151a"/>
@@ -47,15 +84,15 @@ function hero(pose = 'down', move = '', extra = '') {
         <path d="M460 790C458 728 494 690 536 691C578 693 602 730 600 772C590 736 568 714 534 714C500 714 474 740 460 790ZM924 795C926 733 890 695 848 696C806 698 782 735 784 777C794 741 816 719 850 719C884 719 910 745 924 795Z" fill="#241610" stroke="#241610" stroke-width="5"/></g>`;
   const mouth = extra === 'funny' ? '<g class="stretch"><path d="M484 968Q690 925 900 968Q880 1050 690 1052Q504 1050 484 968Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M512 966Q690 934 872 966L862 990Q690 962 522 990Z" fill="#fff"/><path class="tongue" d="M610 1010Q690 985 770 1010Q790 1130 690 1136Q590 1130 610 1010Z" fill="#f08f82" stroke="#b0483f" stroke-width="7"/><path d="M690 1020V1090" stroke="#b0483f" stroke-width="7"/></g>'
     : `<g class="mouth"><path d="M564 964C566 950 584 955 602 957C660 963 730 961 784 959C802 959 804 970 798 986C778 1036 734 1066 688 1066C628 1064 578 1018 564 964Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M596 1016C622 974 738 968 762 1010C742 1042 716 1060 688 1060C650 1059 618 1044 596 1016Z" fill="#f08f82"/><path d="M632 1002Q670 984 712 992" stroke="#ffc4ba" stroke-width="10"/></g>`;
-  return `<g class="hero ${move}" fill="none" stroke-linecap="round" stroke-linejoin="round">${shadow(120, 400, 74)}
-    ${pose === 'kick' ? `<g transform="rotate(38 97 312)">${leg(97, '')}</g>` : leg(97, 'a')}${leg(143, 'b')}
-    <g class="upper">${over ? '' : arm(...r) + arm(...l)}
+  return recolor(`<g class="hero ${move}" fill="none" stroke-linecap="round" stroke-linejoin="round">${extra === 'sleep' ? '' : shadow(120, 400, 74)}
+    ${pose === 'seiza' ? '<g transform="translate(0 66)">' : pose === 'kick' ? `<g transform="rotate(38 97 312)">${leg(97, '')}</g>` + leg(143, 'b') : leg(97, 'a') + leg(143, 'b')}
+    <g class="upper">${look ? behind(back) : ''}${over ? '' : arm(...r) + arm(...l)}
     ${roll(280, 40, 57)}${roll(243, 45, 60)}${roll(203, 48, 56)}
     <path d="M78 247Q120 256 162 247M76 284Q120 293 164 284" stroke="#6d1408" stroke-width="5" opacity=".35"/>
     ${back ? '' : `<rect x="112" y="206" width="16" height="113" rx="6" fill="#a32915"/><rect x="113" y="206" width="12" height="112" rx="6" fill="#ee6046"/><path d="M116 212V312" stroke="#ffab95" stroke-width="2.500"/>
     <circle cx="137.500" cy="236" r="8" fill="url(#eye)" stroke="#33506b" stroke-width="1.500"/><path d="M132 237q5 5 11 0q-5 3-11 0" fill="#3f78a8" stroke="#3f78a8" stroke-width="2"/>`}
     <path d="M74 208Q72 184 92 184H148Q168 184 166 208Q144 226 120 224Q96 226 74 208Z" fill="url(#puff)" stroke="#7f1a0c" stroke-width="1.500"/><path d="M84 196Q120 214 156 196V186H84Z" fill="#5c0f05" opacity=".4"/>
-    <g class="head"><g transform="matrix(.2 0 0 .2 -18.6 -28)">
+    ${look ? onBody(back) : ''}<g class="head"><g transform="matrix(.2 0 0 .2 -18.6 -28)">
       <g fill="url(#skin)" stroke="#8a5230" stroke-width="8"><path d="M412 830C390 752 340 728 314 766C290 815 312 950 420 960Z"/><path d="M968 862C988 788 1042 762 1067 802C1090 868 1040 992 936 986Z"/></g>
       <path d="M328 800C345 780 372 800 378 838C382 865 380 880 392 896M1048 818C1028 806 1002 830 996 868C992 892 986 905 972 916" stroke="#b56e42" stroke-width="12"/>
       <path d="M402 600C394 760 402 890 422 960C446 1040 560 1120 690 1122C804 1120 908 1060 940 985C966 920 988 770 990 600C970 250 430 250 402 600Z" fill="url(#face)" stroke="#8a5230" stroke-width="8"/>
@@ -73,9 +110,9 @@ function hero(pose = 'down', move = '', extra = '') {
       <path d="M330 470C380 340 500 250 660 232M1000 380C1050 420 1080 470 1090 530" stroke="#c39a76" stroke-width="42" opacity=".4"/><path d="M400 398C450 330 530 284 620 268" stroke="#fff1dc" stroke-width="18" opacity=".6"/>
       <path d="M930 300C880 370 780 450 700 490M915 310C870 330 720 390 600 470M900 270C780 290 600 350 480 500M955 310C950 380 940 450 955 540M975 305C1040 350 1080 450 1085 580M320 450C290 520 300 600 316 660" stroke="#150c06" stroke-width="9" opacity=".45"/></g>
       ${back ? '<path d="M250 470C280 350 380 250 520 205C660 165 880 190 975 290C1070 345 1125 440 1122 570C1125 760 1070 910 945 1015L870 980L805 1045L735 990L665 1052L595 985L525 1032L470 962L410 985C290 890 236 700 250 470Z" fill="url(#hair)"/><path d="M1085 830C1050 910 1005 965 945 1015L870 980L805 1045L735 990L665 1052L595 985L525 1032L470 962L410 985C350 940 310 880 285 810" stroke="#1d120b" stroke-width="7"/><path d="M335 500C380 370 500 290 640 268" stroke="#c39a76" stroke-width="42" opacity=".4"/><path d="M405 430C450 370 520 325 600 308" stroke="#fff1dc" stroke-width="18" opacity=".6"/><path d="M930 330C780 380 600 560 540 900M955 340C880 480 800 700 790 930M975 340C1010 480 1000 700 930 900M900 310C700 330 470 480 400 780" stroke="#150c06" stroke-width="9" opacity=".4"/>' : ''}
-    </g></g>
-    ${over ? `<g class="al">${arm(...l, pose === 'pull' ? hook(48, 180, 79, 170) : '')}</g><g class="ar">${arm(...r, pose === 'pull' ? hook(192, 180, 163, 170) : '')}</g>` : pose === 'peace' ? fingers(25, 184) + '<circle cx="25" cy="184" r="14.500" fill="url(#skin)" stroke="#a9673c" stroke-width="1.500"/>' : ''}
-    </g></g>`;
+    </g>${look ? onHead(back) : ''}</g>
+    ${pose === 'seiza' ? KNEES : ''}${over ? `<g class="al">${arm(...l, pose === 'pull' ? hook(48, 180, 79, 170) : '')}</g><g class="ar">${arm(...r, pose === 'pull' ? hook(192, 180, 163, 170) : '')}</g>` : pose === 'peace' ? fingers(25, 184) + '<circle cx="25" cy="184" r="14.500" fill="url(#skin)" stroke="#a9673c" stroke-width="1.500"/>' : ''}
+    </g>${pose === 'seiza' ? '</g>' : ''}${extra === 'bike' ? bike() : ''}</g>`);
 }
 // One body part, ringed, for the word cards. Saved as img/b-*.svg by make-pictures.js.
 const BODY = { atama: ['down', '', [120, 42, 92, 52], '-20 -30 280 280'], kata: ['kata', '', [120, 212, 78, 30], '-10 60 260 260'], onaka: ['cheer', '', [120, 272, 56, 40], '-10 120 260 260'], hiza: ['hiza', '', [120, 338, 66, 26], '-10 160 260 260'], oshiri: ['down', 'back', [120, 306, 66, 34], '-10 160 260 260'] };
@@ -83,7 +120,12 @@ const bodyArt = ([pose, extra, [x, y, rx, ry]]) => `${hero(pose, '', extra)}<ell
 // Little things he does now and then while he waits on the path: [milliseconds, drawing].
 const puffs = '<g class="dust" fill="#fff"><circle cx="52" cy="392" r="13"/><circle cx="26" cy="380" r="9"/><circle cx="196" cy="392" r="11"/></g>';
 const gusts = '<g class="gust" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M-70 60q60-26 110 0t110 0"/><path d="M-40 150q50-22 90 0"/><path d="M150 110q50-22 100 0"/></g><path class="leaf" d="M0 0Q14-18 30 0Q14 14 0 0Z" fill="#6cb653" stroke="#3f7d2c" stroke-width="2"/>';
+const say = (t, x, y, w) => `<g class="pop"><path d="M${x + 6} ${y + 50}l-16 26 40-20Z" fill="#fffdf8" stroke="#33231b" stroke-width="5"/><rect x="${x}" y="${y}" width="${w}" height="54" rx="24" fill="#fffdf8" stroke="#33231b" stroke-width="5"/><path d="M${x + 12} ${y + 49}h20" stroke="#fffdf8" stroke-width="8"/><text x="${x + w / 2}" y="${y + 38}" text-anchor="middle" font-size="32" fill="#33231b">${t}</text></g>`;
 const ANTICS = {
+  // Lying down: he tips over, naps on the path, then stands up again.
+  lie: [5200, () => `<ellipse class="napshade" cx="150" cy="402" rx="215" ry="20" fill="url(#ground)"/><g transform="translate(120 400)"><g class="tip"><g transform="translate(-120 -400)">${hero('down', '', 'sleep')}</g></g></g><g class="zz" fill="#fffdf8" stroke="#33231b" stroke-width="6" paint-order="stroke"><text x="10" y="250" font-size="44">Z</text><text x="44" y="206" font-size="56">Z</text><text x="90" y="156" font-size="70">Z</text></g>`],
+  kneel: [4200, () => `<g class="sit">${hero('seiza', '', 'smile')}</g>`],
+  raise: [3400, () => `<g class="reach">${hero('raise')}</g>${say('はい！', 244, 20, 122)}`],
   spin: [2100, () => `<g class="spinf">${hero('cheer')}</g><g class="spinb">${hero('cheer', '', 'back')}</g>`],
   jump: [2400, () => hero('cheer', 'jump')],
   hop: [2800, () => hero('kick', 'jump')],
@@ -91,6 +133,8 @@ const ANTICS = {
   wind: [3200, () => gusts + hero('down', 'windy', 'wind')],
   smile: [2600, () => hero('peace', 'sway', 'smile')],
   clap: [2400, () => hero('clap', 'clapping', 'smile')],
+  bum: [3800, () => `<g class="turnf">${hero('cheer', '', 'smile')}</g><g class="turnb"><g class="shake">${hero('down', '', 'back')}<g class="cheeks" fill="url(#pant)" stroke="#0c0d12" stroke-width="2"><path d="M68 300Q92 290 120 296Q148 290 172 300Q184 322 172 340Q158 356 138 350Q124 346 120 332Q116 346 102 350Q82 356 68 340Q56 322 68 300Z"/><path d="M120 300Q117 318 120 334" fill="none"/><path d="M76 314q6-10 18-10M132 310q8-8 20-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/></g></g><g class="whoosh" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M30 286q-12 20 0 40M12 292q-9 14 0 28M210 286q12 20 0 40M228 292q9 14 0 28"/></g></g>`],
+  bike: [3400, () => puffs + `<g class="ride">${hero('point', 'walk fast', 'bike')}</g>`],
   run: [2800, () => puffs + hero('run', 'walk fast')]
 };
 const heroSvg = (pose, move) => `<svg viewBox="-14 -12 270 426" role="img" aria-label="Tちゃん">${hero(pose, move)}</svg>`;
@@ -158,7 +202,8 @@ const EXTRA = {
   tap: `<path d="M880 400V290Q880 240 830 240Q786 240 786 290V310H812V292Q812 268 830 268Q850 268 850 292V400Z" fill="url(#steel)" stroke="#8a9ca4" stroke-width="1.500"/><path class="float" d="M799 322v64" stroke="#4db4e6" stroke-width="16" stroke-linecap="round"/><path class="float" d="M796 324v58" stroke="#d2f1ff" stroke-width="5" stroke-linecap="round"/><path d="M640 402H940L908 476Q790 488 672 476Z" fill="url(#steel)"/><ellipse cx="790" cy="402" rx="150" ry="13" fill="#fff"/><ellipse cx="790" cy="403" rx="128" ry="8" fill="#9ccfe2"/>`
 };
 // Things standing on the ground cast a shadow; floating and flying things do not.
-const pic = (c, x, y, s, m = '', flip = 0) => { // flip: 1 mirrors the picture
+const pic = (c, x, y, s, m = '', flip = 0) => {
+  if (c === 'dash') return `<g transform="translate(${x} ${y})"><g class="${m}"><path d="M0 ${s * .2}H${s}M${s * .25} ${s * .5}H${s * .9}M${s * .05} ${s * .8}H${s * .8}" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g></g>`; // flip: 1 mirrors the picture
   const img = k => `<image class="${k}" href="${src(c)}" width="${s}" height="${s}" ${flip ? `transform="translate(${s} 0) scale(-1 1)"` : ''}/>`, sh = shadow(s / 2, s * .95, s * .42);
   if (/float|fly|throw|swing|bob|drop/.test(m) || s > 300) return `<g transform="translate(${x} ${y})">${img(m)}</g>`;
   return `<g transform="translate(${x} ${y})">${m === 'hop' ? sh + img(m) : `<g class="${m}">${sh}${img('')}</g>`}</g>`; // a hop leaves its shadow behind; a slide takes it along
@@ -192,6 +237,7 @@ const BG = {
   snow: () => flat('#a9cfe4') + hill('M0 400Q260 300 560 390T1200 350V600H0Z', '#dceef6') + pic('1f332', 40, 230, 210) + '<path d="M145 232l-44 76q22-10 30 4q14-12 28 0q12-14 32-4Z" fill="#fff"/>' + hill('M0 480Q400 420 1200 480V600H0Z', '#fff') + snow
 };
 
+const board = '<path d="M6 126Q14 142 34 142H166Q186 142 194 126" stroke="#2b2140" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M8 123Q16 138 34 138H166Q184 138 192 123" stroke="#7a56c9" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M48 150h16M136 150h16" stroke="#8b98a5" stroke-width="9"/><g fill="#ffcb1f" stroke="#9a6500" stroke-width="3"><circle cx="46" cy="164" r="14"/><circle cx="66" cy="164" r="14"/><circle cx="134" cy="164" r="14"/><circle cx="154" cy="164" r="14"/></g>';
 function scene(p, bg) {
   const [pose, x = 400, move = '', extra] = p.who || [];
   const bread = `<g transform="translate(260 230)">${shadow(120, 234, 105)}<circle cx="120" cy="120" r="112" fill="#d8843a"/><circle cx="120" cy="120" r="112" fill="url(#gloss)"/><path d="M70 110q50-36 104 0M64 150q56-34 116 0" stroke="#8a4a19" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/><path d="M70 104q50-36 104 0M64 144q56-34 116 0" stroke="#ffd7a3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
@@ -214,14 +260,16 @@ const seeded = n => { let s = n * 9301 + 49297; return () => (s = (s * 16807) % 
 const tile = (id, s, art) => `<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse">${art}</pattern>`;
 const fillAll = (id, o = 1) => `<rect width="100%" height="100%" fill="url(#${id})" opacity="${o}"/>`;
 // A blob running down one side of the land: d is how far it reaches in, in percent of the width.
-const bank = (h, d, c, right, k = 0) => { let p = 'M0 0H' + d; for (let y = 0, i = k; y < h; y += 150, i++) p += `Q${d + (i % 2 ? 5 : -5)} ${y + 75} ${d} ${y + 150}`; return `<svg class="bank" viewBox="0 0 100 ${h}" preserveAspectRatio="none" ${right ? 'style="transform:scaleX(-1)"' : ''}><path d="${p}H0Z" fill="${c}"/></svg>`; };
+const bank = (h, d, c, right, k = 0) => { let p = 'M0 0H' + d; for (let y = 0, i = k; y < h; y += 150, i++) p += `Q${d + (i % 2 ? 5 : -5)} ${y + 75} ${d} ${y + 150}`; return `<svg class="bank" viewBox="0 0 100 ${h}" preserveAspectRatio="none" ${right ? 'style="transform:scaleX(-1)"' : ''}><path d="${p}H0Z" fill="#1d120b" opacity=".07" transform="translate(2.200 9)"/><path d="${p}H0Z" fill="#1d120b" opacity=".10" transform="translate(1.100 5)"/><path d="${p}H0Z" fill="${c}"/><path d="${p}" fill="none" stroke="#fff" stroke-width="5" opacity=".35" vector-effect="non-scaling-stroke"/></svg>`; };
 const flowers = (id, c) => tile(id, 190, `<g fill="${c}"><circle cx="30" cy="40" r="6"/><circle cx="42" cy="40" r="6"/><circle cx="36" cy="33" r="6"/><circle cx="36" cy="47" r="6"/></g><circle cx="36" cy="40" r="4" fill="#ffcb1f"/><path d="M120 60q4-16 0-26M128 60q2-12 10-20M112 60q-2-12-10-18M60 150q4-16 0-26M68 150q2-12 10-20M52 150q-2-12-10-18" stroke="#3f8a35" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>`);
 const GROUND = {
   umi: h => tile('gUmi', 90, '<circle cx="20" cy="20" r="3" fill="#c99b55"/><circle cx="66" cy="50" r="2.500" fill="#c99b55"/><circle cx="36" cy="76" r="2" fill="#fff6de"/>') + '|' + fillAll('gUmi', .7) + '|' + bank(h, 23, '#fff') + bank(h, 21.500, '#7fd3e6', 0) + bank(h, 17, '#35a9cb', 0, 1),
   kazu: () => tile('gKazu', 60, '<path d="M0 0H60M0 0V60" stroke="#e0a92e" stroke-width="3" opacity=".45"/>') + '|' + fillAll('gKazu') + '|' + [[1, 18, 27], [2, 74, 36], [3, 18, 58], [4, 74, 62], [5, 18, 86], [6, 74, 88]].map(([n, x, y]) => `<b class="num" style="left:${x}%;top:${y}%">${n}</b>`).join(''),
   iro: h => { const r = seeded(3), C = ['#e8503a', '#3d8fd8', '#ffcb1f', '#55b05a', '#9360c4', '#ff9a3c']; return '|' + [...Array(12)].map((_, i) => { const y = 60 + r() * (h - 120), x = i % 2 ? 78 + r() * 20 : 2 + r() * 20, s = 40 + r() * 50; return `<circle cx="${x}%" cy="${y}" r="${s}" fill="${C[i % 6]}" opacity=".3"/><circle cx="${x + 5}%" cy="${y + s * .8}" r="${s * .3}" fill="${C[i % 6]}" opacity=".3"/><circle cx="${x - 4}%" cy="${y - s * .7}" r="${s * .22}" fill="${C[i % 6]}" opacity=".3"/>`; }).join(''); },
+  bike: h => flowers('gBike', '#fff') + '|' + fillAll('gBike', .5) + '|' + bank(h, 20, '#a7d47c') + bank(h, 20, '#a7d47c', 1, 1),
+  oyatsu: () => tile('gOya', 120, '<path d="M0 0H60V120H0Z" fill="#ff8fa8" opacity=".45"/><path d="M0 0H120V60H0Z" fill="#ff8fa8" opacity=".45"/>') + '|' + fillAll('gOya', .8),
   doko: h => flowers('gDoko', '#fff') + '|' + fillAll('gDoko', .8) + '|' + bank(h, 19, '#a9d98a') + bank(h, 17, '#8cc96e', 1),
-  dansu: () => tile('gDansu', 160, '<rect width="80" height="80" fill="#ff8f6d"/><rect x="80" y="80" width="80" height="80" fill="#ff8f6d"/><rect x="80" width="80" height="80" fill="#c77dff"/>') + '|' + fillAll('gDansu', .5) + '|<i class="beam"></i><i class="beam r"></i>',
+  dansu: () => tile('gDansu', 160, '<rect width="80" height="80" fill="#ff8f6d"/><rect x="80" y="80" width="80" height="80" fill="#ff8f6d"/><rect x="80" width="80" height="80" fill="#c77dff"/>') + '|' + fillAll('gDansu', .5),
   densha: h => flowers('gDen', '#fff') + '|' + fillAll('gDen', .9) + '|' + bank(h, 22, '#9fd07c') + bank(h, 22, '#8cc46a', 1, 1),
   korokoro: () => tile('gKoro', 80, '<circle cx="40" cy="40" r="9" fill="#fff" opacity=".6"/><path d="M0 0H80M0 0V80" stroke="#8cc98a" stroke-width="3"/>') + '|' + fillAll('gKoro', .8),
   inu: h => flowers('gInu', '#fff') + '|' + fillAll('gInu') + '|' + bank(h, 20, '#8bc46a') + bank(h, 17, '#7ab75a', 1),
@@ -232,17 +280,23 @@ const GROUND = {
   tsuki: h => '|<circle cx="6%" cy="82%" r="190" fill="#3d63a0" opacity=".5"/><circle cx="97%" cy="38%" r="230" fill="#5a4a9c" opacity=".45"/><circle cx="90%" cy="30%" r="26" fill="#2c3f78" opacity=".6"/><circle cx="96%" cy="46%" r="40" fill="#2c3f78" opacity=".6"/><circle cx="7%" cy="76%" r="30" fill="#234477" opacity=".6"/>',
   jump: h => '|' + [[4, .34, 120], [96, .7, 150], [8, .98, 170]].map(([x, y, r]) => `<circle cx="${x}%" cy="${h * y}" r="${r}" fill="#8fd8a0" opacity=".8"/>`).join(''),
   yuki: h => tile('gYuki', 130, '<path d="M30 40v20M20 45l20 10M20 55l20-10" stroke="#b9d8e8" stroke-width="3.500" stroke-linecap="round"/><circle cx="96" cy="96" r="5" fill="#cfe5f0"/>') + '|' + fillAll('gYuki') + '|' + bank(h, 21, '#d3e8f3') + bank(h, 19, '#dcedf6', 1, 1),
-  kisetsu: () => '|<path fill="none" d="M0 0"/><rect y="25%" width="100%" height="25%" fill="#bfe6a0"/><rect y="50%" width="100%" height="25%" fill="#ffc98a"/><rect y="75%" width="100%" height="26%" fill="#e3f1f8"/>|' + [['#bfe6a0', 25], ['#ffc98a', 50], ['#e3f1f8', 75]].map(([c, y]) => `<svg class="wavy" style="top:calc(${y}% - 38px)" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 40V20Q150-10 300 20T600 20T900 20T1200 20V40Z" fill="${c}"/></svg>`).join(''),
+  kisetsu: () => '<linearGradient id="gKise" x2="0" y2="1"><stop offset=".2" stop-color="#ffd6e2"/><stop offset=".36" stop-color="#bfe6a0"/><stop offset=".48" stop-color="#bfe6a0"/><stop offset=".6" stop-color="#ffc98a"/><stop offset=".7" stop-color="#ffc98a"/><stop offset=".82" stop-color="#e3f1f8"/></linearGradient>|' + fillAll('gKise'),
   sekai: () => tile('gSekai', 170, '<path d="M14 40q14-14 28 0t28 0M94 120q14-14 28 0t28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>') + '|' + `<rect width="100%" height="100%" fill="#6cc3d5" opacity=".7"/>` + fillAll('gSekai')
 };
 const CLOUD = `<svg viewBox="-6 -12 190 84">${cloud(0, 0, 1, .95)}</svg>`;
 const FALL = {
+  fruit: i => `<img src="img/${['1f353', '1f34a', '1f347', '1f36a', '1f351'][i % 5]}.webp" alt="">`,
   bubble: () => '<i class="bub2"></i>', steam: () => '<i class="steam"></i>', snow: () => '<i class="flake"></i>', stars: () => '<i class="star2"></i>',
   drops: i => `<i class="paint" style="background:${['#e8503a', '#3d8fd8', '#ffcb1f', '#55b05a', '#9360c4'][i % 5]}"></i>`
 };
+const BLEND = 130; // each land's ground runs this far past its edges and fades over its neighbour, so there is no line between them
+const floorArt = (l, i) => {
+  const [defs, base, more = ''] = GROUND[l.story](l.h + BLEND * 2).split('|');
+  return `<div class="ground-of ${i ? 'fade' : ''}" style="top:${l.top - BLEND}px;height:${l.h + BLEND * 2}px;background-color:${l.color}"><svg class="floor" width="100%" height="100%"><defs>${defs}</defs>${base}</svg>${more}${['relief', ...SCENERY[l.story].tex].map(t => `<div class="tex ${t.split(' ').map((w, k) => k ? w : 'x-' + w).join(' ')}"></div>`).join('')}</div>`;
+};
 function scenery(l, li) {
-  const c = SCENERY[l.story], h = l.h, r = seeded(li + 1), [defs, base, more = ''] = GROUND[l.story](h).split('|');
-  const art = (p, flip) => p === 'cloud' ? CLOUD : `<img src="${src(p)}" alt="" ${flip ? 'class="flip"' : ''} draggable="false">`;
+  const c = SCENERY[l.story], h = l.h, r = seeded(li + 1), more = l.story === 'dansu' ? '<i class="beam"></i><i class="beam r"></i>' : '';
+  const art = (p, flip) => p === 'cloud' ? CLOUD : p === 'skate' ? '<img src="img/ichigo.svg" alt=""><img src="img/board.svg" alt="" style="margin-top:-86%">' : `<img src="${src(p)}" alt="" ${flip ? 'class="flip"' : ''} draggable="false">`;
   const px = s => `calc(${s}px * var(--u))`;
   const still = c.still.map(([p, x, y, s, m]) => `<div class="thing ${/float|flutter|twinkle|coin|bob|leap/.test(m) ? '' : 'ground'}" style="left:${x}%;top:${y}%;width:${px(s)}"><div class="m-${m || 'none'}" style="animation-delay:-${(r() * 4).toFixed(1)}s">${art(p)}</div></div>`);
   const cross = (c.cross || []).map(([p, y, s, t, right, m, late = 0], i) => `<div class="cross ${right ? 'right' : ''}" style="top:${y}%;animation-duration:${t}s;animation-delay:${late || -(i * 5 + 2)}s"><div style="width:${px(s)}"><div class="m-${m || 'none'}">${art(p, right && m !== 'fly45')}</div></div></div>`); // the rocket and plane already point right
@@ -256,12 +310,12 @@ function scenery(l, li) {
   // A marble that rolls down three planks, and dominoes that fall one after another.
   const ramp = c.ramp ? `<svg class="ramp" style="left:${c.ramp[0]}%;top:${c.ramp[1]}%" viewBox="0 0 220 330"><g stroke-linecap="round" fill="none"><path d="M12 40L170 84M208 130L50 174M12 220L170 264" stroke="#7a4c1e" stroke-width="18"/><path d="M12 37L170 81M208 127L50 171M12 217L170 261" stroke="#d79a52" stroke-width="10"/></g><path d="M150 292h62l-8 36h-46Z" fill="#3d8fd8"/><g class="marble2"><circle r="18" fill="#e8503a"/><circle cx="-5" cy="-6" r="6" fill="#fff" opacity=".7"/></g></svg>` : '';
   const domino = c.domino ? `<svg class="ramp" style="left:${c.domino[0]}%;top:${c.domino[1]}%" viewBox="0 0 230 110"><path d="M4 100H226" stroke="#7a4c1e" stroke-width="12" stroke-linecap="round"/>${['#e8503a', '#ff9a3c', '#ffcb1f', '#55b05a', '#3d8fd8', '#9360c4'].map((f, i) => `<rect class="dom" style="animation-delay:${i * .16}s" x="${16 + i * 32}" y="26" width="15" height="68" rx="4" fill="${f}"/>`).join('')}</svg>` : '';
-  return `<div class="scenery" aria-hidden="true"><svg class="floor" width="100%" height="100%"><defs>${defs}</defs>${base}</svg>${more}${rails.join('')}${isles.join('')}${blocks.join('')}${ramp}${domino}${still.join('')}${cross.join('')}${fall.join('')}</div>`;
+  return `<div class="scenery" aria-hidden="true">${more}${rails.join('')}${isles.join('')}${blocks.join('')}${ramp}${domino}${still.join('')}${cross.join('')}${fall.join('')}</div>`;
 }
 // The path itself changes with the land: planks, tiles, bricks, footprints or a rainbow.
 const roadArt = (d, r) => {
   const s = (c, w, x = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" ${x}/>`;
-  if (r === 'rainbow') return s('#33231b33', 60) + ['#e8503a', '#ff9a3c', '#ffd21f', '#55b05a', '#3d8fd8', '#9360c4'].map((c, i) => s(c, 54 - i * 8)).join('');
+  if (r === 'rainbow') return s('#33231b22', 70, 'transform="translate(0 16)"') + s('#7a2a4a', 54, 'transform="translate(0 7)"') + ['#e8503a', '#ff9a3c', '#ffd21f', '#55b05a', '#3d8fd8', '#9360c4'].map((c, i) => s(c, 54 - i * 8)).join('');
   const [edge, mid, t] = r, cut = 'style="stroke-linecap:butt"';
-  return s('#33231b30', 60, 'transform="translate(0 7)"') + s(edge, 54) + s(mid, 42) + ({ plank: s(edge, 42, cut + ' stroke-dasharray="4 20" opacity=".55"'), tile: s(edge, 42, cut + ' stroke-dasharray="24 24" opacity=".28"'), brick: s(edge, 42, cut + ' stroke-dasharray="4 30" opacity=".6"') + s(edge, 4, 'opacity=".6"'), dots: s(edge, 11, 'stroke-dasharray="0 34" opacity=".5"'), stars: s('#ffcb1f', 9, 'stroke-dasharray="0 30"'), steps: s('#9cc3d8', 13, 'stroke-dasharray="6 30"') }[t] || '');
+  return s('#33231b22', 70, 'transform="translate(0 16)"') + s('#33231b40', 58, 'transform="translate(0 11)"') + s(edge, 54, 'transform="translate(0 7)"') + s('#000', 54, 'transform="translate(0 7)" opacity=".28"') + s(edge, 54) + s('#fff', 50, 'transform="translate(0 -1)" opacity=".28"') + s(mid, 42) + s('#000', 42, 'opacity=".10"') + s(mid, 36, 'transform="translate(0 3)"') + ({ plank: s(edge, 42, cut + ' stroke-dasharray="4 20" opacity=".55"'), tile: s(edge, 42, cut + ' stroke-dasharray="24 24" opacity=".28"'), brick: s(edge, 42, cut + ' stroke-dasharray="4 30" opacity=".6"') + s(edge, 4, 'opacity=".6"'), lane: s('#ffd84a', 6, cut + ' stroke-dasharray="22 20"'), dots: s(edge, 11, 'stroke-dasharray="0 34" opacity=".5"'), stars: s('#ffcb1f', 9, 'stroke-dasharray="0 30"'), steps: s('#9cc3d8', 13, 'stroke-dasharray="6 30"') }[t] || '');
 };

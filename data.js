@@ -352,6 +352,11 @@ const BADGES = [
   ['talk', 'おしゃべり じょうず', '1f4ac', s => Object.keys(s.talk).length >= 4, 'Had four different conversations'],
   ['find', 'まちの たんてい', '1f50d', s => Object.keys(s.found).length >= 3, 'Found three signs around town'],
   ['rhythm', 'リズム めいじん', '1f941', s => Object.keys(s.beat).length >= 12, 'Read 12 different words to the beat'],
+  ['marble', 'ビーだま めいじん', 'bidama', s => Object.keys(s.rolled).length >= 10, 'Built 10 different words on the marble run'],
+  ['map', 'ちず はかせ', '1f5fe', s => Object.values(s.pref).filter(v => v.ok).length >= 15, 'Got 15 different prefectures right in the map quiz'],
+  ['map47', 'にほん いっしゅう', '1f685', s => Object.keys(s.seen).length >= 47, 'Visited all 47 prefectures on the map'],
+  ['art1', 'げいじゅつか', '1f3a8', s => Object.values(s.drawn).reduce((a, b) => a + b, 0) >= 1, 'Finished a drawing'],
+  ['art10', 'だい げいじゅつか', '1f5bc', s => Object.values(s.drawn).reduce((a, b) => a + b, 0) >= 10, 'Finished 10 drawings'],
   ['poke', 'たんけんか', '1f98b', s => Object.keys(s.poked).length >= 20, 'Tapped 20 different things along the path'],
   ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)']
 ];
@@ -365,7 +370,7 @@ const LANDS = [
   { story: 'doko', song: 'ichigo', color: '#ffd3da', words: [5, 0, 6], kana: [0, 'るろつうらちてそわれ'], kanji: '上下中', math: 'where' },
   { story: 'dansu', song: 'dansu', color: '#ffc9b8', words: [11, 0, 11], kana: [0, 'あたかひざおしりみめ'], kanji: '足目耳', math: 'rhythm' },
   { story: 'densha', song: 'densha', color: '#d3ebbd', words: [0, 4, 8], kana: [1, 'あいうえおかきくけこ'], kanji: '口人' },
-  { story: 'korokoro', color: '#c9e7c4', words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'count', scene: 'youchien' },
+  { story: 'korokoro', color: '#c9e7c4', words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'marble', scene: 'youchien' },
   { story: 'inu', song: 'chocho', color: '#a5d584', words: [1, 0, 4], kana: [1, 'さしすせそたちつてと'], kanji: '犬', math: 'rhythm', scene: 'park' },
   { story: 'bike', color: '#ffe680', words: [7, 0, 7], kana: [1, 'ばいくびゆぬたそつし'], kanji: '黄', math: 'shape' },
   { story: 'zoo', color: '#cfe39a', words: [12, 0, 14], kana: [0, 'ぞきりんさるかめとら'], kanji: '鳥虫', math: 'koe' },
@@ -377,7 +382,7 @@ const LANDS = [
   { story: 'jump', color: '#8fd0ee', words: [3, 0, 5], kana: [1, 'だでどがぎぐげごじず'], kanji: '右左', math: 'add' },
   { story: 'yuki', color: '#eef7fb', words: [3, 0, 8], kana: [1, 'がぎぐげござじずぜぞばびぶべぼぱぴぷぺぽ'], kanji: '木雨火', scene: 'home' },
   { story: 'kisetsu', color: '#ffd6e2', words: [9, 0, 10], kana: [0, 'ひしくへふみゆよもや'], kanji: '花雪', math: 'rhythm' },
-  { story: 'sekai', color: '#a9dcd6', words: [10, 0, 7], kana: [1, 'しつそんのぬふわねめ'], kanji: '海島', math: 'times' }
+  { story: 'sekai', color: '#a9dcd6', words: [10, 0, 7], kana: [1, 'しつそんのぬふわねめ'], kanji: '海島', math: 'map' }
 ];
 BADGES.push(
   ['land1', 'うみを クリア', '1f980', s => s.path['umi-end'], 'Finished the first land on the path'],

@@ -13,15 +13,15 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, music: true, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
-  for (const k of ['words', 'kana', 'kanji', 'math']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['words', 'kana', 'kanji', 'math', 'pref']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
   return o;
@@ -165,6 +165,7 @@ function go(v, a = {}) {
 }
 act.go = v => { tap(); go(v); };
 
+const badgeWaiting = () => BADGES.some(b => !S.badges[b[0]] && b[3](S));
 function cheer(title, next, label = 'つぎへ') {
   fanfare(); confetti();
   const d = document.createElement('div'); d.className = 'pop'; d.setAttribute('role', 'dialog');
@@ -204,8 +205,8 @@ LANDS.forEach((l, li) => {
 });
 const nodeAt = () => { const i = NODES.findIndex(n => !S.path[n.id]); return i < 0 ? NODES.length - 1 : i; };
 const nodeOpen = i => S.path[NODES[i].id] || S.all || (i === nodeAt() && NODES[i].li < openStories());
-const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438', rhythm: '1f941' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
-const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ', rhythm: 'リズムよみ' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
+const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438', rhythm: '1f941', marble: 'bidama', map: '1f5fe' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
+const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ', rhythm: 'リズムよみ', marble: 'ころころ', map: 'にほんちず' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
 screens.home = () => {
   const cur = nodeAt(), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
@@ -223,9 +224,10 @@ screens.home = () => {
     if (from !== at) { t.style.left = at.x + '%'; t.style.top = at.y + 'px'; const svg = $('svg', t), rest = svg.innerHTML; svg.innerHTML = `<g ${at.x < from.x ? 'transform="translate(240 0) scale(-1 1)"' : ''}>${dressed(S.look, () => S.look.with === 'bike' ? hero('point', 'walk fast', 'bike') : hero('run', 'walk'))}</g>`; t.classList.add('going'); setTimeout(() => { t.classList.remove('going'); if (svg.isConnected) svg.innerHTML = rest; }, 1500); // on his bike if he chose it, otherwise on foot
       arg.from = null; }
   }, 60);
-  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}${place('kigae', '1f381', 'きせかえ')}</nav>
+  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('map', '1f5fe', 'ちず')}${place('art', '1f3a8', 'おえかき')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}${place('kigae', '1f381', 'きせかえ')}</nav>
   <section class="map" style="height:${mapH}px">${LANDS.map(floorArt).join('')}${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px">
       ${scenery(l, i)}
+      ${l.story === 'iro' ? easel() : ''}
       <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<em>${I('star')}</em>` : ''}</h2></div>`).join('')}
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
@@ -303,7 +305,7 @@ act.node = i => {
   if (n.k === 'words') { const v = LEVELS[l.words[0]]; go('blend', { node: n.id, l: v, n: 0, j: 0, list: weigh(v.words.slice(l.words[1], l.words[2]), w => S.words[w[0]]).slice(0, 5) }); }
   if (n.k === 'kana') { const k = l.kana[0]; go('kanaquiz', { node: n.id, k, n: 0, list: weigh([...l.kana[1]], c => S.kana[k ? toKata(c) : c]).slice(0, 5) }); setTimeout(act.askkana, 250); }
   if (n.k === 'song') go('sing', { node: n.id, s: SONGS.find(x => x.id === l.song) });
-  if (n.k === 'math') l.math === 'rhythm' ? startRhythm(LEVELS[l.words[0]].words.slice(l.words[1], l.words[2]), n.id) : startMath(l.math, n.id);
+  if (n.k === 'math') l.math === 'map' ? startMapQuiz(n.id) : l.math === 'marble' ? startMarble(LEVELS.filter((x, i) => levelOpen(i)).flatMap(x => x.words), n.id) : l.math === 'rhythm' ? startRhythm(LEVELS[l.words[0]].words.slice(l.words[1], l.words[2]), n.id) : startMath(l.math, n.id);
   if (n.k === 'story') go('story', { node: n.id, s: l.s, p: 0, w: -1 });
   if (n.k === 'kanji') { // this land's kanji twice, plus up to two from earlier lands
     const fresh2 = [...l.kanji], old = shuffle([...LANDS.slice(0, n.li).map(x => x.kanji).join('')]).slice(0, 2);
@@ -374,7 +376,7 @@ act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
-screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
+screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
 act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: weigh(l.words, w => S.words[w[0]]).slice(0, 5), j: 0 }); };
 // Unread and often-missed items come first.
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
@@ -446,6 +448,221 @@ async function endRound(ms) {
   if (++a.n >= a.list.length) return finish('リズムで よめたね！', 'words');
   Object.assign(a, { r: 0, i: 0, hits: [], t0: 0, rest: 0 }); show();
 }
+
+/* marble run. Each piece is a list of points for the marble, starting at 0,0 and ending at 270,34, plus the bits of track to draw. */
+const span = (a, b, f, n = 24) => [...Array(n + 1)].map((_, i) => { const t = i / n; return [a + (b - a) * t, f(t)]; });
+const PIECES = {
+  saka: ['さか', 'marble', () => { const p = span(0, 270, t => 34 * t * t * (3 - 2 * t)); return [p, [p]]; }],
+  nami: ['なみ', 'splash', () => { const p = span(0, 270, t => 34 * t + 17 * Math.sin(t * Math.PI * 4), 40); return [p, [p]]; }],
+  loop: ['くるりん', 'whoosh', () => { const a = span(0, 135, t => 34 * t * (2 - t)), b = span(135, 270, () => 34, 6), c = [...Array(33)].map((_, i) => { const q = i / 32 * Math.PI * 2; return [135 + 46 * Math.sin(q), -12 + 46 * Math.cos(q)]; }); return [[...a, ...c, ...b], [a, c, b]]; }],
+  dan: ['かいだん', 'clack', () => { const s = [0, 1, 2, 3].map(i => [i * 67.5, i * 11.3]); return [s.flatMap(([x, y]) => span(x, x + 67.5, t => y + 11.3 * t - 60 * t * (1 - t), 10)), [[...s.flatMap(([x, y]) => [[x, y], [x + 67.5, y]]), [270, 34]]]]; }],
+  tora: ['トランポリン', 'boing', () => { const a = span(0, 70, t => 12 * t, 8), b = span(70, 125, t => 12 + 38 * t * t, 12), c = span(125, 215, t => 50 - 20 * t - 300 * t * (1 - t), 24), d = span(215, 270, t => 30 + 4 * t, 6); return [[...a, ...b, ...c, ...d], [a, d], '<ellipse cx="125" cy="66" rx="42" ry="9" fill="#33231b"/><ellipse cx="125" cy="63" rx="38" ry="6" fill="#5bb8e8"/>']; }],
+};
+const DROP = 34, X0 = 140, CW = 270;
+const cellAt = i => { const r = Math.floor(i / 3), c = i % 3; return { d: r % 2 ? -1 : 1, x: r % 2 ? X0 + CW * (3 - c) : X0 + CW * c, y: 84 + r * 272 + c * DROP }; };
+const turned = (p, { d, x, y }) => p.map(([a, b]) => [x + d * a, y + b]);
+// The whole ride: a way in, each piece, a turn at the end of a row, and a hop into the box.
+function course(kinds) {
+  const pts = [[84, 34, -1], ...span(84, X0, t => 34 + 50 * t * t, 8).map(p => [...p, -1])], ends = [], track = [];
+  kinds.forEach((k, i) => {
+    const c = cellAt(i), [p, bits, extra = ''] = PIECES[k][2]();
+    pts.push(...turned(p, c).map(q => [...q, i])); track[i] = { bits: bits.map(b => turned(b, c)), extra: extra && `<g transform="translate(${c.x} ${c.y}) scale(${c.d} 1)">${extra}</g>`, c };
+    if (i % 3 === 2 && i < kinds.length - 1) { const e = pts.at(-1), n = cellAt(i + 1), bend = [...Array(21)].map((_, j) => { const q = j / 20 * Math.PI; return [e[0] + 80 * Math.sin(q), e[1] + (n.y - e[1]) * (1 - Math.cos(q)) / 2]; }); pts.push(...bend.map(q => [...q, i])); ends.push(bend); }
+  });
+  const e = pts.at(-1), d = cellAt(kinds.length - 1).d;
+  pts.push(...span(0, 78, t => 46 * t * t - 60 * t * (1 - t), 14).map(([x, y]) => [e[0] + d * x, e[1] + y, kinds.length]));
+  return { pts, track, ends, box: [e[0] + d * 78, e[1] + 46], h: Math.max(...kinds.map((_, i) => cellAt(i).y)) + 156 };
+}
+const rail = (p, ghost) => { const d = 'M' + p.map(([x, y]) => `${x.toFixed(1)} ${(y + 17).toFixed(1)}`).join('L'); return ghost ? `<path d="${d}" class="ghost"/>` : `<path d="${d}" stroke="#7a4a1e" stroke-width="15"/><path d="${d}" stroke="#e0a558" stroke-width="10"/><path d="${d}" stroke="#ffe0a8" stroke-width="3" transform="translate(0 -3)"/>`; };
+const block = (c, inside, a, cls = '') => `<g transform="translate(${c.x + c.d * CW / 2} ${c.y + 60})"><g class="blk ${cls}" ${a}>${inside}</g></g>`;
+const cubeFace = (t, color) => `<path d="M-40 10L-30 0H50L40 10Z" fill="#fff3d6"/><path d="M40 10L50 0V72L40 82Z" fill="#a8713a"/><rect x="-40" y="10" width="80" height="72" rx="6" fill="${color}"/><text y="${46 + (t.length > 1 ? 13 : 17)}" font-size="${t.length > 1 ? 38 : 50}" text-anchor="middle">${t}</text>`;
+const WOOD = ['#ffd257', '#ff9d8a', '#8fd694', '#7cc0f0', '#c9a2ee', '#ffb066'];
+const board = (k, ghostAt, blocks, prize) => `<svg class="mrun" viewBox="0 0 1110 ${k.h}" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${rail([[70, 30], [84, 34]])}${rail(span(84, X0, t => 34 + 50 * t * t, 8))}${k.ends.map(e => rail(e)).join('')}${k.track.map((t, i) => t.bits.map(b => rail(b, ghostAt(i))).join('')).join('')}</g>${k.track.map((t, i) => ghostAt(i) ? '' : t.extra).join('')}${blocks}
+  <g transform="translate(${k.box.join(' ')})"><image class="gift" href="img/1f381.webp" x="-52" y="-34" width="104" height="104"/><g class="won">${prize}</g></g><g class="mb" transform="translate(84 34)"><circle r="17" fill="url(#mbg)"/><path d="M-9 -3Q0 -13 9 -2Q0 5 -9 -3Z" fill="#fff8"/></g><defs><radialGradient id="mbg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8fe0ff"/><stop offset=".75" stop-color="#1b78d6"/><stop offset="1" stop-color="#0c3a78"/></radialGradient></defs></svg>`;
+const fx = n => { try { Music.fx(n, sound()); } catch {} };
+// Rolls the marble: faster downhill, slower uphill. stopAt is the first piece that is not right, where it falls off.
+function roll(k, stopAt, onPiece) {
+  const a = arg, el = $('.mb'), at = k.pts, len = [0]; for (let i = 1; i < at.length; i++) len[i] = len[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]);
+  return new Promise(done => {
+    let s = 0, v = 260, i = 0, seen = -1, last = 0, fall = null, turn = 0;
+    const frame = now => {
+      if (arg !== a || !el.isConnected) return done(false);
+      const dt = Math.min(.04, last ? (now - last) / 1000 : .016); last = now;
+      if (fall) { fall.v += 1500 * dt; fall.y += fall.v * dt; fall.x += fall.d * 60 * dt; el.setAttribute('transform', `translate(${fall.x} ${fall.y}) rotate(${turn += 9})`); return fall.y > k.h + 40 ? done(false) : requestAnimationFrame(frame); }
+      const [p, q] = [at[i], at[i + 1]], slope = (q[1] - p[1]) / (len[i + 1] - len[i] || 1); v = Math.max(230, Math.min(620, v + (1100 * slope - .35 * v + 90) * dt)); s += v * dt;
+      while (i < at.length - 2 && s >= len[i + 1]) i++;
+      const f = Math.min(1, (s - len[i]) / (len[i + 1] - len[i] || 1)), x = at[i][0] + (at[i + 1][0] - at[i][0]) * f, y = at[i][1] + (at[i + 1][1] - at[i][1]) * f, cell = at[i + 1][2];
+      el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn += v * dt * 2.5})`);
+      if (cell !== seen) { seen = cell; if (cell === stopAt) fall = { x, y, v: 0, d: cellAt(cell).d }; else if (cell < k.track.length) onPiece(cell); }
+      if (s >= len.at(-1)) { el.style.opacity = 0; return done(true); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+const prizeUp = () => { $('.gift').classList.add('open'); $('.won').classList.add('show'); fx('bell'); };
+
+/* spell a word on the marble run: the pieces hold up the track, so the right ones carry the marble all the way */
+function startMarble(words, node) {
+  const list = weigh(words.filter(w => { const n = morae(w[0]).length; return !/ /.test(w[0]) && n > 1 && n < 7; }), w => S.rolled[w[0]] ? { ok: S.rolled[w[0]], miss: 0 } : null).slice(0, 3).sort((a, b) => morae(a[0]).length - morae(b[0]).length);
+  go('marble', { node, list, n: 0 });
+}
+act.marblego = () => { tap(); startMarble(LEVELS.filter((l, i) => levelOpen(i)).flatMap(l => l.words)); };
+screens.marble = () => {
+  if (!arg.list) { view = 'words'; return screens.words(); }
+  const [w, c] = arg.list[arg.n], ts = morae(w), a = arg;
+  if (!a.k) { a.kinds = ts.map((_, i) => i && Math.random() < .3 ? 'saka' : pick(Object.keys(PIECES))); a.k = course(a.kinds); a.put = ts.map(() => null);
+    const more = Object.keys(S.rolled).length < 5 ? [] : [pick([...'あかさたなまやいきしちにみ'].filter(x => !ts.includes(x)))]; do a.tray = shuffle([...ts, ...more]); while (ts.length > 1 && a.tray.slice(0, ts.length).join() === ts.join()); }
+  const full = a.put.every(v => v !== null); keys = { ' ': () => full ? act.mroll() : speak(w), Enter: () => full && act.mroll() };
+  return head('ことば ころころ', 'words') + `<div class="wrap wide game mgame"><span class="dots">${a.list.map((_, i) => `<i class="${i < a.n ? 'star' : i === a.n ? 'on' : ''}"></i>`).join('')}</span>
+    ${board(a.k, i => a.put[i] === null, a.put.map((v, i) => { const q = cellAt(i); return v === null ? block(q, '<rect x="-40" y="10" width="80" height="72" rx="8" class="hole"/>', '') : block(q, cubeFace(a.tray[v], WOOD[i]), `data-a="mback" data-v="${i}"`, `${a.just === i ? 'drop' : ''} b${i}`); }).join(''), c[0] === '#' ? `<text y="24" font-size="64" text-anchor="middle">${c.slice(1)}</text>` : `<image href="${src(c.split('*')[0])}" x="-62" y="-60" width="124" height="124"/>`)}
+    <div class="tray" data-word="${w}"><button class="hint" data-a="sound" data-v="${w}" aria-label="きく">${pics(c)}${I('play')}</button><div class="bits">${a.tray.map((t, i) => `<button data-a="mput" data-v="${i}" ${a.put.includes(i) ? 'disabled' : ''}>${t}</button>`).join('')}</div><button class="big sun" data-a="mroll" ${full ? '' : 'disabled'}>ころがそう！</button></div></div>`;
+};
+act.mput = v => { const a = arg, i = a.put.indexOf(null); if (a.busy || i < 0 || a.put.includes(+v)) return; a.put[i] = +v; a.just = i; fx('pop'); show(); };
+act.mback = v => { const a = arg; if (a.busy) return; a.put[+v] = null; a.just = -1; tap(); show(); };
+act.mroll = async () => {
+  const a = arg; if (a.busy || !a.put || a.put.includes(null)) return; a.busy = 1; a.just = -1; keys = null;
+  const [w] = a.list[a.n], ts = morae(w), bad = ts.findIndex((t, i) => a.tray[a.put[i]] !== t); fx('marble');
+  const ok = await roll(a.k, bad, i => { const b = $('.b' + i); b?.classList.add('lit'); tone([[SCALE5[i], 0, .3]]); if (a.kinds[i] !== 'saka') fx(PIECES[a.kinds[i]][1]); }); if (arg !== a) return;
+  if (!ok) { $('.b' + bad)?.classList.add('tip'); fx('wobble'); await wait(700); if (arg !== a) return; a.put = a.put.map((v, i) => i >= bad ? null : v); a.busy = 0; return show(); }
+  prizeUp(); yay(); S.rolled[w] = (S.rolled[w] || 0) + 1; save(); await wait(350); if (arg !== a) return; await speak(w); await wait(800); if (arg !== a) return;
+  if (++a.n >= a.list.length) return finish('ころころ できたね！', 'words'); a.k = null; a.busy = 0; show();
+};
+
+/* build your own marble run: tap a piece to change it */
+screens.coaster = () => {
+  const a = arg, all = Object.keys(PIECES); if (!S.track || S.track.length !== 6 || S.track.some(k => !PIECES[k])) S.track = ['saka', 'loop', 'dan', 'tora', 'nami', 'saka'];
+  a.k = course(S.track); a.prize ||= pick(['ichigo', 'one', '1f427', '1f99c', '1f369', '1f680', '1f34c']); keys = { ' ': () => act.croll(), Enter: () => act.croll() };
+  return head('コースを つくろう', 'words') + `<div class="wrap wide game mgame">${board(a.k, () => false, S.track.map((k, i) => block(cellAt(i), `<rect x="-66" y="16" width="132" height="58" rx="14" fill="${WOOD[all.indexOf(k)]}"/><text y="54" font-size="${PIECES[k][0].length > 5 ? 21 : 28}" text-anchor="middle">${PIECES[k][0]}</text>`, `data-a="cswap" data-v="${i}"`, `${a.just === i ? 'drop' : ''} b${i}`)).join(''), `<image href="${src(a.prize)}" x="-62" y="-60" width="124" height="124"/>`)}
+    <div class="tray"><p class="cue">なまえを おすと、 かわるよ！</p><button class="big sun" data-a="croll">ころがそう！</button></div></div>`;
+};
+act.cswap = v => { const a = arg, all = Object.keys(PIECES); if (a.busy) return; const k = all[(all.indexOf(S.track[+v]) + 1) % all.length]; S.track[+v] = k; save(); a.just = +v; fx(PIECES[k][1]); show(); speak(PIECES[k][0]); };
+act.croll = async () => {
+  const a = arg; if (a.busy) return; a.busy = 1; a.just = -1; fx('marble');
+  const ok = await roll(a.k, -2, i => { $('.b' + i)?.classList.add('lit'); fx(PIECES[S.track[i]][1]); }); if (arg !== a || !ok) return;
+  prizeUp(); yay(); await wait(2200); if (arg !== a) return; a.busy = 0; a.prize = null; show();
+};
+
+/* map of Japan */
+const FULL = [100, -4, 342, 398];
+const regionBox = r => { const b = [...document.querySelectorAll(`.jp .top .g${r}`)].map(x => x.getBBox()), x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y)), w = Math.max(...b.map(q => q.x + q.width), r === 7 ? 248 : 0) - x, h = Math.max(...b.map(q => q.y + q.height)) - y, p = Math.max(w, h) * .07; return [x - p, y - p, w + 2 * p, h + 2 * p]; };
+const prefById = id => PREF.find(p => p[0] === id);
+// o: r = region shown, on = prefecture to light up, among = the ones that can be answered, names = write them on the map
+const japan = o => `<svg class="jp${o.r == null ? '' : ' near'}" viewBox="${(arg.vb || FULL).join(' ')}" role="img" aria-label="にほんちず"><rect x="177" y="341" width="70" height="50" rx="5" class="inset"/><g class="under">${PREF.map(p => `<path d="${p[10]}"/>`).join('')}</g><g class="top">${PREF.map(p => `<path d="${p[10]}" class="g${p[3]} ${S.seen[p[0]] ? 'seen' : ''} ${o.r != null && o.r !== p[3] ? 'far' : ''} ${o.on === p[0] ? 'on' : ''} ${o.among ? o.among.includes(p[0]) ? 'cand' : 'dim' : ''}" style="--c:${REGIONS[p[3]][1]}" data-a="${o.act}" data-v="${p[0]}"/>`).join('')}</g><g class="names"></g></svg>`;
+// Writes the names once the zoom has settled, sized to the view.
+function mapNames(o) {
+  const g = $('.jp .names'); if (!g) return; const vb = arg.vb || FULL, u = vb[3] / 100;
+  if (o.r == null) { g.innerHTML = o.quiet ? '' : [[372, 62], [345, 170], [326, 262], [273, 226], [240, 285], [168, 270], [192, 319], [135, 346]].map(([x, y], i) => `<text x="${x}" y="${y}" font-size="11.5">${REGIONS[i][0].split('と ')[0]}</text>`).join(''); return; }
+  const list = PREF.filter(p => p[3] === o.r), wide = $('.jp').clientWidth / $('.jp').clientHeight * vb[3], size = Math.max(vb[3], vb[2] / wide * vb[3]) / 100;
+  g.innerHTML = list.map(p => { const s = Math.min(9 * size, p[9] * 1.25), f = Math.min(4.4 * size, Math.max(3 * size, p[9] * .55)), show = S.seen[p[0]] && !o.quiet; return (show ? `<image data-a="mapgo" data-v="${p[0]}" href="${src(p[4])}" x="${p[7] - s / 2}" y="${p[8] - s * .85}" width="${s}" height="${s}"/>` : '') + (o.quiet ? '' : `<text data-a="mapgo" data-v="${p[0]}" x="${p[7]}" y="${p[8] + (show ? s * .15 + f : f * .35)}" font-size="${f}">${p[1]}</text>`); }).join('');
+}
+function zoomTo(o) {
+  const a = arg, svg = $('.jp'); if (!svg) return; const from = a.vb || FULL, to = o.r == null ? FULL : regionBox(o.r), t0 = performance.now(), ms = calm.matches || from.every((v, i) => Math.abs(v - to[i]) < .5) ? 0 : 650;
+  const f = now => { if (arg !== a || !svg.isConnected) return; const t = ms ? Math.min(1, (now - t0) / ms) : 1, e = t * t * (3 - 2 * t); a.vb = from.map((v, i) => v + (to[i] - v) * e); svg.setAttribute('viewBox', a.vb.map(v => v.toFixed(2)).join(' ')); if (t < 1) requestAnimationFrame(f); else mapNames(o); };
+  requestAnimationFrame(f);
+}
+screens.map = () => {
+  const p = arg.p && prefById(arg.p), n = Object.keys(S.seen).length, o = { r: arg.r, on: arg.p, act: 'mapgo' }; requestAnimationFrame(() => zoomTo(o));
+  keys = { Escape: () => act.mapout() };
+  return head('にほんちず') + `<div class="wrap wide atlas">${japan(o)}<div class="mside">${p ? `<div class="pcard" style="--c:${REGIONS[p[3]][1]}"><img src="${src(p[4])}" alt=""><h2>${p[1]}</h2><span class="kj">${p[2]}</span><p>${p[5]}</p><button class="big sun" data-a="mapsay" aria-label="きく">${I('play')}</button></div>` : `<div class="guide">${meSvg('wave')}<p class="bub">${arg.r == null ? 'どこに いく？' : REGIONS[arg.r][0] + '^は ここ！'.replace('^は', '<span class="wa">は</span>')}</p></div>`}
+    <div class="count"><b>${n}</b> / 47<span class="track"><i style="width:${n / 47 * 100}%"></i></span></div>
+    <div class="acts">${arg.r == null ? '' : `<button class="big" data-a="mapout">${I('back')} ぜんぶ みる</button>`}<button class="big sun" data-a="mapquiz">${I('star')} クイズ</button></div></div></div>`;
+};
+act.mapgo = async id => {
+  const p = prefById(id), a = arg; if (a.r !== p[3]) { a.r = p[3]; a.p = null; fx('whoosh'); show(); return speak(REGIONS[p[3]][0].replace('きゅうしゅうと おきなわ', '九州と、沖縄')); }
+  a.p = id; const first = !S.seen[id]; S.seen[id] = 1; const all = first && Object.keys(S.seen).length === 47; save(); fx(first ? 'twinkle' : 'pop'); show(); await act.mapsay(); if (all && arg === a && view === 'map') cheer('にほん いっしゅう！', show);
+};
+act.mapsay = async () => { const a = arg, id = a.p, p = prefById(id); await speak(p[2]); await wait(200); if (arg === a && a.p === id && view === 'map') await speak(plain2(p[5])); };
+act.mapout = () => { if (arg.r == null) return; arg.r = arg.p = null; tap(); show(); };
+// Quiz: read the name of the prefecture that lights up, or find the one named. It starts with places he has visited and the best-known ones.
+const KNOWN = ['tokyo', 'hokkaido', 'okinawa', 'osaka', 'kyoto', 'aomori', 'chiba', 'kanagawa', 'fukuoka', 'nagano'];
+function startMapQuiz(node) {
+  const pool = PREF.filter(p => S.seen[p[0]] || KNOWN.includes(p[0]) || S.pref[p[0]]?.ok);
+  go('mapquiz', { node, n: 0, list: weigh(pool, p => S.pref[p[0]]).slice(0, 5) }); act.mapask();
+}
+act.mapquiz = () => { tap(); startMapQuiz(); };
+screens.mapquiz = () => {
+  if (!arg.list) { view = 'map'; return screens.map(); }
+  const a = arg, p = a.list[a.n], near = PREF.filter(q => q[3] === p[3] && q !== p), find = a.n % 2 && near.length > 1;
+  a.o ||= shuffle([p, ...shuffle(near.length > 1 ? near : PREF.filter(q => q[3] === 1)).slice(0, 2)]);
+  const o = find ? { r: p[3], among: a.o.map(q => q[0]), act: 'mappick', quiet: 1 } : { r: p[3], on: p[0], act: 'none', quiet: 1 };
+  if (a.busy) o.on = p[0]; requestAnimationFrame(() => zoomTo(o)); keys = { ' ': act.mapask };
+  return head('ちず クイズ', 'map') + `<div class="wrap wide atlas quiz">${japan(o)}<div class="mside"><span class="dots">${a.list.map((_, i) => `<i class="${i < a.n ? 'star' : i === a.n ? 'on' : ''}"></i>`).join('')}</span><p class="bub">${find ? `${p[1]}<span class="wa">は</span> どこ？` : 'ここ<span class="wa">は</span> どこ？'}</p>${find ? `<button class="big sun" data-a="mapask" aria-label="きく">${I('play')}</button><p class="cue">ちずを おしてね！</p>` : `<div class="opts">${a.o.map(q => `<button class="opt kn ${a.busy && q === p ? 'good' : ''}" data-a="mappick" data-v="${q[0]}">${q[1]}</button>`).join('')}</div>`}</div></div>`;
+};
+act.mapask = () => { const a = arg; if (!a.list) return; const p = a.list[a.n], near = PREF.filter(q => q[3] === p[3]).length > 2; speak(a.n % 2 && near ? p[2] + 'は、どこ？' : 'ここは、どこ？'); };
+act.mappick = async (id, el) => {
+  const a = arg, p = a.list[a.n]; if (a.busy || (el.closest('.jp') && !el.classList.contains('cand'))) return;
+  if (id !== p[0]) { oops(); el.classList.add('bad'); if (!a.miss) { a.miss = 1; mark('pref', p[0], false); } return; }
+  a.busy = 1; el.classList.add(el.closest('.jp') ? 'on' : 'good'); yay(); S.seen[p[0]] = 1; mark('pref', p[0], true); await wait(300); if (arg !== a) return;
+  const g = $('.jp .names'), s = Math.max(9, p[9] * 1.8); g.innerHTML = `<image class="popin" href="${src(p[4])}" x="${p[7] - s / 2}" y="${p[8] - s / 2}" width="${s}" height="${s}"/>`;
+  await speak(p[2]); await wait(700); if (arg !== a) return; a.busy = a.miss = 0; a.o = null; if (++a.n < a.list.length) { show(); act.mapask(); } else finish('ちずが よめたね！', 'map');
+};
+
+/* drawing: read a word and draw it, trace a letter, or draw anything. Finished pictures hang in the museum, in this browser only. */
+const PAINTS = [['あか', '#e23b2a'], ['オレンジ', '#ff8a1f'], ['きいろ', '#ffd21f'], ['みどり', '#3aa84f'], ['みずいろ', '#5cc3f0'], ['あお', '#2458d3'], ['むらさき', '#8b46c9'], ['ピンク', '#ff86b6'], ['ちゃいろ', '#8a5230'], ['くろ', '#2a2220'], ['しろ', '#ffffff'], ['にじいろ', 'rainbow']];
+const PENS = [8, 20, 44], ARTKEY = KEY + '-art', WALL = 40, CWID = 960, CHGT = 600;
+const artAll = () => { try { return JSON.parse(localStorage.getItem(ARTKEY) || '[]'); } catch { return []; } };
+const artSave = l => { try { localStorage.setItem(ARTKEY, JSON.stringify(l)); return true; } catch { return false; } };
+const pen = { color: 0, size: 1, easy: false };
+const artWord = () => pick(LEVELS.filter((l, i) => levelOpen(i) && i !== 10).flatMap(l => l.words).filter(w => !/[#*]/.test(w[1]) && w[0].length < 8));
+function drawStroke(g, s) {
+  if (s.clear) { g.fillStyle = '#fff'; g.fillRect(0, 0, CWID, CHGT); return; }
+  g.lineCap = g.lineJoin = 'round'; g.lineWidth = s.w; const p = s.p, one = p.length === 1;
+  if (s.c === 'rainbow') { for (let i = one ? 0 : 1; i < p.length; i++) { const a = p[Math.max(0, i - 1)]; g.strokeStyle = `hsl(${i * 7 % 360} 90% 58%)`; g.beginPath(); g.moveTo(...a); g.lineTo(p[i][0] + (one ? .1 : 0), p[i][1]); g.stroke(); } return; }
+  g.strokeStyle = s.c; g.beginPath(); g.moveTo(...p[0]); if (one) g.lineTo(p[0][0] + .1, p[0][1]); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); if (!one) g.lineTo(...p.at(-1)); g.stroke();
+}
+// Lines are see-through paper on screen, so a letter to trace shows underneath; white paper is added when the picture is hung.
+function repaint() { const c = $('.paper canvas'); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, CWID, CHGT); const from = arg.lines.findLastIndex(s => s.clear) + 1; arg.lines.slice(from).forEach(s => drawStroke(g, s)); }
+function wirePaper() {
+  const c = $('.paper canvas'), a = arg; if (!c) return; let s = null, stuck = false, moved = 0; repaint();
+  const at = e => { const r = c.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width * CWID).toFixed(1), +((e.clientY - r.top) / r.height * CHGT).toFixed(1)]; };
+  const start = e => { s = { c: PAINTS[pen.color][1], w: PENS[pen.size], p: [at(e)] }; a.lines.push(s); moved = 0; repaint(); buttons(); };
+  const stop = () => { s = null; stuck = false; c.classList.remove('stuck'); };
+  const buttons = () => { const n = a.lines.length > 0; document.querySelectorAll('[data-a=undo],[data-a=wipe],[data-a=hang]').forEach(b => b.disabled = !n); };
+  c.onpointerdown = e => { if (e.button > 0) return; e.preventDefault(); if (stuck) return stop(); c.setPointerCapture(e.pointerId); start(e); };
+  c.onpointermove = e => { if (!s) return; for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = at(q), l = s.p.at(-1), d = Math.hypot(p[0] - l[0], p[1] - l[1]); if (d > 2) { s.p.push(p); moved += d; } } repaint(); };
+  c.onpointerup = () => { if (s && pen.easy && moved < 14 && !stuck) { stuck = true; c.classList.add('stuck'); } else stop(); };
+  c.onpointercancel = stop; c.onpointerleave = () => { if (stuck) stop(); }; buttons();
+}
+screens.art = () => {
+  const a = arg; a.lines ||= []; a.mode ||= 'word'; if (!a.w) { a.w = artWord(); a.l = pick([...ASKABLE]); } keys = { z: () => act.undo() }; requestAnimationFrame(wirePaper);
+  const ask = { word: `<b>${a.w[0]}</b><span>を かこう！</span>`, kana: `<b>${a.l}</b><span>を なぞろう！</span>`, free: '<span>すきな ものを かこう！</span>' }[a.mode];
+  return head('おえかき') + `<div class="wrap wide studio"><div class="ask"><div class="modes">${[['word', 'ことば'], ['kana', 'もじ'], ['free', 'じゆう']].map(([m, t]) => `<button data-a="artmode" data-v="${m}" class="${a.mode === m ? 'on' : ''}">${t}</button>`).join('')}</div><p class="bub">${ask}</p>${a.mode === 'free' ? '' : `<button class="big sun" data-a="artsay" aria-label="きく">${I('play')}</button><button class="big" data-a="artnext">ほかの</button>`}<button class="big" data-a="go" data-v="museum"><img src="img/1f5bc.webp" alt=""> びじゅつかん</button></div>
+    <div class="desk"><div class="paints">${PAINTS.map(([n, c], i) => `<button data-a="paint" data-v="${i}" class="${pen.color === i ? 'on' : ''}" style="--c:${c === 'rainbow' ? 'conic-gradient(#f44,#fc3,#4c5,#3bf,#a5f,#f44)' : c}" aria-label="${n}"></button>`).join('')}</div>
+    <div class="paper">${a.mode === 'kana' ? `<i>${a.l}</i>` : ''}<canvas width="${CWID}" height="${CHGT}" aria-label="かみ"></canvas><span class="pname">${PAINTS[pen.color][0]}</span></div>
+    <div class="tools">${PENS.map((w, i) => `<button data-a="pensize" data-v="${i}" class="${pen.size === i ? 'on' : ''}" aria-label="${['ほそい', 'ふつう', 'ふとい'][i]}"><i style="width:${w * .8 + 4}px;height:${w * .8 + 4}px"></i></button>`).join('')}<button data-a="easy" class="txt ${pen.easy ? 'on' : ''}" aria-pressed="${pen.easy}">らくらく<br>ペン</button><button data-a="undo" class="txt">もどす</button><button data-a="wipe" class="txt">ぜんぶ<br>けす</button><button data-a="hang" class="txt done">できた！</button></div></div></div>`;
+};
+act.artmode = m => { tap(); arg.mode = m; show(); }; act.artnext = () => { tap(); arg.w = artWord(); arg.l = pick([...ASKABLE]); show(); act.artsay(); };
+act.artsay = () => speak(arg.mode === 'kana' ? arg.l : arg.w[0]);
+act.paint = i => { pen.color = +i; fx('pop'); document.querySelectorAll('.paints button').forEach((b, j) => b.classList.toggle('on', j === +i)); $('.pname').textContent = PAINTS[i][0]; speak(PAINTS[i][0]); };
+act.pensize = i => { pen.size = +i; tap(); document.querySelectorAll('[data-a=pensize]').forEach((b, j) => b.classList.toggle('on', j === +i)); };
+act.easy = (v, b) => { pen.easy = !pen.easy; tap(); b.classList.toggle('on', pen.easy); b.setAttribute('aria-pressed', pen.easy); };
+act.undo = () => { if (!arg.lines?.length) return; arg.lines.pop(); tap(); wirePaper(); };
+act.wipe = () => { if (arg.lines.length && !arg.lines.at(-1).clear) { arg.lines.push({ clear: 1 }); fx('whoosh'); repaint(); } };
+act.hang = () => {
+  const a = arg, l = artAll(); if (!a.lines.length || a.lines.at(-1).clear) return;
+  const name = a.mode === 'word' ? a.w[0] : a.mode === 'kana' ? a.l : 'じゆう', full = document.createElement('canvas'), g = full.getContext('2d'); full.width = CWID / 2; full.height = CHGT / 2; g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 300); g.drawImage($('.paper canvas'), 0, 0, 480, 300);
+  const d = full.toDataURL('image/webp', .85); if (l.length >= WALL || !artSave([{ id: Date.now(), t: name, d }, ...l])) return go('museum', { full: 1, back: a });
+  S.drawn[name] = (S.drawn[name] || 0) + 1; save(); go('hung', { t: name, d, w: a.mode === 'word' ? a.w : null });
+  if (badgeWaiting()) return cheer('できた！', show);
+  fanfare(); wait(900).then(() => view === 'hung' && speak((name === 'じゆう' ? '' : name + '！') + 'すごい！げいじゅつかだね！'));
+};
+const framed = (x, attr = '') => `<figure class="framed" ${attr}><img src="${x.d}" alt="${x.t}"><figcaption>${x.t}</figcaption></figure>`;
+screens.hung = () => {
+  if (!arg.d) { view = 'art'; return screens.art(); }
+  keys = { ' ': () => go('art'), Enter: () => go('art') };
+  return head('できた！', 'art') + `<div class="wrap wide hung">${framed(arg)}<div class="mside"><p class="bub">すごい！<br>げいじゅつか だね！</p><div class="guide">${meSvg('clap')}</div><div class="acts"><button class="big sun" data-a="go" data-v="art">もう 1まい</button><button class="big" data-a="go" data-v="museum">びじゅつかん</button></div></div></div>`;
+};
+screens.museum = () => {
+  const l = artAll(), big = arg.id && l.find(x => x.id === arg.id);
+  if (big) { keys = { Escape: () => act.artback() }; return head(big.t, 'museum') + `<div class="wrap wide hung">${framed(big)}<div class="mside"><button class="big sun" data-a="sound" data-v="${big.t}" aria-label="きく">${I('play')}</button><button class="big" data-a="artback">もどる</button><button class="ctl ${arg.sure ? 'rec' : 'alt'}" data-a="artbin">${arg.sure ? 'ほんとうに？' : 'はずす'}</button></div></div>`; }
+  return head('びじゅつかん', 'art') + `<div class="wrap wide museum">${arg.full ? `<p class="bub">いっぱい！ 1まい はずしてね。</p>${arg.back?.lines ? '<button class="big sun" data-a="artresume">えに もどる</button>' : ''}` : ''}${l.length ? `<div class="wall">${l.map(x => framed(x, `data-a="artsee" data-v="${x.id}"`)).join('')}</div>` : `<div class="guide">${meSvg('wave')}<p class="bub">えを かこう！</p></div><button class="big sun" data-a="go" data-v="art">おえかき</button>`}</div>`;
+};
+act.artsee = id => { tap(); arg.id = +id; arg.sure = 0; show(); }; act.artback = () => { arg.id = null; tap(); show(); };
+act.artbin = () => { if (!arg.sure) { arg.sure = 1; return show(); } artSave(artAll().filter(x => x.id !== arg.id)); arg.id = null; arg.sure = 0; tap(); show(); };
+act.artresume = () => go('art', arg.back);
+// The easel in the color land shows his newest picture.
+const easel = () => { const x = artAll()[0]; return `<button class="easel" data-a="go" data-v="${x ? 'museum' : 'art'}" aria-label="おえかき">${x ? `<img src="${x.d}" alt="${x.t}">` : '<img class="none" src="img/1f3a8.webp" alt="">'}</button>`; };
 
 /* kana */
 // The whole chart lies sideways: one column for each family of sounds, each with its own color. が is the color of か, because they are the same letters with dots.
@@ -642,8 +859,10 @@ screens.parent = () => {
     ${SONGS.map(s => `<details data-id="song-${s.id}" ${open['song-' + s.id] ? 'open' : ''}><summary>${s.title}</summary><p>${s.en}</p>${s.lines.map(([t], i) => line(`song-${s.id}-${i}`, t, '', songSay(t))).join('')}</details>`).join('')}
     <h2>What the badges and signs mean</h2><details data-id="b" ${open.b ? 'open' : ''}><summary>Badges</summary>${BADGES.map(b => `<div class="ln"><div><b>${b[1]}</b>${b[4]}</div><div>${S.badges[b[0]] ? 'Earned ' + S.badges[b[0]] : ''}</div></div>`).join('')}</details>
     <details data-id="m" ${open.m ? 'open' : ''}><summary>Signs to find around town</summary>${MISSIONS.map(m => `<div class="ln"><div><b>${m[1]}</b>${m[4]}</div></div>`).join('')}</details>
+    <details data-id="jp" ${open.jp ? 'open' : ''}><summary>The 47 prefectures</summary>${PREF.map(p => `<div class="ln"><div><b>${p[2]} ${p[1]}</b>${p[5]}<br>${p[6]}</div></div>`).join('')}</details>
+    <h2>Drawings</h2><p>Finished drawings hang in the museum (おえかき → びじゅつかん), up to 40 of them. They stay in this browser only and are never sent anywhere. On a trackpad, らくらくペン draws without holding the button: click once to start a line and once to stop.</p>
     <h2>Settings</h2><div class="acts" style="justify-content:flex-start"><button class="ctl alt" data-a="all">${S.all ? 'Go back to one new land a day' : 'Open every land, story and level now'}</button><button class="ctl ${confirmReset ? 'rec' : 'alt'}" data-a="reset">${confirmReset ? 'Press again to erase progress' : 'Start progress over'}</button></div>
-    <p style="margin-top:30px;font-size:14px">Small 3D pictures: Fluent Emoji, © Microsoft Corporation, MIT License.</p></div>`;
+    <p style="margin-top:30px;font-size:14px">Small 3D pictures: Fluent Emoji, © Microsoft Corporation, MIT License. Map of Japan: based on MapSVG and @svg-maps/japan, CC BY 4.0, simplified.</p></div>`;
 };
 app.addEventListener('toggle', e => { if (e.target.dataset?.id) open[e.target.dataset.id] = e.target.open; }, true);
 const redraw = () => { if (view === 'parent') { const y = scrollY; show(); scrollTo(0, y); } };

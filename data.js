@@ -128,7 +128,7 @@ const STORIES = [
       { t: 'さるさんが まねを します。 「ウキー！」', say: 'お猿さんが、まねをします。ウキー！', en: 'The monkeys copy T-chan. "Ooh-ooh!"', bg: 'park', who: ['cheer', 300, 'jump'], props: [['1f412', 540, 370, 170, 'hop'], ['1f412', 730, 370, 170, 'hop'], ['1f412', 920, 370, 170, 'hop']] },
       { t: '{鳥|とり}さんも まねを します。 「ウキー！」', say: '鳥さんも、まねをします。ウキー！', en: 'The parrot copies the monkeys. "Ooh-ooh!" (That is not a bird sound!)', bg: 'park', who: ['wave', 300], props: [['1f99c', 640, 250, 270, 'hop']] },
       { t: 'かめさんが {三|さん}びき。 あれ？ もう {一|いっ}ぴき！', say: '亀さんが、三匹。あれ？もう一匹！', en: 'Three turtles. Huh? One more!', bg: 'park', who: ['point', 440], props: [['1f422', 570, 490, 72], ['1f422', 660, 490, 72], ['1f422', 840, 490, 72]], ichigo: [748, 'bob'], cam: [650, 1.2] },
-      { t: '「かえるよ！」 みんな ついて きた！', say: '帰るよ！みんな、ついて来た！', en: '"Time to go home!" And all the turtles followed!', bg: 'park', who: ['wave', 810, 'walk'], ichigo: [665, 'side'], props: [['1f422', 570, 490, 72, 'side'], ['1f422', 470, 490, 72, 'side'], ['1f422', 370, 490, 72, 'side']], cam: [620, 1.2] }
+      { t: '「かえるよ！」 みんな ついて きた！', say: '帰るよ！みんな、ついて来た！', en: '"Time to go home!" And all the turtles followed!', bg: 'park', who: ['wave', 810, 'walk'], ichigo: [665, 'side'], props: [['1f422', 570, 490, 72, 'side', 1], ['1f422', 470, 490, 72, 'side', 1], ['1f422', 370, 490, 72, 'side', 1]], cam: [620, 1.2] }
     ],
     q: { t: 'はなが ながいの^は だれ？', a: '1f418', o: [['1f418', 'ぞう'], ['1f412', 'さる'], ['1f422', 'かめ']] },
     talk: { ask: 'どうぶつの まねを して！ なにに なる？', say: '動物の、まねをして！何になる？', frame: '＿＿＿に なる！', en: 'Which animal will you be? Act it out and let the others guess (ぞう, さる, かえる...)' } },

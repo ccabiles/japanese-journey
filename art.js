@@ -136,8 +136,8 @@ const EXTRA = {
   tap: `<path d="M880 400V290Q880 240 830 240Q786 240 786 290V310H812V292Q812 268 830 268Q850 268 850 292V400Z" fill="url(#steel)" stroke="#8a9ca4" stroke-width="1.500"/><path class="float" d="M799 322v64" stroke="#4db4e6" stroke-width="16" stroke-linecap="round"/><path class="float" d="M796 324v58" stroke="#d2f1ff" stroke-width="5" stroke-linecap="round"/><path d="M640 402H940L908 476Q790 488 672 476Z" fill="url(#steel)"/><ellipse cx="790" cy="402" rx="150" ry="13" fill="#fff"/><ellipse cx="790" cy="403" rx="128" ry="8" fill="#9ccfe2"/>`
 };
 // Things standing on the ground cast a shadow; floating and flying things do not.
-const pic = (c, x, y, s, m = '') => {
-  const img = k => `<image class="${k}" href="${src(c)}" width="${s}" height="${s}"/>`, sh = shadow(s / 2, s * .95, s * .42);
+const pic = (c, x, y, s, m = '', flip = 0) => { // flip: 1 mirrors the picture
+  const img = k => `<image class="${k}" href="${src(c)}" width="${s}" height="${s}" ${flip ? `transform="translate(${s} 0) scale(-1 1)"` : ''}/>`, sh = shadow(s / 2, s * .95, s * .42);
   if (/float|fly|throw|swing|bob|drop/.test(m) || s > 300) return `<g transform="translate(${x} ${y})">${img(m)}</g>`;
   return `<g transform="translate(${x} ${y})">${m === 'hop' ? sh + img(m) : `<g class="${m}">${sh}${img('')}</g>`}</g>`; // a hop leaves its shadow behind; a slide takes it along
 };

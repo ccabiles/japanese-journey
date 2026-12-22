@@ -11,6 +11,7 @@
 // top: like props, but in front of T-san. flip: 1 turns him to the left. over: 1 puts the box in front of him. zzz: [x, y].
 // who: [pose, x, motion, 'hige'] adds a seaweed moustache ('paint' adds paint). v: 'b' marks a rewritten line, so an old recording is not played for it.
 // Every story ends on a joke that shows in the picture.
+// crew: several T-sans at once, each [pose, x, motion]. 'back' in place of 'hige' shows him from behind, for left and right.
 // Scene props: [picture, x, y, size, motion] on a 1200 x 600 stage.
 
 const STORIES = [
@@ -66,6 +67,20 @@ const STORIES = [
     ],
     q: { t: 'いちごさん^は どこに いましたか？', a: 'p-naka', o: [['p-ue', 'はこの うえ'], ['p-naka', 'はこの なか'], ['p-shita', 'つくえの した']] },
     talk: { ask: 'かくれんぼで どこに かくれる？', say: 'かくれんぼで、どこに隠れる？', frame: '＿＿＿の ＿＿＿に かくれる！', en: 'Where do you hide in hide-and-seek? (for example つくえの した)' } },
+
+  { id: 'dansu', title: 'ダンスの じかん', pic: 'b-atama', kanji: '足', bg: 'room', en: 'Dance time',
+    pages: [
+      { t: 'ダンスの じかんです！', say: 'ダンスの時間です！', en: 'It is dance time! (Stand up and copy every move.)', who: ['cheer', 380, 'jump'], props: [['1f3b5', 640, 240, 130, 'float'], ['1f3b5', 860, 310, 100, 'float']] },
+      { t: '{右|みぎ}の {手|て}を あげて！', say: '右の手を、上げて！', en: 'Raise your right hand! (T-san has his back to you, so his right is your right.)', who: ['wave', 600, '', 'back'], op: [['みぎ', 860, 350]] },
+      { t: '{左|ひだり}の {手|て}を あげて！', say: '左の手を、上げて！', en: 'Raise your left hand!', who: ['left', 600, '', 'back'], op: [['ひだり', 300, 350]] },
+      { t: 'あたま！ かた！ ひざ！', say: '頭！肩！膝！', en: 'Head! Shoulders! Knees! (Touch each one.)', crew: [['head', 260, ''], ['kata', 600, ''], ['hiza', 940, '']] },
+      { t: '{右|みぎ}の {足|あし}で ぴょん、 ぴょん！', say: '右の足で、ぴょん、ぴょん！', en: 'Hop, hop on your right foot!', who: ['kick', 600, 'jump', 'back'], op: [['みぎ', 860, 480]] },
+      { t: 'おしりを ふりふり！', say: 'おしりを、ふりふり！', en: 'Wiggle your bottom!', who: ['cheer', 600, 'wiggle', 'back'], one: [470, 'wiggle'], ichigo: [710, 'wiggle'], cam: [610, 1.2] },
+      { t: 'いちごさんも ふりふり！', say: 'いちごさんも、ふりふり！', en: 'Ichigo-san wiggles too!', close: 1, ichigo: [370, 180, 1.7, 'wiggle'] },
+      { t: 'あれ？ ワンの おしり^は どこ？', say: 'あれ？ワンのおしりは、どこ？', en: 'Huh? Where is One\'s bottom? (He is a cube, so nobody can tell!)', close: 1, one: [500, 270, 1.4, 'wiggle'], op: [['？', 420, 330], ['？', 800, 330]] }
+    ],
+    q: { t: 'どっちの {足|あし}で ぴょん？', a: '#→', o: [['#←', 'ひだり'], ['#→', 'みぎ']] },
+    talk: { ask: 'どんな ダンスが すき？', say: 'どんなダンスが好き？', frame: 'みて！ ＿＿＿を ふりふり！', en: 'What dance do you like? Take turns: one calls a move, the other does it (みぎの てを あげて！)' } },
 
   { id: 'densha', title: 'でんしゃ', pic: '1f683', kanji: '口', bg: 'station', en: 'The train',
     pages: [
@@ -219,7 +234,8 @@ const LEVELS = [
   { name: 'のりものの ことば', en: 'Trains and other vehicles', free: 1, words: [['しんかんせん', '1f685'], ['ちかてつ', '1f687'], ['ふね', '1f6a2'], ['じてんしゃ', '1f6b2'], ['トラック', '1f69a'], ['ヘリコプター', '1f681']] },
   { name: 'いろの ことば', en: 'Color words', free: 1, words: [['あか', 'c-aka'], ['あお', 'c-ao'], ['きいろ', 'c-kiiro'], ['みどり', 'c-midori'], ['オレンジ', 'c-orange'], ['むらさき', 'c-murasaki'], ['ピンク', 'c-pink'], ['ちゃいろ', 'c-chairo'], ['しろ', 'c-shiro'], ['くろ', 'c-kuro']] },
   { name: 'きせつの ことば', en: 'Seasons and holidays', free: 1, words: [['はる', '1f338'], ['なつ', '1f33b'], ['あき', '1f341'], ['ふゆ', '26c4'], ['クリスマス', '1f384'], ['おしょうがつ', '1f38d'], ['ひなまつり', '1f38e'], ['こいのぼり', '1f38f'], ['おつきみ', '1f391'], ['ハロウィン', '1f383']] },
-  { name: 'せかいの ことば', en: 'Continents, each with something found there', free: 1, words: [['アジア', '1f43c'], ['アフリカ', '1f981'], ['ヨーロッパ', '1f3f0'], ['なんきょく', '1f427'], ['きたアメリカ', '1f5fd'], ['みなみアメリカ', '1f999'], ['オーストラリア', '1f998']] }
+  { name: 'せかいの ことば', en: 'Continents, each with something found there', free: 1, words: [['アジア', '1f43c'], ['アフリカ', '1f981'], ['ヨーロッパ', '1f3f0'], ['なんきょく', '1f427'], ['きたアメリカ', '1f5fd'], ['みなみアメリカ', '1f999'], ['オーストラリア', '1f998']] },
+  { name: 'からだの ことば', en: 'Body words', free: 1, words: [['あたま', 'b-atama'], ['かた', 'b-kata'], ['おなか', 'b-onaka'], ['ひざ', 'b-hiza'], ['おしり', 'b-oshiri'], ['て', '270b'], ['あし', '1f9b6-1f3fb'], ['め', '1f440'], ['みみ', '1f442-1f3fb'], ['はな', '1f443-1f3fb'], ['くち', '1f444']] }
 ];
 const NEED = 6; // words read in a level before the next one opens
 
@@ -237,6 +253,7 @@ const KANJI = [
   ['上', 'うえ', 'p-ue', 'on, up'], ['下', 'した', 'p-shita', 'under, down'], ['中', 'なか', 'p-naka', 'in, inside'],
   ['車', 'くるま', '1f697', 'car'], ['手', 'て', '270b', 'hand'], ['右', 'みぎ', '#→', 'right'], ['左', 'ひだり', '#←', 'left'],
   ['赤', 'あか', 'c-aka', 'red'], ['青', 'あお', 'c-ao', 'blue'], ['花', 'はな', '1f338', 'flower'], ['雪', 'ゆき', '2744', 'snow'], ['海', 'うみ', '1f30a', 'sea'], ['島', 'しま', '1f3dd', 'island'],
+  ['足', 'あし', '1f9b6-1f3fb', 'foot, leg'], ['目', 'め', '1f440', 'eye'], ['耳', 'みみ', '1f442-1f3fb', 'ear'],
   ['六', 'ろく', '#6', 'six'], ['七', 'なな', '#7', 'seven'], ['八', 'はち', '#8', 'eight'], ['九', 'きゅう', '#9', 'nine'], ['十', 'じゅう', '#10', 'ten']
 ];
 
@@ -286,6 +303,7 @@ const LANDS = [
   { story: 'kazu', song: 'wan', color: '#ffe9a6', deco: ['cube', 'sankaku'], words: [4, 0, 6], kana: [0, 'いこりけにまほたなお'], kanji: '一二四', math: 'add' },
   { story: 'iro', color: '#d9c8f0', deco: ['c-aka', 'c-ao'], words: [8, 0, 7], kana: [0, 'ばびぶべぼぱぴぷぺぽ'], kanji: '赤青', math: 'shape' },
   { story: 'doko', song: 'ichigo', color: '#ffd3da', deco: ['ichigo', 'p-tonari'], words: [5, 0, 6], kana: [0, 'るろつうらちてそわれ'], kanji: '上下中', math: 'where' },
+  { story: 'dansu', song: 'dansu', color: '#ffc9b8', deco: ['1f3b5', 'b-hiza'], words: [11, 0, 11], kana: [0, 'あたかひざおしりみめ'], kanji: '足目耳', math: 'where' },
   { story: 'densha', song: 'densha', color: '#bfe0ee', deco: ['1f683', '1f689'], words: [0, 4, 8], kana: [1, 'あいうえおかきくけこ'], kanji: '口人' },
   { story: 'korokoro', color: '#c9e7c4', deco: ['1f685', '1f514'], words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'count', scene: 'youchien' },
   { story: 'inu', song: 'chocho', color: '#a5d584', deco: ['1f333', '26bd'], words: [1, 0, 4], kana: [1, 'さしすせそたちつてと'], kanji: '犬', math: 'shape', scene: 'park' },
@@ -324,6 +342,9 @@ const SONGS = [
   { id: 'onigiri', title: 'おにぎりの うた', pic: '1f359', bg: 'kitchen', en: 'The rice ball song (new words, tune of “London Bridge”)', bpm: 112,
     extra: 'nori',
     lines: [['おにぎり にぎろ', 'G1.5 A.5 G1 F1 E1 F1 G2'], ['ぎゅっぎゅ ぎゅっぎゅ', 'D1 E1 F2 E1 F1 G2'], ['のりを まいたら', 'G1.5 A.5 G1 F1 E1 F1 G2'], ['できたよ！', 'D2 G2 E1 C3']] },
+  { id: 'dansu', title: 'ダンスの うた', pic: 'b-oshiri', bg: 'room', en: 'The dance song: raise your right hand, raise your left hand, shake your bottom, and spin! (new words, tune of “Skip to My Lou”)', bpm: 116,
+    one: [470, 'wiggle'],
+    lines: [['みぎてを あげて', 'E1 E1 C1 C1 E1 E1 G2'], ['ひだりて あげて', 'D1 D1 B,1 B,1 D1 D1 F2'], ['おしりを ふって', 'E1 E1 C1 C1 E1 E1 G2'], ['くるりんぱ！', 'D1 F1 E1 D1 C3']] },
   { id: 'wan', title: 'ワンさんの うた', pic: 'one', bg: 'room', en: 'One’s song (new words, tune of “Frère Jacques”)', bpm: 108,
     one: [470, 'hop'],
     lines: [['ワンさん ワンさん', 'C1 D1 E1 C1 C1 D1 E1 C1'], ['あそぼ あそぼ', 'E1 F1 G2 E1 F1 G2'], ['いち に さん し', 'G.5 A.5 G.5 F.5 E1 C1'], ['いち に さん し', 'G.5 A.5 G.5 F.5 E1 C1'], ['やった！ やった！', "C1 G,1 C2 C1 G,1 C2"]] }

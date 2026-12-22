@@ -13,18 +13,18 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, again: {}, last: {}, log: {}, music: true, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, again: {}, last: {}, known: {}, later: {}, bonus: 0, pocket: {}, picked: {}, log: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn', 'again']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn', 'again', 'known', 'later', 'pocket', 'picked']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math', 'pref']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
-  o.last = { ...b.last }; for (const i in a.last) if (!(o.last[i] > a.last[i])) o.last[i] = a.last[i];
+  o.bonus = Math.max(a.bonus || 0, b.bonus || 0); o.last = { ...b.last }; for (const i in a.last) if (!(o.last[i] > a.last[i])) o.last[i] = a.last[i];
   o.log = { ...b.log }; for (const d in a.log) { const x = a.log[d], y = o.log[d] || {}, big = k => { const m = { ...y[k] }; for (const i in x[k]) m[i] = Math.max(x[k][i], m[i] || 0); return m; }; o.log[d] = { r: big('r'), ok: big('ok'), miss: big('miss') }; }
   return o;
 }
@@ -50,7 +50,7 @@ async function connect() {
     const pull = async () => {
       const snap = await doc.get();
       if (snap.metadata?.fromCache) return false;
-      if (snap.exists) S = merge(S, snap.data());
+      if (snap.exists) { S = merge(S, snap.data()); settle(); }
       return ready = true;
     };
     for (let n = 0; n < 5 && !await pull(); n++) await wait(3000);
@@ -80,7 +80,9 @@ function diary(k, key) {
 }
 const mark = (group, key, ok) => { if (/^(words|kana|kanji)$/.test(group)) diary(ok ? 'ok' : 'miss', group + ':' + key); const v = S[group][key] ||= { ok: 0, miss: 0 }; v[ok ? 'ok' : 'miss']++; save(); };
 const lineKey = (s, i) => `${s.id}-${i}${s.pages[i].v || ''}`;
-const openStories = () => S.all ? STORIES.length : Math.min(STORIES.length, Math.max(1, S.days.length));
+// One land opens for each day he plays. A land that was added to the game behind him is always open and never holds him up.
+const rank = li => LANDS.slice(0, li).filter(l => !S.later[l.story]).length;
+const landOpen = li => S.all || li < LANDS.length && !!S.later[LANDS[li].story] || rank(li) < Math.max(1, S.days.length) + (S.bonus || 0);
 const levelOpen = i => S.all || i === 0 || LEVELS[i].free || LEVELS[i - 1].words.filter(w => S.words[w[0]]?.ok).length >= NEED;
 
 /* ---------- sound ---------- */
@@ -211,16 +213,30 @@ LANDS.forEach((l, li) => {
   kinds.forEach((k, i) => { const g = NODES.length; NODES.push({ id: `${l.story}-${i === kinds.length - 1 ? 'end' : k}`, k, l, li, x: 50 + 21 * Math.sin(g * 1.05), y: mapH + TOP + i * STEP }); });
   l.h = TOP + kinds.length * STEP + 10; mapH += l.h;
 });
-const nodeAt = () => { const i = NODES.findIndex(n => !S.path[n.id]); return i < 0 ? NODES.length - 1 : i; };
-const nodeOpen = i => S.path[NODES[i].id] || S.all || (i === nodeAt() && NODES[i].li < openStories());
-const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438', rhythm: '1f941', marble: 'bidama', map: '1f5fe' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
-const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ', rhythm: 'リズムよみ', marble: 'ころころ', map: 'にほんちず' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
+const did = n => S.path[n.id] || S.path[n.l.story + '-end']; // a step added to a finished land counts as done
+// His next step. After a step in a land that was added behind him, that land comes first (from); otherwise such lands wait until the end.
+const nodeAt = from => {
+  const f = from && NODES.find(n => n.id === from), here = f && S.later[f.l.story] ? NODES.findIndex(n => n.li === f.li && !did(n)) : -1; if (here >= 0) return here;
+  const i = NODES.findIndex(n => !did(n) && !S.later[n.l.story]); if (i >= 0) return i;
+  const j = NODES.findIndex(n => !did(n)); return j < 0 ? NODES.length - 1 : j;
+};
+const nodeOpen = i => { const n = NODES[i]; return S.path[n.id] || S.all || landOpen(n.li) && (i === nodeAt() || !!S.later[n.l.story] && i === NODES.findIndex(m => m.li === n.li && !did(m))); };
+// Runs when progress is loaded: finds lands that were added since last time, and marks those behind him so that he keeps his place.
+const RECENT = ['oekaki', 'puuru', 'sakkaa', 'hiiroo', 'tairu', 'tokei', 'tenki', 'kyouryuu'];
+function settle() {
+  if (!Object.keys(S.known).length) LANDS.forEach(l => { if (!Object.keys(S.path).length || !RECENT.includes(l.story) || NODES.some(n => n.l === l && S.path[n.id])) S.known[l.story] = 1; });
+  const old = l => S.known[l.story] && !S.later[l.story], at = NODES.find(n => old(n.l) && !did(n)), li = at ? at.li : Object.keys(S.path).length ? LANDS.length : 0;
+  LANDS.forEach((l, i) => { if (!S.known[l.story]) { if (i < li) S.later[l.story] = 1; S.known[l.story] = 1; } });
+}
+settle();
+const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438', rhythm: '1f941', marble: 'bidama', map: '1f5fe', clock: 'tokei', tenki: '1f324' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
+const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ', rhythm: 'リズムよみ', marble: 'ころころ', map: 'にほんちず', clock: 'とけい', tenki: 'てんき' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
 screens.home = () => {
-  const cur = nodeAt(), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
+  const cur = nodeAt(arg.from), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
   const line = a => a.map((n, i) => i ? `C${a[i - 1].x} ${a[i - 1].y + 60} ${n.x} ${n.y - 60} ${n.x} ${n.y}` : `M${n.x} ${n.y}`).join('');
   const pal = ITEMS.find(x => x[0] === S.look.with);
-  const waiting = at.li >= openStories() && !S.all && !S.path[at.id], memo = oldStory(waiting);
+  arg.cur = cur; const waiting = !landOpen(at.li) && !S.path[at.id], memo = oldStory(waiting);
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
     const t = $('.walker'); if (!t) return;
@@ -234,9 +250,9 @@ screens.home = () => {
   }, 60);
   return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('moji', 'あ', 'もじ')}${place('talk', '1f4ac', 'おしゃべり')}${place('kigae', '1f381', 'きせかえ')}${place('more', '1f9f8', 'もっと')}</nav>
   <section class="map" style="height:${mapH}px">${LANDS.map(floorArt).join('')}${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px">
-      ${scenery(l, i)}
+      ${scenery(l, i)}${findArt(l, i)}
       ${l.story === 'iro' ? easel() : ''}
-      <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<em>${I('star')}</em>` : ''}</h2></div>`).join('')}
+      <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<em>${I('star')}</em>` : S.later[l.story] ? '<i class="fresh">あたらしい！</i>' : ''}</h2></div>`).join('')}
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
     <div class="walker" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p>' : ''}</div></section>
@@ -254,6 +270,18 @@ const bubble = (el, name, says) => {
   b.style.top = (high ? r.bottom + b.offsetHeight + 8 : r.top - 6) - m.top + 'px';
   return b;
 };
+// The acorn or stone in a land: tapping it puts it in his pocket. It is back, as another kind, the next day.
+const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const findArt = (l, i) => { if (S.picked[l.story] === dayNo()) return ''; const [x, y] = findSpot(l, NODES.filter(n => n.li === i).map(n => [n.x, (n.y - l.top) / l.h * 100])), f = FINDS[(i + dayNo()) % 4]; return `<div class="scenery"><div class="thing ground find" data-a="pocket" data-v="${i}" style="left:${x}%;top:${y}%"><img src="${src(f[0])}" alt="${f[1]}" draggable="false"></div></div>`; };
+act.pocket = async (v, el) => {
+  const l = LANDS[+v], f = FINDS[(+v + dayNo()) % 4]; if (S.picked[l.story] === dayNo()) return; hush();
+  S.picked[l.story] = dayNo(); S.pocket[f[0]] = (S.pocket[f[0]] || 0) + 1; save();
+  const n = Object.values(S.pocket).reduce((a, b) => a + b, 0), says = `ポケットに ${n}こ！`, b = bubble(el, f[1], says); setTimeout(() => b.remove(), 3600);
+  el.classList.add('got'); setTimeout(() => el.remove(), 700); try { Music.fx('coin', sound()); } catch {}
+  const me = talkId; Music.hush(true); await wait(650); if (me !== talkId || view !== 'home') return;
+  await speak(f[1] + '。' + says);
+};
+act.look = v => { const f = FINDS.find(x => x[0] === v); tap(); speak(`${f[1]}、${S.pocket[v]}こ`); };
 act.poke = async (v, el) => {
   const [name, fx, says] = POKE[v].split('|'); hush();
   el.classList.remove('poked'); void el.getBoundingClientRect(); el.classList.add('poked'); setTimeout(() => el.classList.remove('poked'), 800);
@@ -289,6 +317,7 @@ const PAL_MOVES = {
   ichigo: [['upside', 'たすけてー！', 4200], ['squash', 'かくれんぼ！', 3200], ['scuttle', 'のそ のそ…', 5200]],
   inu: [['zoom', '', 2800], ['hops', 'ワン！ ワン！', 2600], ['twirl', 'しっぽ まてー！', 2600]],
   tori: [['loop', '', 2800], ['hops', 'オハヨー！', 2600], ['waddle', 'ピピピ♪', 2600]],
+  tirano: [['hops', 'ガオー！', 2600], ['waddle', 'どし どし', 3000], ['squash', 'おなか すいた！', 3000]],
   pengin: [['slide', 'つるーん！', 3200], ['waddle', 'よち よち', 3000], ['hops', '', 2600]]
 };
 let palTimer, lastPal;
@@ -318,7 +347,7 @@ function antics(first) {
     anticTimer = setTimeout(() => { if (el.isConnected) { el.innerHTML = rest; delete el.dataset.antic; $('.walker').classList.remove('riding'); } antics(); }, ANTICS[k][0]);
   }, first ? 3000 : 5000 + Math.random() * 7000);
 }
-act.walkon = () => { const i = nodeAt(); if (nodeOpen(i)) act.node(i); };
+act.walkon = () => { const i = arg.cur ?? nodeAt(); if (nodeOpen(i)) act.node(i); };
 act.node = i => {
   const n = NODES[+i], { l } = n; if (!nodeOpen(+i)) return; tap();
   if (n.k === 'words') { const v = LEVELS[l.words[0]]; go('blend', { node: n.id, l: v, n: 0, j: 0, list: weigh(v.words.slice(l.words[1], l.words[2]), w => S.words[w[0]]).slice(0, 5) }); }
@@ -344,7 +373,7 @@ function finish(title, to) {
 /* presents: dress up, and choose who walks along */
 const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}" data-a="pal"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
 const owned = x => S.all || S.path[x[4] + '-end'];
-const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', with: 'いっしょに あるく' };
+const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', hand: 'てに もつ', with: 'いっしょに あるく' };
 const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 ${x[0] === 'masuku' ? 30 : -72} 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
 screens.kigae = () => {
   const gifts = arg.gifts || [], pal = ITEMS.find(x => x[0] === S.look.with);
@@ -352,12 +381,12 @@ screens.kigae = () => {
   return head(gifts.length ? 'プレゼントを もらったよ！' : 'きせかえ') + `<div class="wrap closet"><div class="mirror">${meSvg(gifts.length ? 'cheer' : 'peace')}${pal ? palArt(pal) : ''}<button class="big" data-a="dressed">できた！ ${I('next')}</button></div>
     <div>${Object.entries(SLOTS).map(([k, t]) => { const list = ITEMS.filter(x => x[2] === k).sort((a, b) => gifts.includes(b[0]) - gifts.includes(a[0])); return `<h2>${t}</h2><div class="rackrow">${list.map(x => owned(x)
       ? `<button class="hang ${S.look[k] === x[0] ? 'on' : ''} ${gifts.includes(x[0]) ? 'gift' : ''}" data-a="put" data-v="${x[0]}" aria-pressed="${S.look[k] === x[0]}">${itemArt(x)}<span>${x[1]}</span></button>`
-      : `<button class="hang" disabled aria-label="まだ">${itemArt(x)}<span><img src="${src(STORIES.find(s => s.id === x[4]).pic)}" alt="">${markup(STORIES.find(s => s.id === x[4]).title)}</span></button>`).join('')}</div>`; }).join('')}</div></div>`;
+      : `<button class="hang" disabled aria-label="まだ">${itemArt(x)}<span><img src="${src(STORIES.find(s => s.id === x[4]).pic)}" alt="">${markup(STORIES.find(s => s.id === x[4]).title)}</span></button>`).join('')}</div>`; }).join('')}<h2>ポケット</h2><div class="pocket">${FINDS.some(f => S.pocket[f[0]]) ? FINDS.filter(f => S.pocket[f[0]]).map(f => `<button data-a="look" data-v="${f[0]}"><img src="${src(f[0])}" alt=""><b>${S.pocket[f[0]]}</b><span>${f[1]}</span></button>`).join('') : '<p>まだ からっぽ</p>'}</div></div></div>`;
 };
 act.put = id => { const x = ITEMS.find(i => i[0] === id), y = scrollY; tap(); S.look = { ...S.look, [x[2]]: S.look[x[2]] === id ? '' : id }; save(); show(); scrollTo(0, y); speak(x[1].replace(/ /g, '')); };
 act.dressed = () => { tap(); go('home', { from: arg.back || null }); };
 
-screens.shelf = () => { const n = openStories(); return head('おはなし') + `<div class="wrap levels">${STORIES.map((s, i) => `<button class="card" data-a="story" data-v="${s.id}" ${i < n ? '' : 'disabled'}><img src="${src(s.pic)}" alt=""><span>${i < n ? markup(s.title) : 'また あした'}</span><span class="dots">${[1, 2, 3].map(k => `<i class="${(S.read[s.id] || 0) >= k ? 'star' : ''}"></i>`).join('')}</span></button>`).join('')}</div>`; };
+screens.shelf = () => { const can = STORIES.map((_, i) => landOpen(i)); return head('おはなし') + `<div class="wrap levels">${STORIES.map((s, i) => `<button class="card" data-a="story" data-v="${s.id}" ${can[i] ? '' : 'disabled'}><img src="${src(s.pic)}" alt=""><span>${can[i] ? markup(s.title) : 'また あした'}</span><span class="dots">${[1, 2, 3].map(k => `<i class="${(S.read[s.id] || 0) >= k ? 'star' : ''}"></i>`).join('')}</span></button>`).join('')}</div>`; };
 
 /* the letters, and everything else that is not on the short top menu */
 const shelfOf = (t, list) => head(t) + `<div class="wrap levels">${list.map(([v, img, n]) => `<button class="card" data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b class="glyph">${img}</b>`}<span>${n}</span></button>`).join('')}</div>`;
@@ -415,7 +444,7 @@ act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.last[id] = today(); diary('r', id); if (arg.again) { S.again[today()] = 1; S.talk['story-' + id] = 1; save(); hush(); return finish('すらすら よめたね！', 'home'); } S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
-screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
+screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="tenki"><img src="${src(GAMES.tenki[1])}" alt=""><small>${GAMES.tenki[0]}</small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
 act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: weigh(l.words, w => S.words[w[0]]).slice(0, 5), j: 0 }); };
 // Unread and often-missed items come first.
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
@@ -766,8 +795,9 @@ act.kjpick = async (v, el) => {
 const DIG = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
 const num = n => (n >= 20 ? DIG[Math.floor(n / 10)] + 'じゅう' : n >= 10 ? 'じゅう' : '') + DIG[n % 10];
 const COLORS = [['あかい', '#e2432c'], ['あおい', '#2f8fd8'], ['きいろい', '#ffcb1f']];
-const GAMES = { count: ['かぞえよう', 'shikaku'], add: ['たしざん', 'one'], times: ['かけざん', 'cube'], shape: ['かたち', 'sankaku'], where: ['いちごさん^は どこ？', 'ichigo'], koe: ['だれの こえ？', '1f438'] };
-const inWords = m => m === 'where' || m === 'koe'; // these two games live with the words, not the numbers
+const GAMES = { count: ['かぞえよう', 'shikaku'], add: ['たしざん', 'one'], times: ['かけざん', 'cube'], shape: ['かたち', 'sankaku'], where: ['いちごさん^は どこ？', 'ichigo'], koe: ['だれの こえ？', '1f438'], clock: ['とけい', 'tokei'], tenki: ['てんき', '1f324'] };
+const HOURS = ['', 'いち', 'に', 'さん', 'よ', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう', 'じゅういち', 'じゅうに'], clockPic = (h, m, w) => `<svg class="clk" viewBox="0 0 220 226" style="width:${w}px" aria-hidden="true">${clockArt(110, 110, 104, h, m)}</svg>`;
+const inWords = m => m === 'where' || m === 'koe' || m === 'tenki'; // these games live with the words, not the numbers
 const SPOTS = { 'はこ': ['うえ', 'なか', 'まえ', 'うしろ', 'となり'], 'つくえ': ['うえ', 'した', 'となり'] };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const drawCubes = (c, r) => `<svg class="cubes" viewBox="-2 0 ${c * 74 + 30} ${r * 74 + 28}" style="width:${c * 50 + 20}px" aria-hidden="true">${cubes(0, (r - 1) * 74 + 2, c, r)}</svg>`;
@@ -783,6 +813,18 @@ function question(m) {
     let w, r0; do { w = pick(Object.keys(SPOTS)); r0 = pick(SPOTS[w]); } while (arg.last === w + r0); // never the same picture twice running
     const say = x => `${w}の ${x}`; arg.last = w + r0;
     return { t: 'いちごさん^は どこ？', a: say(r0), words: 1, art: `<svg class="spot" viewBox="0 0 360 264" aria-hidden="true">${place(w, r0)}</svg>`, o: shuffle([r0, ...shuffle(SPOTS[w].filter(x => x !== r0)).slice(0, 2)]).map(x => [say(x), say(x)]) };
+  }
+  if (m === 'clock') { // full hours first, then half past. It switches between reading a clock and finding one.
+    let h; do h = rnd(1, 12); while (h === arg.last); arg.last = h;
+    const half = ok >= 8 && Math.random() < .45 ? 30 : 0, name = (h, m) => HOURS[h] + 'じ' + (m ? 'はん' : ''), far = shuffle([...Array(12)].map((_, i) => i + 1).filter(x => x !== h)).slice(0, 2);
+    const set = shuffle([[h, half], [far[0], half], half ? [h, 0] : [far[1], 0]]);
+    return arg.n % 2 ? { t: name(h, half) + '^は どれ？', a: name(h, half), o: set.map(([x, y]) => [name(x, y), clockPic(x, y, 170)]) } : { t: 'いま なんじ？', art: clockPic(h, half, 250), a: name(h, half), words: 1, o: set.map(([x, y]) => [name(x, y), `<span class="hr${name(x, y).length > 5 ? ' long' : ''}">${name(x, y)}</span>`]) };
+  }
+  if (m === 'tenki') { // see the weather and read its word, read the word and find the picture, then choose what to take along
+    const img = c => `<img src="${src(c)}" alt="">`, W = [['はれ', '2600'], ['くもり', '2601'], ['あめ', '1f327'], ['ゆき', '1f328'], ['かぜ', '1f32c'], ['かみなり', '1f329'], ['にじ', '1f308']], G = [['あめ', 'かさ', '2602'], ['ゆき', 'てぶくろ', '1f9e4'], ['はれ', 'ぼうし', '1f452']];
+    if (arg.n === 4) { const g = pick(G); return { t: `${g[0]}です。 なにが いる？`, a: g[1], o: shuffle(G).map(x => [x[1], img(x[2])]) }; }
+    let w; do w = pick(W); while (w[0] === arg.last); arg.last = w[0]; const o = shuffle([w, ...shuffle(W.filter(x => x !== w)).slice(0, 2)]);
+    return arg.n % 2 ? { t: `${w[0]}^は どれ？`, a: w[0], o: o.map(x => [x[0], img(x[1])]) } : { t: 'きょうの てんき^は？', art: `<img src="${src(w[1])}" alt="" style="width:190px">`, a: w[0], words: 1, o: o.map(x => [x[0], x[0]]) };
   }
   if (m === 'koe') {
     let v; do v = pick(VOICES); while (arg.last === v[1]); arg.last = v[1];
@@ -809,7 +851,7 @@ act.mathpick = async (v, el) => {
   if (arg.busy) return; const a = arg, q = a.q;
   if (v !== q.a) { oops(); el.classList.add('bad'); if (!a.miss) { a.miss = 1; mark('math', a.m, false); } return; }
   a.busy = 1; yay(); mark('math', a.m, true); show(); await wait(350); if (arg !== a) return; await speak(v); await wait(700); if (arg !== a) return;
-  a.busy = a.miss = 0; a.q = null; if (++a.n < 5) { show(); act.mathsay(); } else finish(a.m === 'where' ? 'みーつけた！' : a.m === 'koe' ? 'どうぶつ はかせ！' : 'かず はかせ！', inWords(a.m) ? 'words' : 'math');
+  a.busy = a.miss = 0; a.q = null; if (++a.n < 5) { show(); act.mathsay(); } else finish(a.m === 'where' ? 'みーつけた！' : a.m === 'koe' ? 'どうぶつ はかせ！' : a.m === 'clock' ? 'じかんが よめたね！' : a.m === 'tenki' ? 'てんき はかせ！' : 'かず はかせ！', inWords(a.m) ? 'words' : 'math');
 };
 
 /* sing-along: the tune plays and each sound lights up on its own note */
@@ -902,6 +944,39 @@ function weekNote() {
   return `<section class="week"><h2>This week</h2>${!played || !(Object.keys(r).length + Object.keys(ok).length) ? '<p>Play for a day or two and a short note will appear here: words read well, words to practice, and one idea for dinner.</p>' : `<ul><li>Played on <b>${played} of the last 7 days</b>${Object.keys(r).length ? ' and read ' + Object.entries(r).map(([id, n]) => { const s = STORIES.find(s => s.id === id); return s ? `“${s.en}”${n > 1 ? ` ${n} times` : ''}` : ''; }).filter(Boolean).join(', ') : ''}.</li>
     <li>${good.length ? `Reads well now: ${ja(good.slice(0, 10))}` : 'New words are still settling in. A word counts here once it has been read correctly at least twice.'}</li><li>${hard.length ? `Still hard: ${ja(hard.slice(0, 6))}` : 'Nothing was hard this week.'}</li></ul>`}<p class="note"><b>At dinner:</b> ${tip}</p></section>`;
 }
+/* setting his place by hand, and a backup file */
+let placeTo = '', placeNote = '';
+const placeBox = () => {
+  const at = NODES[nodeAt()], all = !NODES.some(n => !did(n) && !S.later[n.l.story]), pick = LANDS.find(l => l.story === placeTo);
+  return `<h2 id="place">His place on the path</h2><p>${all ? 'T-chan has finished every land on the path.' : `T-chan is at land ${at.li + 1} of ${LANDS.length}: <b>${at.l.s.en}</b>.`} Updates to the game do not erase progress, and new lands added behind him wait there with a label (あたらしい！) and do not send him back.</p>
+    <p style="margin-top:8px">If his place is ever lost, or he moves to another computer, choose the land he should be at. Every land before it is marked as finished, and he gets its presents. Nothing is erased.</p>
+    <div class="acts" style="justify-content:flex-start;margin-top:12px;flex-wrap:wrap"><select class="ctl alt" id="placeSel" aria-label="Land">${`<option value="">Choose a land…</option>`}${LANDS.map((l, i) => i > at.li && !all ? `<option value="${l.story}" ${l.story === placeTo ? 'selected' : ''}>${i + 1}. ${l.s.en}</option>` : '').join('')}${all ? '' : `<option value="END" ${placeTo === 'END' ? 'selected' : ''}>Finished every land</option>`}</select>
+    <button class="ctl ${placeTo ? 'rec' : 'alt'}" data-a="place">${placeTo ? `Press again to move him to “${pick ? pick.s.en : 'the end'}”` : 'Move him here'}</button></div>
+    ${window.claude ? '' : `<p style="margin-top:16px">A backup file keeps everything: steps, words, badges and clothes. Drawings and voice recordings are not in it.</p><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="ctl" data-a="backup">Save a backup file</button><label class="ctl alt" tabindex="0">Load a backup file<input type="file" id="restore" accept=".json,application/json" hidden></label></div>`}${placeNote ? `<p class="note" role="status">${placeNote}</p>` : ''}`;
+};
+act.place = () => {
+  const v = $('#placeSel').value; placeNote = '';
+  if (!v) { placeTo = ''; placeNote = 'Choose a land first.'; return redraw(); }
+  if (v !== placeTo) { placeTo = v; return redraw(); }
+  const li = v === 'END' ? LANDS.length : LANDS.findIndex(l => l.story === v);
+  NODES.forEach(n => { if (n.li < li) S.path[n.id] = 1; }); LANDS.slice(0, li).forEach(l => { S.read[l.story] ||= 1; delete S.later[l.story]; });
+  S.bonus = Math.max(S.bonus || 0, rank(Math.min(li, LANDS.length - 1)) + 1 - Math.max(1, S.days.length));
+  BADGES.forEach(b => { if (!S.badges[b[0]] && b[3](S)) S.badges[b[0]] = today(); }); // earned quietly
+  placeTo = ''; placeNote = 'Done. He will start there next time he opens the path.'; save(); redraw();
+};
+act.backup = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ yomu: 1, progress: S })], { type: 'application/json' })); a.download = `yomu-progress-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  placeNote = 'Backup saved to this computer’s downloads.'; redraw();
+};
+app.addEventListener('change', async e => {
+  if (e.target.id === 'placeSel') { placeTo = ''; placeNote = ''; const b = $('[data-a=place]'); b.textContent = 'Move him here'; b.classList.replace('rec', 'alt'); }
+  if (e.target.id !== 'restore' || !e.target.files[0]) return;
+  try {
+    const d = JSON.parse(await e.target.files[0].text()); if (!d.yomu || typeof d.progress?.path !== 'object' || !Array.isArray(d.progress.days)) throw 0;
+    S = merge(S, { ...fresh(), ...d.progress, epoch: S.epoch || 0 }); settle(); save(); placeNote = 'Backup loaded. It was added to what was already here.';
+  } catch { placeNote = 'That file is not a backup from this game.'; }
+  redraw();
+});
 /* recording a whole story, one line after another */
 const studioLines = s => [...s.pages.map((p, i) => ({ key: lineKey(s, i), t: p.t, en: p.en, p })), { key: s.id + '-ask', t: s.talk.ask, en: s.talk.en, p: s.pages.at(-1) }];
 const studioList = () => {
@@ -940,6 +1015,7 @@ screens.parent = () => {
     <details data-id="m" ${open.m ? 'open' : ''}><summary>Signs to find around town</summary>${MISSIONS.map(m => `<div class="ln"><div><b>${m[1]}</b>${m[4]}</div></div>`).join('')}</details>
     <details data-id="jp" ${open.jp ? 'open' : ''}><summary>The 47 prefectures</summary>${PREF.map(p => `<div class="ln"><div><b>${p[2]} ${p[1]}</b>${p[5]}<br>${p[6]}</div></div>`).join('')}</details>
     <h2>Drawings</h2><p>Finished drawings hang in the museum (おえかき → びじゅつかん), up to 40 of them. They stay in this browser only and are never sent anywhere. On a trackpad, らくらくペン draws without holding the button: click once to start a line and once to stop.</p>
+    ${placeBox()}
     <h2>Settings</h2><div class="acts" style="justify-content:flex-start"><button class="ctl alt" data-a="all">${S.all ? 'Go back to one new land a day' : 'Open every land, story and level now'}</button><button class="ctl ${confirmReset ? 'rec' : 'alt'}" data-a="reset">${confirmReset ? 'Press again to erase progress' : 'Start progress over'}</button></div>
     <p style="margin-top:30px;font-size:14px">Small 3D pictures: Fluent Emoji, © Microsoft Corporation, MIT License. Map of Japan: based on MapSVG and @svg-maps/japan, CC BY 4.0, simplified.</p></div>`;
 };

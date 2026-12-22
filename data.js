@@ -186,6 +186,20 @@ const STORIES = [
     q: { t: 'はなが ながいの^は だれ？', a: '1f418', o: [['1f418', 'ぞう'], ['1f412', 'さる'], ['1f422', 'かめ']] },
     talk: { ask: 'どうぶつの まねを して！ なにに なる？', say: '動物の、まねをして！何になる？', frame: '＿＿＿に なる！', en: 'Which animal will you be? Act it out and let the others guess (ぞう, さる, かえる...)' } },
 
+  { id: 'kyouryuu', title: 'はらぺこ きょうりゅう', pic: '1f996', kanji: '石', bg: 'dino', en: 'The hungry dinosaur',
+    pages: [
+      { t: 'きょうりゅうの くにに きました。', say: '恐竜の国に、来ました。', en: 'T-chan came to dinosaur land.', who: ['wave', 380, 'talk'], props: [['1f995', 700, 250, 290, 'side']] },
+      { mood: 'hate', t: '大きい {石|いし}？ いいえ、 たまごです！', say: '大きい石？いいえ、卵です！', en: "A big stone? No, it's an egg!", who: ['point', 380], props: [['1f95a', 640, 370, 190, 'wob']] },
+      { mood: 'samui', t: '「ガオー！」 ティラノサウルスだ！', say: 'ガオー！ティラノサウルスだ！', en: '"ROAR!" It\'s a T. rex!', who: ['cheer', 300], props: [['1f996', 660, 200, 360, 'hop']] },
+      { mood: 'komaru', t: '「おなかが すいたよ…」 えーん、 えーん。', say: 'お腹がすいたよ。えーん、えーん。', en: '"I\'m so hungry..." Boo hoo.', who: ['down', 300], props: [['1f996', 660, 200, 360, 'side']], top: [['1f4a7', 720, 330, 60, 'drop'], ['1f4a7', 660, 340, 50, 'drop']] },
+      { t: '「おにぎりを どうぞ！」', say: 'おにぎりを、どうぞ！', en: '"Have a rice ball!"', who: ['point', 300], props: [['1f996', 660, 200, 360, 'side'], ['1f359', 500, 420, 120, 'hop']] },
+      { mood: 'oh', t: 'あれ？ 手が みじかい！ とどかない！', say: 'あれ？手が短い！届かない！', en: "Huh? His arms are too short! He can't reach!", who: ['cheer', 300], props: [['1f996', 660, 200, 360, 'wob'], ['1f359', 540, 440, 110, '']] },
+      { mood: 'haha', t: '「あーん！」 ぱくっ！ 「おいしい、 ガオー！」', say: 'あーん！ぱくっ！おいしい、ガオー！', en: '"Open wide!" Chomp! "Yummy, ROAR!"', who: ['point', 380], props: [['1f996', 660, 200, 360, 'hop'], ['1f359', 545, 330, 90, 'float']] },
+      { mood: 'oh', t: 'たまごが パカッ！ 中^は… いちごさん！？', say: '卵がパカッ！中は…いちごさん？', en: 'The egg cracks open! Inside is... Ichigo-san!?', who: ['cheer', 330], extra: 'kara', ichigo: [690, 'hop', 505, .9], front: 'karaMae' }
+    ],
+    q: { t: 'きょうりゅう^は なにを たべた？', a: '1f359', o: [['1f95a', 'たまご'], ['1f359', 'おにぎり'], ['1faa8', 'いし']] },
+    talk: { ask: 'どの きょうりゅうが すき？', say: 'どの恐竜が好き？', frame: '＿＿＿が すき！', en: 'Which dinosaur do you like?' } },
+
   { id: 'pan', title: 'パンやさん', pic: '1f35e', kanji: '三', bg: 'shop', en: 'The bakery',
     pages: [
       { mood: 'waku', t: 'いい におい！ パンやさんです。', say: 'いい匂い！パン屋さんです。', en: 'What a nice smell! It is the bakery.', who: ['cheer', 330], props: [['1f35e', 740, 340, 130], ['1f956', 900, 330, 140]] },
@@ -237,6 +251,32 @@ const STORIES = [
     q: { t: 'どこに いきましたか？', a: '26f0', o: [['26f0', 'やま'], ['1f689', 'えき'], ['1f3ea', 'コンビニ']] },
     talk: { ask: 'そとで なにを して あそぶ？', say: '外で、何をして遊ぶ？', frame: '＿＿＿を して あそぶ！', en: 'What do you play outside?' } },
 
+  { id: 'tenki', title: 'きょうの てんき', pic: '1f324', kanji: '天', bg: 'park', en: "Today's weather",
+    pages: [
+      { t: 'はれです。 いい {天気|てんき}！ おさんぽ！', say: '晴れです。いい天気！お散歩！', en: "It's sunny. Lovely weather! Time for a walk!", who: ['cheer', 380], one: [640, 'hop'] },
+      { mood: 'hate', bg: 'kumori', t: 'あれ？ くもが いっぱい。 くもりです。', say: 'あれ？雲がいっぱい。曇りです。', en: "Huh? Lots of clouds. It's cloudy.", who: ['point', 380], one: [640, ''] },
+      { mood: 'waku', bg: 'kumori', t: '{雨|あめ}です。 ザーザー！ かえる^は にこにこ。', say: '雨です。ザーザー！かえるは、にこにこ。', en: "It's raining. Splish splash! The frog is all smiles.", who: ['raise', 400], props: [['1f438', 800, 420, 140, 'hop']], top: [['2602', 418, 100, 210, 'bob']], front: 'ame' },
+      { mood: 'oh', bg: 'kumori', t: 'かぜが ビュービュー！ いちごさんが とんだ！', say: '風がビュービュー！いちごさんが、飛んだ！', en: 'Whoosh goes the wind! Ichigo-san is flying!', who: ['cheer', 330], ichigo: [720, 'float', 330, .8], top: [['2602', 700, 60, 200, 'float'], ['dash', 440, 200, 150, 'side'], ['dash', 960, 330, 150, 'side']] },
+      { mood: 'samui', bg: 'arashi', t: 'ゴロゴロ、 ドーン！ 「おへそを かくして！」', say: 'ゴロゴロ、ドーン！おへそを隠して！', en: 'Rumble, BOOM! "Hide your belly button!" (In Japan, the thunder god is said to steal belly buttons.)', who: ['run', 380, ''], one: [660, 'hop'], props: [['26a1', 860, 120, 190, 'float']], front: 'ame' },
+      { mood: 'haha', bg: 'arashi', t: '「ぼく、 おへそが ない！ へいき！」', say: '僕、おへそがない！平気！', en: '"I have no belly button! I\'m fine!" says One.', who: ['run', 380, ''], one: [600, 'hop'], cam: [500, 1.45] },
+      { mood: 'waku', t: '{雨|あめ}が やんだ。 にじです！ 「ただいま！」', say: '雨がやんだ。虹です！ただいま！', en: 'The rain stopped. A rainbow! "I\'m home!" says Ichigo-san.', who: ['cheer', 330], one: [500, 'hop'], extra: 'niji', ichigo: [760, 'float', 450, .8], top: [['2602', 740, 180, 200, 'float']] }
+    ],
+    q: { t: 'なんで とんだ？', a: '1f32c', o: [['1f32c', 'かぜ'], ['1f438', 'かえる'], ['2744', 'ゆき']] },
+    talk: { ask: 'きょうの てんき^は？', say: '今日の天気は？', frame: 'きょう^は ＿＿＿です！', en: 'Look out of the window together. What is the weather today?' } },
+
+  { id: 'tairu', title: 'タイルの おしろ', pic: 't-ouchi', kanji: '中', bg: 'room', en: 'The magnet-tile castle',
+    pages: [
+      { t: 'じしゃくの タイルです。 カチッ！ くっついた！', say: '磁石のタイルです。カチッ！くっついた！', en: 'Magnet tiles. Click! They stick together!', who: ['cheer', 330], extra: 'tFutatsu' },
+      { mood: 'waku', t: 'しかくと さんかくで、 おうちが できた！', say: '四角と三角で、おうちができた！', en: 'Squares and triangles make a house!', who: ['cheer', 330, 'jump'], extra: 'tOuchi' },
+      { mood: 'kiri', t: 'もっと、 もっと！ 大きい おしろです！', say: 'もっと、もっと！大きいお城です！', en: 'More, more! A big castle!', who: ['point', 330], extra: 'tOshiro' },
+      { mood: 'hate', t: 'いちごさん^は どこ？ あ、 おしろの {中|なか}！', say: 'いちごさんは、どこ？あ、お城の中！', en: 'Where is Ichigo-san? Oh, inside the castle!', who: ['point', 330], ichigo: [728, 'side', 552, .62], front: 'tOshiro' },
+      { mood: 'oh', t: 'あれ？ おしろが あるいた！', say: 'あれ？お城が、歩いた！', en: 'Huh? The castle is walking!', who: ['cheer', 300], ichigo: [728, 'walks', 556, .62], front: 'tAruku', top: [['dash', 560, 430, 100, 'side']] },
+      { mood: 'komaru', t: '「まってー！ ぼくの おしろ！」 のそ、 のそ…', say: '待ってー！ぼくのお城！のそ、のそ…', en: '"Wait! That\'s my castle!" Plod, plod...', who: ['run', 380, 'walk'], ichigo: [728, 'walks', 556, .62], front: 'tAruku' },
+      { t: '「わたしの あたらしい おうち！」', say: '私の、新しいおうち！', en: '"My new house!" says Ichigo-san.', ichigo: [728, 'hop', 556, .62], front: 'tHop', cam: [800, 1.35] }
+    ],
+    q: { t: 'おしろの なかに だれが いた？', a: 'ichigo', o: [['ichigo', 'いちごさん'], ['one', 'ワン'], ['1f408', 'ねこ']] },
+    talk: { ask: 'タイルで なにを つくる？', say: 'タイルで、何を作る？', frame: '＿＿＿を つくる！', en: 'What would you build with magnet tiles?' } },
+
   { id: 'tsuki', title: 'つきの うさぎ', pic: '1f407', kanji: '月', bg: 'night', en: 'The rabbit on the moon',
     pages: [
       { mood: 'nemui', t: 'よるに なりました。', say: '夜になりました。', en: 'Night has come.', who: ['down', 340], props: [['1f3e0', 700, 310, 210]] },
@@ -249,6 +289,19 @@ const STORIES = [
     ],
     q: { t: 'つきに だれが いましたか？', a: '1f407', o: [['1f43b', 'くまさん'], ['1f407', 'うさぎさん'], ['1f980', 'かにさん']] },
     talk: { ask: 'ロケットで どこに いく？', say: 'ロケットで、どこに行く？', frame: 'ロケットで ＿＿＿に いく！', en: 'Where will you go by rocket?' } },
+
+  { id: 'tokei', title: 'いま なんじ？', pic: 'tokei', kanji: '三', bg: 'room', en: 'What time is it?',
+    pages: [
+      { t: '「いま なんじ？」 {七|しち}じです。 「おはよう！」', say: '今、何時？七時です。おはよう！', en: '"What time is it?" It\'s seven o\'clock. "Good morning!"', who: ['wave', 330, 'talk'], clock: [800, 290, 150, 7, 0], props: [['2600', 1010, 40, 130, 'float']] },
+      { mood: 'oishii', t: '{十二|じゅうに}じです。 おひるごはん！ もぐもぐ。', say: '十二時です。お昼ごはん！もぐもぐ。', en: "It's twelve o'clock. Lunch! Munch, munch.", who: ['cheer', 330], clock: [800, 290, 150, 12, 0], props: [['1f359', 520, 420, 130, 'hop']] },
+      { mood: 'waku', t: '{三|さん}じです。 おやつ！ やったー！', say: '三時です。おやつ！やったー！', en: "It's three o'clock. Snack time! Hooray!", who: ['cheer', 330, 'jump'], clock: [800, 290, 150, 3, 0], props: [['1f369', 520, 430, 120, 'hop']] },
+      { mood: 'oh', t: 'あれ？ また {三|さん}じ？ おやつ！', say: 'あれ？また三時？おやつ！', en: "Huh? Three o'clock again? Snack time!", who: ['cheer', 330], clock: [800, 290, 150, 3, 0], props: [['1f369', 480, 440, 110, ''], ['1f36e', 580, 430, 120, 'hop']] },
+      { mood: 'hate', t: 'また {三|さん}じ！？ とけいが へんです。', say: 'また三時？時計が、変です。', en: "Three o'clock AGAIN!? This clock is strange.", who: ['point', 330], clock: [800, 290, 150, 3, 0], props: [['1f369', 440, 440, 110, ''], ['1f36e', 540, 430, 120, ''], ['1f366', 640, 420, 130, 'hop']] },
+      { mood: 'oh', t: 'いちごさんが はりを まわして いた！', say: 'いちごさんが、針を回していた！', en: 'Ichigo-san was turning the hands!', who: ['point', 330], clock: [800, 390, 165, 3, 0, 1], ichigo: [728, 'side', 232, .62], cam: [600, 1.02] },
+      { mood: 'haha', t: '「おやつ、 もっと！」 「もう おしまい！」', say: 'おやつ、もっと！もう、おしまい！', en: '"More snacks!" "No more!"', who: ['cheer', 330, 'talk'], clock: [800, 390, 165, 6, 0], ichigo: [728, 'hop', 232, .62], props: [['1f369', 560, 450, 100, '']] }
+    ],
+    q: { t: 'おやつ^は なんじ？', a: 'tokei', o: [['tokei', 'さんじ'], ['tokei7', 'しちじ'], ['tokei12', 'じゅうにじ']] },
+    talk: { ask: 'なんじに ねる？', say: '何時に寝る？', frame: '＿＿＿じに ねる！', en: 'What time do you go to bed? (Look at a real clock together.)' } },
 
   { id: 'jump', title: 'ジャンプの くに', pic: '1fa99', kanji: '右', bg: 'jump', en: 'Jump Land',
     pages: [
@@ -334,7 +387,11 @@ const LEVELS = [
   { name: 'プールの ことば', en: 'Swimming words', free: 1, words: [['みず', '1f4a7'], ['うきわ', '1f6df'], ['あひる', '1f986'], ['いるか', '1f42c'], ['さかな', '1f420'], ['すいえい', '1f3ca-1f3fb'], ['ゴーグル', '1f97d']] },
   { name: 'サッカーの ことば', en: 'Soccer words', free: 1, words: [['くつ', '1f45f'], ['はた', '1f6a9'], ['あし', '1f9b6-1f3fb'], ['ボール', '26bd'], ['ゴール', '1f945'], ['メダル', '1f3c5'], ['トロフィー', '1f3c6']] },
   { name: 'おえかきの ことば', en: 'Drawing words', free: 1, words: [['え', '1f5bc'], ['ふで', '1f58c'], ['にじ', '1f308'], ['ねこ', '1f408'], ['えのぐ', '1f3a8'], ['えんぴつ', '270f'], ['クレヨン', '1f58d']] },
-  { name: 'ヒーローの ことば', en: 'Hero words', free: 1, words: [['き', '1f333'], ['ほし', '2b50'], ['そら', '26c5'], ['くるま', '1f697'], ['ちから', '1f4aa-1f3fb'], ['ビル', '1f3e2'], ['ロケット', '1f680']] }
+  { name: 'ヒーローの ことば', en: 'Hero words', free: 1, words: [['き', '1f333'], ['ほし', '2b50'], ['そら', '26c5'], ['くるま', '1f697'], ['ちから', '1f4aa-1f3fb'], ['ビル', '1f3e2'], ['ロケット', '1f680']] },
+  { name: 'つくる ことば', en: 'Building words', free: 1, words: [['まる', 'maru'], ['いえ', '1f3e0'], ['しかく', 'shikaku'], ['つみき', 'cube'], ['おしろ', '1f3f0'], ['さんかく', 'sankaku'], ['じしゃく', '1f9f2']] },
+  { name: 'じかんの ことば', en: 'Time words', free: 1, words: [['あさ', '2600'], ['よる', '1f319'], ['とけい', 'tokei'], ['ごはん', '1f35a'], ['おやつ', '1f369'], ['めざまし', '23f0'], ['はみがき', '1faa5']] },
+  { name: 'きょうりゅうの ことば', en: 'Dinosaur words', free: 1, words: [['いし', '1faa8'], ['くさ', '1f33f'], ['ほね', '1f9b4'], ['たまご', '1f95a'], ['かざん', '1f30b'], ['あしあと', '1f43e'], ['きょうりゅう', '1f996']] },
+  { name: 'てんきの ことば', en: 'Weather words', free: 1, words: [['はれ', '2600'], ['くもり', '2601'], ['あめ', '1f327'], ['ゆき', '1f328'], ['かぜ', '1f32c'], ['にじ', '1f308'], ['かさ', '2602'], ['かみなり', '1f329']] }
 ];
 // What animals say in Japanese, for the sound game: [sound, name, picture].
 const VOICES = [['ワンワン', 'いぬ', '1f415'], ['ニャーニャー', 'ねこ', '1f408'], ['モーモー', 'うし', '1f404'], ['ブーブー', 'ぶた', '1f416'], ['メーメー', 'ひつじ', '1f411'], ['ケロケロ', 'かえる', '1f438'], ['コケコッコー', 'にわとり', '1f414'], ['ガーガー', 'あひる', '1f986'], ['チューチュー', 'ねずみ', '1f42d'], ['ヒヒーン', 'うま', '1f40e'], ['パオーン', 'ぞう', '1f418'], ['ウキー', 'さる', '1f412'], ['ガオー', 'ライオン', '1f981']];
@@ -371,7 +428,8 @@ const KANJI = [
   ['車', 'くるま', '1f697', 'car'], ['手', 'て', '270b', 'hand'], ['右', 'みぎ', '#→', 'right'], ['左', 'ひだり', '#←', 'left'],
   ['赤', 'あか', 'c-aka', 'red'], ['青', 'あお', 'c-ao', 'blue'], ['花', 'はな', '1f338', 'flower'], ['雪', 'ゆき', '2744', 'snow'], ['海', 'うみ', '1f30a', 'sea'], ['島', 'しま', '1f3dd', 'island'],
   ['鳥', 'とり', '1f426', 'bird'], ['虫', 'むし', '1f41b', 'bug'], ['足', 'あし', '1f9b6-1f3fb', 'foot, leg'], ['目', 'め', '1f440', 'eye'], ['耳', 'みみ', '1f442-1f3fb', 'ear'],
-  ['六', 'ろく', '#6', 'six'], ['七', 'なな', '#7', 'seven'], ['八', 'はち', '#8', 'eight'], ['九', 'きゅう', '#9', 'nine'], ['十', 'じゅう', '#10', 'ten']
+  ['六', 'ろく', '#6', 'six'], ['七', 'なな', '#7', 'seven'], ['八', 'はち', '#8', 'eight'], ['九', 'きゅう', '#9', 'nine'], ['十', 'じゅう', '#10', 'ten'],
+  ['天', 'てん', '1f324', 'sky, heaven'], ['気', 'き', '1f32c', 'air, feeling'], ['石', 'いし', '1faa8', 'stone'], ['草', 'くさ', '1f33f', 'grass']
 ];
 
 const SCENES = [
@@ -392,7 +450,15 @@ const SCENES = [
   { id: 'soccer', title: 'サッカー', pic: '26bd', who: '1f466-1f3fb', bg: 'park', en: 'Playing soccer together', turns: [
     ['サッカー しよう！', 'うん、 しよう！', 'ただいま！'], ['こっち！ パス！', 'いくよ！ はい！', 'おやすみ！'], ['ナイス ゴール！', 'ありがとう！ やったー！', 'ごちそうさま！']] },
   { id: 'hero', title: 'ヒーロー', pic: '1f4aa-1f3fb', who: '1f467-1f3fb', bg: 'park', en: 'Hero to the rescue', turns: [
-    ['たすけて！', 'いま いくよ！', 'いま たべるよ！'], ['ねこが きから おりられない！', 'だいじょうぶ！ まかせて！', 'おなか すいた！'], ['ありがとう、 ヒーロー！', 'どういたしまして！', 'いってきます！']] }
+    ['たすけて！', 'いま いくよ！', 'いま たべるよ！'], ['ねこが きから おりられない！', 'だいじょうぶ！ まかせて！', 'おなか すいた！'], ['ありがとう、 ヒーロー！', 'どういたしまして！', 'いってきます！']] },
+  { id: 'tairu', title: 'いっしょに つくる', pic: 't-ouchi', who: '1f466-1f3fb', bg: 'room', en: 'Building together', turns: [
+    ['なにを つくって いるの？', 'おしろを つくって いるよ！', 'おしろを たべて いるよ！'], ['いっしょに やっても いい？', 'いいよ！ いっしょに やろう！', 'いただきます！'], ['さんかく、 ある？', 'はい、 どうぞ！', 'おやすみ！']] },
+  { id: 'tokei', title: 'おやつの じかん', pic: 'tokei', who: '1f469-1f3fb', bg: 'kitchen', en: 'Asking the time', turns: [
+    ['いま なんじ？', 'さんじだよ！', 'さんびきだよ！'], ['おやつの じかんだね！', 'うん、 たべよう！', 'うん、 ねよう！'], ['おいしかった？', 'おいしかった！ ごちそうさま！', 'おいしかった！ いってきます！']] },
+  { id: 'kyouryuu', title: 'きょうりゅうと おはなし', pic: '1f996', who: '1f996', bg: 'dino', en: 'Talking with a dinosaur', turns: [
+    ['ガオー！ おなまえ^は？', 'Tです！', 'たまごです！'], ['なにが すき？', 'おにぎりが すき！', 'おにぎりが いたい！'], ['いっしょに あそぼう！', 'いいよ！ あそぼう！', 'いただきます！']] },
+  { id: 'tenki', title: 'てんきの はなし', pic: '1f324', who: '1f469-1f3fb', bg: 'kumori', en: 'Talking about the weather', turns: [
+    ['きょうの てんき^は？', '{雨|あめ}だよ！', 'あめを たべたよ！'], ['かさ、 もった？', 'うん、 もったよ！', 'うん、 ねむいよ！'], ['いって らっしゃい！', 'いって きます！', 'おかえり！']] }
 ];
 
 const MISSIONS = [
@@ -426,7 +492,10 @@ const BADGES = [
   ['art10', 'だい げいじゅつか', '1f5bc', s => Object.values(s.drawn).reduce((a, b) => a + b, 0) >= 10, 'Finished 10 drawings'],
   ['poke', 'たんけんか', '1f98b', s => Object.keys(s.poked).length >= 20, 'Tapped 20 different things along the path'],
   ['mukashi', 'すらすら めいじん', '1f4da', s => Object.keys(s.again).length >= 5, 'Read an old story again on five different days'],
-  ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)']
+  ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)'],
+  ['clock', 'とけい はかせ', 'tokei', s => s.math?.clock?.ok >= 10, 'Read the clock correctly 10 times'],
+  ['tenki', 'てんき はかせ', '1f324', s => s.math?.tenki?.ok >= 10, 'Got the weather right 10 times'],
+  ['pocket', 'ポケット パンパン', 'donguri', s => Object.values(s.pocket || {}).reduce((a, b) => a + b, 0) >= 10, 'Put 10 acorns and stones in his pocket']
 ];
 
 // The adventure path: one land per story. Each land is a short run of steps, in order.
@@ -445,11 +514,15 @@ const LANDS = [
   { story: 'bike', color: '#ffe680', words: [7, 0, 7], kana: [1, 'ばいくびゆぬたそつし'], kanji: '黄', math: 'shape' },
   { story: 'sakkaa', color: '#a9dc8c', words: [15, 0, 7], kana: [1, 'さしすせそたちつてと'], kanji: '足七八', math: 'add', scene: 'soccer' },
   { story: 'zoo', color: '#cfe39a', words: [12, 0, 14], kana: [0, 'ぞきりんさるかめとら'], kanji: '鳥虫', math: 'koe' },
+  { story: 'kyouryuu', color: '#b5d98c', words: [20, 0, 7], kana: [1, 'がぎぐげござじずぜぞ'], kanji: '石草大', math: 'marble', scene: 'kyouryuu' },
   { story: 'pan', color: '#ffd08a', words: [1, 4, 8], kana: [1, 'なにぬねのはひふへほ'], kanji: '三五', math: 'count', scene: 'store' },
   { story: 'ryouri', song: 'onigiri', color: '#f9c9a8', words: [6, 0, 6], kana: [0, 'がぎぐげござじずぜぞ'], kanji: '手七', math: 'rhythm' },
   { story: 'oyatsu', color: '#ffc4d0', words: [13, 0, 14], kana: [0, 'おやつりんごもぐたべ'], kanji: '大小', math: 'count' },
   { story: 'yama', color: '#86bf72', words: [2, 0, 4], kana: [1, 'まみむめもやゆよ'], kanji: '山日' },
+  { story: 'tenki', color: '#bfe0f2', words: [21, 0, 8], kana: [0, 'てんきはれくもりあめ'], kanji: '天気雨', math: 'tenki', scene: 'tenki' },
+  { story: 'tairu', color: '#e6dcf7', words: [18, 0, 7], kana: [1, 'かきくけこたちつてと'], kanji: '中四', math: 'shape', scene: 'tairu' },
   { story: 'tsuki', color: '#274a7c', words: [2, 4, 8], kana: [1, 'らりるれろわん'], kanji: '月六', math: 'times' },
+  { story: 'tokei', color: '#cfe6f5', words: [19, 0, 7], kana: [0, 'とけいさじはんよるあ'], kanji: '三七十', math: 'clock', scene: 'tokei' },
   { story: 'jump', color: '#8fd0ee', words: [3, 0, 5], kana: [1, 'だでどがぎぐげごじず'], kanji: '右左', math: 'add' },
   { story: 'hiiroo', color: '#bcd6f7', words: [17, 0, 7], kana: [1, 'ひへほまみむめもんら'], kanji: '空力', math: 'rhythm', scene: 'hero' },
   { story: 'yuki', color: '#eef7fb', words: [3, 0, 8], kana: [1, 'がぎぐげござじずぜぞばびぶべぼぱぴぷぺぽ'], kanji: '木雨火', scene: 'home' },
@@ -496,6 +569,10 @@ BADGES.push(['song', 'うたが だいすき', '1f3b5', s => Object.keys(s.sung 
 // still: [picture, x, y, size, motion]. cross: things that travel over the land: [picture, y, size, seconds, 1 = to the right, motion].
 // fall: [picture, how many, 'up' for bubbles and balloons]. road: [edge, middle, texture]. tex: ground textures from make-textures.py, and the part of the land they cover. The keep-clear strip for the path is x 24 to 76.
 const SCENERY = {
+  kyouryuu: { tex: ['grass'], road: ['#8a6a3c', '#ffefc4', 'steps'], still: [['1f995', 10, 17, 190, 'sway'], ['1f334', 91, 15, 180, 'sway'], ['1f95a', 90, 38, 110, 'wob'], ['1f30b', 10, 44, 190, ''], ['1f996', 89, 64, 190, 'hop'], ['1f9b4', 10, 68, 100, 'rock'], ['1f334', 9, 90, 180, 'sway'], ['1faa8', 91, 90, 120, '']] },
+  tenki: { tex: ['cloud'], road: ['#4f86ad', '#f4fbff', 'dots'], still: [['2600', 10, 14, 150, 'beat'], ['2601', 90, 17, 150, 'float'], ['1f327', 10, 39, 150, 'float'], ['1f438', 90, 42, 110, 'hop'], ['1f329', 90, 65, 150, 'shake'], ['2602', 9, 64, 130, 'rock'], ['1f32c', 10, 89, 140, 'float'], ['1f308', 89, 90, 190, '']], fall: ['ame', 14] },
+  tokei: { tex: ['wood'], road: ['#2f6f9c', '#f2faff', 'dots'], still: [['tokei', 9, 15, 150, 'rock'], ['2600', 91, 17, 130, 'beat'], ['23f0', 90, 41, 120, 'shake'], ['1f369', 9, 40, 110, 'tumble'], ['tokei7', 10, 65, 140, 'rock'], ['ichigo', 90, 66, 110, 'peek'], ['1f319', 91, 90, 130, 'float'], ['tokei12', 9, 91, 130, 'rock']] },
+  tairu: { tex: ['cloth'], road: ['#7a5bc0', '#fff6ff', 'tile'], still: [['t-aka', 9, 15, 120, 'tumble'], ['t-ouchi', 90, 18, 160, 'hop'], ['1f9f2', 10, 38, 110, 'rock'], ['t-ao', 91, 42, 110, 'hop'], ['ichigo', 9, 62, 110, 'peek'], ['1f3f0', 90, 67, 160, ''], ['t-kiiro', 10, 88, 110, 'tumble'], ['t-aka', 90, 91, 100, 'wob']] },
   oekaki: { tex: ['paper'], road: ['#c98a4b', '#fff3df', 'dots'], still: [['1f3a8', 91, 16, 130, 'rock'], ['1f58d', 9, 20, 110, 'sway'], ['1f408', 10, 44, 130, 'hop'], ['1f5bc', 91, 40, 140, 'swing'], ['1f58c', 90, 64, 110, 'sway'], ['270f', 9, 70, 110, 'rock'], ['c-ao', 91, 88, 90, 'hop'], ['c-kiiro', 10, 91, 80, 'wob']], fall: ['drops', 7] },
   puuru: { tex: ['water'], road: ['#3f9ab8', '#ffffff', 'tile'], still: [['1f6df', 9, 16, 140, 'bob'], ['1f986', 91, 20, 110, 'bob'], ['1f97d', 90, 44, 110, 'rock'], ['1f420', 9, 42, 100, 'bob'], ['one', 91, 68, 110, 'bob'], ['1f6df', 10, 68, 120, 'bob'], ['1f986', 9, 91, 100, 'bob'], ['1f42c', 90, 91, 140, 'leap']], cross: [['ichigo', 55, 90, 10, 1, 'bob']], fall: ['bubble', 6, 'up'] },
   sakkaa: { tex: ['grass'], road: ['#4d9a45', '#f4fff0', 'dots'], still: [['1f945', 10, 17, 170, ''], ['26bd', 90, 18, 100, 'bounce'], ['1f45f', 9, 42, 100, 'hop'], ['1f3c6', 91, 44, 120, 'beat'], ['one', 10, 66, 110, 'hop'], ['1f3c5', 90, 68, 100, 'swing'], ['1f945', 90, 91, 170, ''], ['26bd', 10, 91, 90, 'bounce']], cross: [['26bd', 55, 70, 9, 0, 'roll']] },
@@ -544,11 +621,19 @@ const ITEMS = [
   ['santa', 'サンタの ぼうし', 'head', '', 'kisetsu'],
   ['kanmuri', 'かんむり', 'head', '', 'sekai'], ['pengin', 'ペンギンさん', 'with', '1f427', 'sekai'],
   ['bere', 'ベレーぼう', 'head', '', 'oekaki'], ['neko', 'えの ねこさん', 'with', '1f408', 'oekaki'], ['suiei', 'すいえいの ぼうし', 'head', '', 'puuru'], ['mizugi', 'みずぎ', 'wear', '', 'puuru'],
-  ['booru', 'サッカーボール', 'with', '26bd', 'sakkaa'], ['masuku', 'ヒーローの マスク', 'head', '', 'hiiroo']
+  ['booru', 'サッカーボール', 'with', '26bd', 'sakkaa'], ['masuku', 'ヒーローの マスク', 'head', '', 'hiiroo'],
+  ['oshiro', 'タイルの おうち', 'with', 't-ouchi', 'tairu'],
+  ['tokei', 'めざましどけい', 'with', '23f0', 'tokei'],
+  ['kyouryuu', 'きょうりゅうの ぼうし', 'head', '', 'kyouryuu'], ['tirano', 'ティラノサウルス', 'with', '1f996', 'kyouryuu'],
+  ['kappa', 'レインコート', 'wear', '', 'tenki'], ['kasa', 'かさ', 'with', '2602', 'tenki'],
+  ['soft', 'ソフトクリーム', 'hand', '1f366', 'oyatsu'], ['aisu', 'あおい アイス', 'hand', 'aisu', 'kisetsu'], ['donguri', 'どんぐり', 'hand', 'donguri', 'yama']
 ];
 
 // Everything along the path can be tapped: name | sound | what it says.
 const POKE = {
+  '1f996': 'ティラノサウルス|boing|ガオー！', '1f995': 'ブラキオサウルス|boing|のーび のび！', '1f30b': 'かざん|drum|ドカーン！', '1f9b4': 'ほね|clack|', '1faa8': 'いし|clack|', '2601': 'くも|pop|ふわふわ', '1f327': 'あめ|splash|ザーザー！', '1f329': 'かみなり|drum|ゴロゴロ！', '2602': 'かさ|pop|パッ！', '1f32c': 'かぜ|whoosh|ビュービュー！', '26a1': 'かみなり|drum|ドーン！',
+  'tokei': 'とけい|clack|さんじ！', 'tokei7': 'とけい|clack|しちじ！', 'tokei12': 'とけい|clack|じゅうにじ！', '2600': 'おひさま|twinkle|おはよう！', '1f319': 'つき|twinkle|おやすみ！', '23f0': 'めざましどけい|bell|おきて！',
+  't-aka': 'さんかく|clack|カチッ！', 't-ao': 'しかく|clack|カチッ！', 't-kiiro': 'しかく|clack|カチッ！', 't-ouchi': 'おうち|clack|できた！', '1f9f2': 'じしゃく|clack|くっついた！', '1f3f0': 'おしろ|twinkle|',
   // seen only inside the stories
   'me': 'Tちゃん|boing|くすぐったい！', 'dog': 'いぬ|bark|ワン ワン！', '1f4a7': 'しずく|splash|ぽたん！', '1f4a6': 'みず|splash|ばしゃ！', '1f41f': 'さかな|splash|ぴち ぴち！', 'c-chairo': 'ちゃいろ|wobble|', '1f3b5': 'おんぷ|piano|ラララ♪', '1f683': 'でんしゃ|toot|がたん ごとん！',
   '1f9e6': 'くつした|pop|', 'board': 'スケボー|whoosh|', '1f956': 'フランスパン|pop|カリッ！', '1f469-1f3fb': 'おみせの ひと|twinkle|いらっしゃいませ！', '1f9c2': 'しお|shake|ぱら ぱら…', '1f34e': 'りんご|pop|', '1f3e0': 'いえ|bell|ただいま！', '1f9f8': 'くまさん|boing|', '1f367': 'かきごおり|twinkle|つめたい！', '1f381': 'プレゼント|twinkle|わーい！',
@@ -582,4 +667,17 @@ const POKE = {
   '1f384': 'クリスマスツリー|bell|メリー クリスマス！', '1f30f': 'ちきゅう|twinkle|', '1f998': 'カンガルー|boing|ぴょーん！', '1f43c': 'パンダ|crunch|もぐ もぐ…',
   '1f433': 'くじら|splash|プシュー！', '2708': 'ひこうき|whoosh|ゴォー！', '1f6a2': 'ふね|ship|ボー！', 'blocks': 'はてな？|coin|コイン ゲット！',
   'marble': 'ビーだま|marble|ころ ころ…', 'domino': 'ドミノ|clack|パタ パタ パタ！'
+};
+
+// Acorns and stones for his pocket: one lies in every land, and a new one is there the next day. [picture, name]
+const FINDS = [['donguri', 'どんぐり'], ['1faa8', 'いし'], ['ishi', 'つるつるの いし'], ['kira', 'きらきらの いし']];
+// Where it lies: the emptiest spot at either side of the path, away from the pictures and the path's buttons. nodes: [x percent, y percent].
+const findSpot = (l, nodes) => {
+  const c = SCENERY[l.story], W = 1240, box = (q, n) => q ? [[q[0] + n / W * 50, q[1] + 8, n]] : [];
+  const near = [...c.still.map(t => [t[1], t[2], t[3]]), ...nodes.map(n => [n[0], n[1], 100]), ...(c.blocks || []).map(q => [q[0], q[1], 150]), ...box(c.ramp, 220), ...box(c.domino, 220)];
+  let best = [16, 50], room = -1e9;
+  for (const x of [6, 16, 22, 78, 84, 94]) for (let y = 14; y <= 92; y += 2) {
+    const d = Math.min(...near.map(q => Math.max(Math.abs(q[0] - x) / 100 * W, Math.abs(q[1] - y) / 100 * l.h) - q[2] / 2)); if (d > room) { room = d; best = [x, y]; }
+  }
+  return best;
 };

@@ -147,6 +147,9 @@ header button{display:grid;place-items:center;width:56px;height:56px;border-radi
 .x-cloud{background-size:700px}.x-moon{background-size:560px}.x-cloth{background-size:300px}
 .tex.left{right:auto;width:21%;-webkit-mask-image:linear-gradient(90deg,#000 75%,#0000);mask-image:linear-gradient(90deg,#000 75%,#0000)}
 .tex.upper{-webkit-mask-image:linear-gradient(#000 64%,#0000 80%);mask-image:linear-gradient(#000 64%,#0000 80%)}.tex.lower{-webkit-mask-image:linear-gradient(#0000 66%,#000 82%);mask-image:linear-gradient(#0000 66%,#000 82%)}
+.kicker.up{animation:kUp .5s ease-in-out infinite alternate}@keyframes kUp{from{transform:rotate(-14deg)}to{transform:rotate(-52deg)}}
+.kicker.l{animation:kL .6s ease-in-out infinite alternate}@keyframes kL{from{transform:rotate(4deg)}to{transform:rotate(26deg)}}.kicker.r{animation:kR .6s ease-in-out infinite alternate}@keyframes kR{from{transform:rotate(-62deg)}to{transform:rotate(-24deg)}}
+.goron{animation:goron 4.2s ease-in-out both}@keyframes goron{0%{transform:none}14%,40%{transform:rotate(-98deg)}55%{transform:rotate(-78deg)}70%,86%{transform:rotate(-104deg)}100%{transform:none}}
 /* presents */
 .walker .me{pointer-events:auto;display:block;width:100%;padding:0;background:none;box-shadow:none;border:0}
 .pal{position:absolute;left:92%;bottom:0;width:44%}.pal img{width:100%;display:block;transform-origin:50% 100%;animation:mRock 1.3s ease-in-out infinite alternate}

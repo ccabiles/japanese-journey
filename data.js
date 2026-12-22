@@ -442,7 +442,7 @@ const ITEMS = [
   ['ichigobou', 'いちごの ぼうし', 'head', '', 'oyatsu'],
   ['ryukku', 'リュック', 'extra', '', 'yama'],
   ['uchuu', 'うちゅうふく', 'wear', '', 'tsuki'],
-  ['manto', 'マント', 'extra', '', 'jump'],
+  ['akabou', 'あかい ぼうし', 'head', '', 'jump'], ['manto', 'マント', 'extra', '', 'jump'],
   ['mafura', 'マフラー', 'extra', '', 'yuki'],
   ['santa', 'サンタの ぼうし', 'head', '', 'kisetsu'],
   ['kanmuri', 'かんむり', 'head', '', 'sekai'], ['pengin', 'ペンギンさん', 'with', '1f427', 'sekai']

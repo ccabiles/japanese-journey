@@ -171,7 +171,7 @@ function confetti() {
 screens.start = () => {
   keys = { ' ': act.begin, Enter: act.begin };
   return `<section class="start">${scene({ who: ['cheer', 600, 'jump'], one: [450, 'hop'], ichigo: [705, 'bob'], props: [['1f980', 880, 510, 56, 'side'], ['1f41a', 330, 525, 42]], cam: [600, 1.02] }, 'beach')}
-    <div class="title"><h1>Tさんと よもう</h1><button class="big" data-a="begin">${Object.keys(S.path).length ? 'つづきから' : 'はじめる'} ${I('next')}</button></div>
+    <div class="title"><h1>Tちゃんと よもう</h1><button class="big" data-a="begin">${Object.keys(S.path).length ? 'つづきから' : 'はじめる'} ${I('next')}</button></div>
     <button class="adults" data-a="go" data-v="parent">Grown-ups</button></section>`;
 };
 act.begin = () => { fanfare(); go('home'); };
@@ -187,8 +187,8 @@ LANDS.forEach((l, li) => {
 });
 const nodeAt = () => { const i = NODES.findIndex(n => !S.path[n.id]); return i < 0 ? NODES.length - 1 : i; };
 const nodeOpen = i => S.path[NODES[i].id] || S.all || (i === nodeAt() && NODES[i].li < openStories());
-const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src(n.l.math === 'where' ? 'ichigo' : 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
-const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: n.l.math === 'where' ? 'ばしょ' : 'かず', talk: 'おしゃべり' })[n.k];
+const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
+const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
 screens.home = () => {
   const cur = nodeAt(), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
@@ -270,7 +270,7 @@ act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
-screens.words = () => head('ことば') + `<div class="wrap levels">${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button></div>`;
+screens.words = () => head('ことば') + `<div class="wrap levels">${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
 act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: weigh(l.words, w => S.words[w[0]]).slice(0, 5), j: 0 }); };
 // Unread and often-missed items come first.
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
@@ -333,7 +333,8 @@ act.kjpick = async (v, el) => {
 const DIG = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
 const num = n => (n >= 20 ? DIG[Math.floor(n / 10)] + 'じゅう' : n >= 10 ? 'じゅう' : '') + DIG[n % 10];
 const COLORS = [['あかい', '#e2432c'], ['あおい', '#2f8fd8'], ['きいろい', '#ffcb1f']];
-const GAMES = { count: ['かぞえよう', 'shikaku'], add: ['たしざん', 'one'], times: ['かけざん', 'cube'], shape: ['かたち', 'sankaku'], where: ['いちごさん^は どこ？', 'ichigo'] };
+const GAMES = { count: ['かぞえよう', 'shikaku'], add: ['たしざん', 'one'], times: ['かけざん', 'cube'], shape: ['かたち', 'sankaku'], where: ['いちごさん^は どこ？', 'ichigo'], koe: ['だれの こえ？', '1f438'] };
+const inWords = m => m === 'where' || m === 'koe'; // these two games live with the words, not the numbers
 const SPOTS = { 'はこ': ['うえ', 'なか', 'まえ', 'うしろ', 'となり'], 'つくえ': ['うえ', 'した', 'となり'] };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const drawCubes = (c, r) => `<svg class="cubes" viewBox="-2 0 ${c * 74 + 30} ${r * 74 + 28}" style="width:${c * 50 + 20}px" aria-hidden="true">${cubes(0, (r - 1) * 74 + 2, c, r)}</svg>`;
@@ -350,20 +351,24 @@ function question(m) {
     const say = x => `${w}の ${x}`; arg.last = w + r0;
     return { t: 'いちごさん^は どこ？', a: say(r0), words: 1, art: `<svg class="spot" viewBox="0 0 360 264" aria-hidden="true">${place(w, r0)}</svg>`, o: shuffle([r0, ...shuffle(SPOTS[w].filter(x => x !== r0)).slice(0, 2)]).map(x => [say(x), say(x)]) };
   }
+  if (m === 'koe') {
+    let v; do v = pick(VOICES); while (arg.last === v[1]); arg.last = v[1];
+    return { t: `「${v[0]}！」 だれかな？`, a: v[1], art: '', o: shuffle([v, ...shuffle(VOICES.filter(x => x !== v)).slice(0, 2)]).map(x => [x[1], `<img src="${src(x[2])}" alt="">`]) };
+  }
   if (m === 'count') { a = rnd(ok < 5 ? 2 : 4, ok < 5 ? 5 : 10); top = 10; t = 'いくつ あるかな？'; art = drawCubes(Math.min(5, a), 1) + (a > 5 ? drawCubes(a - 5, 1) : ''); }
   if (m === 'add') { top = ok < 8 ? 5 : ok < 20 ? 10 : 20; const x = rnd(1, Math.min(9, top - 1)), y = rnd(1, Math.min(9, top - x)); a = x + y; t = `${num(x)} たす ${num(y)}^は？`; art = drawCubes(x, 1) + '<b>+</b>' + drawCubes(y, 1); }
   if (m === 'times') { const k = ok < 10 ? 3 : 5, x = rnd(1, k), y = rnd(2, k); a = x * y; top = 25; t = `${num(x)} かける ${num(y)}^は？`; art = drawCubes(x, y); }
   const near = shuffle([a - 2, a - 1, a + 1, a + 2].filter(n => n > 0 && n <= Math.max(top, a + 1))).slice(0, 2);
   return { t, a: num(a), n: a, art, o: shuffle([a, ...near]).map(n => [num(n), num(n)]) };
 }
-screens.math = () => head('ワンと かず') + `<div class="wrap levels">${Object.entries(GAMES).filter(([m]) => m !== 'where').map(([m, [t, c]]) => `<button class="card" data-a="mathgo" data-v="${m}"><img src="${src(c)}" alt="">${t}<span class="track"><i style="width:${Math.min(100, (S.math[m]?.ok || 0) * 5)}%"></i></span></button>`).join('')}</div>`;
+screens.math = () => head('ワンと かず') + `<div class="wrap levels">${Object.entries(GAMES).filter(([m]) => !inWords(m)).map(([m, [t, c]]) => `<button class="card" data-a="mathgo" data-v="${m}"><img src="${src(c)}" alt="">${t}<span class="track"><i style="width:${Math.min(100, (S.math[m]?.ok || 0) * 5)}%"></i></span></button>`).join('')}</div>`;
 const startMath = (m, node) => { tap(); go('mathquiz', { m, node, n: 0 }); act.mathsay(); };
 act.mathgo = m => startMath(m);
 screens.mathquiz = () => {
   if (!arg.m) { view = 'math'; return screens.math(); }
   const q = arg.q ||= question(arg.m); keys = { ' ': act.mathsay };
-  return head(GAMES[arg.m][0], arg.m === 'where' ? 'words' : 'math') + `<div class="wrap game"><span class="dots">${[0, 1, 2, 3, 4].map(i => `<i class="${i < arg.n ? 'star' : i === arg.n ? 'on' : ''}"></i>`).join('')}</span>
-    <div class="duo">${arg.m === 'where' ? '' : '<img src="img/one.svg" alt="ワン">'}<p class="bub">${wordsHtml(q.t)}</p><button class="big sun" data-a="mathsay" aria-label="きく">${I('play')}</button></div>
+  return head(GAMES[arg.m][0], inWords(arg.m) ? 'words' : 'math') + `<div class="wrap game"><span class="dots">${[0, 1, 2, 3, 4].map(i => `<i class="${i < arg.n ? 'star' : i === arg.n ? 'on' : ''}"></i>`).join('')}</span>
+    <div class="duo">${inWords(arg.m) ? '' : '<img src="img/one.svg" alt="ワン">'}<p class="bub">${wordsHtml(q.t)}</p><button class="big sun" data-a="mathsay" aria-label="きく">${I('play')}</button></div>
     ${q.art ? `<div class="sum">${q.art}${arg.busy && q.n ? `<b>= ${q.n}</b>` : ''}</div>` : ''}<div class="opts">${q.o.map(([v, h]) => `<button class="opt ${q.n || q.words ? 'kn' : ''} ${arg.busy && v === q.a ? 'good' : ''}" data-a="mathpick" data-v="${v}" ${q.n || q.words ? '' : `aria-label="${v}"`}>${h}</button>`).join('')}</div></div>`;
 };
 act.mathsay = () => arg.q && speak(plain2(arg.q.t).replace(/たす|かける/g, '、$&、'));
@@ -371,7 +376,7 @@ act.mathpick = async (v, el) => {
   if (arg.busy) return; const a = arg, q = a.q;
   if (v !== q.a) { oops(); el.classList.add('bad'); if (!a.miss) { a.miss = 1; mark('math', a.m, false); } return; }
   a.busy = 1; yay(); mark('math', a.m, true); show(); await wait(350); if (arg !== a) return; await speak(v); await wait(700); if (arg !== a) return;
-  a.busy = a.miss = 0; a.q = null; if (++a.n < 5) { show(); act.mathsay(); } else finish(a.m === 'where' ? 'みーつけた！' : 'かず はかせ！', a.m === 'where' ? 'words' : 'math');
+  a.busy = a.miss = 0; a.q = null; if (++a.n < 5) { show(); act.mathsay(); } else finish(a.m === 'where' ? 'みーつけた！' : a.m === 'koe' ? 'どうぶつ はかせ！' : 'かず はかせ！', inWords(a.m) ? 'words' : 'math');
 };
 
 /* sing-along: the tune plays and each sound lights up on its own note */
@@ -448,12 +453,12 @@ screens.parent = () => {
   const line = (key, t, en, say) => `<div class="ln"><div><b>${markup(t)}</b>${en}</div><div class="acts">${voiceCol ? `<button class="ctl ${rec?.key === key ? 'rec' : 'alt'}" data-a="rec" data-v="${key}">${rec?.key === key ? 'Stop' : recs[key] ? 'Record again' : 'Record'}</button>` : ''}<button class="ctl" data-a="demo" data-v="${key}" data-s="${say}">Play</button>${recs[key] ? `<button class="ctl alt" data-a="unrec" data-v="${key}">Delete</button>` : ''}</div></div>`;
   return head('Grown-ups') + `<div class="wrap adult" lang="en"><h2 style="margin-top:0">How it's going</h2>
     <div class="stats"><div><b>${Object.keys(S.path).length} of ${NODES.length}</b>steps on the path</div><div><b>${sum(S.read)}</b>stories read</div><div><b>${got(S.words)} of ${LEVELS.reduce((n, l) => n + l.words.length, 0)}</b>words read</div><div><b>${Object.values(S.math).reduce((n, v) => n + v.ok, 0)}</b>number, shape and place answers</div><div><b>${got(S.kana)}</b>kana matched to their sound</div><div><b>${got(S.kanji)} of ${KANJI.length}</b>kanji recognized</div></div>
-    <p class="note">${tricky.length ? `Worth practicing together: <b style="font-family:var(--kana);font-size:22px">${tricky.map(esc).join('、 ')}</b>. The games bring these back sooner.` : 'Characters and words T-san finds tricky will be listed here.'}</p>
+    <p class="note">${tricky.length ? `Worth practicing together: <b style="font-family:var(--kana);font-size:22px">${tricky.map(esc).join('、 ')}</b>. The games bring these back sooner.` : 'Characters and words T-chan finds tricky will be listed here.'}</p>
     <p style="margin-top:12px">${{ ok: 'Progress is saved to your Claude account.', wait: 'Connecting to saved progress…', none: 'Progress is saved in this browser only, because account saving is not available here.', fail: 'Progress is saved in this browser. Saving to your account did not work this time.' }[cloud]}</p>
-    <h2>Reading together</h2><p>Press “きく” to hear a page, then let T-san read it. The space bar moves the yellow highlight one whole word at a time, so the eyes take in the word rather than single characters. Clicking any word says it. A small red わ marks each は that is read “wa”.</p>
-    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-san plays. Missed days cost nothing. The buttons along the top are free practice and never lock.</p>
+    <h2>Reading together</h2><p>Press “きく” to hear a page, then let T-chan read it. The space bar moves the yellow highlight one whole word at a time, so the eyes take in the word rather than single characters. Clicking any word says it. A small red わ marks each は that is read “wa”.</p>
+    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays. Missed days cost nothing. The buttons along the top are free practice and never lock.</p>
     <h2>Voice</h2><p>${voices.length ? 'This computer has a Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : '. To hear the words, try Chrome or Edge, or add a Japanese voice in the computer’s speech settings.')} A family recording always plays first.</p>
-    <div class="acts" style="justify-content:flex-start;margin-top:12px">${voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーさん！">Test voice</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:12px">${voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーちゃん！">Test voice</button></div>
     <h2>Review and record the stories</h2><p>Every line with its English meaning. You can record a family voice whenever you like: a recorded line replaces the computer voice, and the rest keep working. ${ready ? 'Recordings are saved privately to your account.' : 'Recordings are saved in this browser.'}</p>${note ? `<p class="note" role="status">${note}</p>` : ''}
     ${STORIES.map(s => `<details data-id="${s.id}" ${open[s.id] ? 'open' : ''}><summary>${markup(s.title)} (${s.en})</summary>${s.pages.map((p, i) => line(lineKey(s, i), p.t, p.en, p.say)).join('')}${line(s.id + '-ask', s.talk.ask, s.talk.en + ' (conversation question)', s.talk.say)}</details>`).join('')}
     <h2>Songs</h2><p>The tune plays and each sound lights up on its own note, so singing slows long words down and joins them up. The page plays the melody only; there is no singing voice. Tap a line to hear it spoken, or record it sung by family.</p>

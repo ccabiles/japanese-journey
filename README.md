@@ -1,4 +1,4 @@
-# Tさんと よもう
+# Tちゃんと よもう
 
 A Japanese reading adventure for young readers: short stories, songs, kana, kanji and number games along a path. Plain HTML, CSS and JavaScript with no build step.
 

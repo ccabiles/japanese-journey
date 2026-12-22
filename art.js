@@ -1,4 +1,4 @@
-// Drawings: T-san, his friends and the scenes behind them. Everything returns SVG text.
+// Drawings: T-chan, his friends and the scenes behind them. Everything returns SVG text.
 // Light always comes from the upper left. Shading is done with the shared gradients in DEFS.
 const INK = '#33231b';
 const src = c => `img/${c}${/^[12]/.test(c) ? '.webp' : '.svg'}`; // 3D pictures are webp, our own drawings svg
@@ -71,7 +71,7 @@ function hero(pose = 'down', move = '', extra = '') {
 // One body part, ringed, for the word cards. Saved as img/b-*.svg by make-pictures.js.
 const BODY = { atama: ['down', '', [120, 42, 92, 52], '-20 -30 280 280'], kata: ['kata', '', [120, 212, 78, 30], '-10 60 260 260'], onaka: ['cheer', '', [120, 272, 56, 40], '-10 120 260 260'], hiza: ['hiza', '', [120, 338, 66, 26], '-10 160 260 260'], oshiri: ['down', 'back', [120, 306, 66, 34], '-10 160 260 260'] };
 const bodyArt = ([pose, extra, [x, y, rx, ry]]) => `${hero(pose, '', extra)}<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ffcb1f" fill-opacity=".28" stroke="#fff" stroke-width="13"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffb400" stroke-width="7"/>`;
-const heroSvg = (pose, move) => `<svg viewBox="-14 -12 270 426" role="img" aria-label="Tさん">${hero(pose, move)}</svg>`;
+const heroSvg = (pose, move) => `<svg viewBox="-14 -12 270 426" role="img" aria-label="Tちゃん">${hero(pose, move)}</svg>`;
 
 const dog = (x, y, m) => `<g transform="translate(${x} ${y})"><g class="${m === 'hop' ? '' : m}">${shadow(108, 168, 90)}<g class="${m === 'hop' ? m : ''}" fill="url(#fur)" stroke="#a39584" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">
   <path d="M28 84Q-8 60 6 24Q32 34 48 70Z"/><path d="M62 118l-2 46q14 8 24 0l4-46M130 118l2 46q14 8 24 0l0-46" fill="#cfc3b4"/><path d="M40 112l-6 54q14 8 26 0l8-46M150 112l4 54q14 8 26 0l-4-58"/><path d="M26 92Q28 56 90 58H150Q190 62 184 108Q176 144 120 142H70Q22 136 26 92Z"/>
@@ -179,7 +179,7 @@ function scene(p, bg) {
   const clerk = '<path d="M786 440Q786 346 875 346T964 440Z" fill="url(#rice)"/><path d="M828 440V358Q875 392 922 358V440Z" fill="url(#puff)"/>';
   const box = p.place ? `<g transform="translate(${p.place[0]} ${p.place[1]}) scale(${p.place[2]})">${place(...p.place.slice(3))}</g>` : '';
   const b = p.bg || bg;
-  // True sizes beside T-san: One is knee-high and Ichigo-san is a small turtle. Pages marked "close" are close-ups without him.
+  // True sizes beside T-chan: One is knee-high and Ichigo-san is a small turtle. Pages marked "close" are close-ups without him.
   const friend = (draw, a, z, h) => p.close ? draw(...a) : draw(a[0], (a[2] || 556) - h * (a[3] || z), a[3] || z, a[1]);
   const zoom = (cx, z) => `translate(600 600) scale(${z}) translate(${-cx} -600)`;
   return `<svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="${p.cam ? zoom(...p.cam) : ''}">

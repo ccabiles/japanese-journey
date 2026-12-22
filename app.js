@@ -197,19 +197,36 @@ screens.home = () => {
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
     const t = $('.walker'); if (!t) return;
+    antics(1);
+    // Only the lands on screen move, so the laptop has less to do.
+    const eye = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '80px' });
+    document.querySelectorAll('.land').forEach(x => eye.observe(x));
     if (arg.fresh) { arg.fresh = 0; scrollTo(0, Math.max(0, $('.map').offsetTop + at.y - innerHeight * .55)); }
     if (from !== at) { t.style.left = at.x + '%'; t.style.top = at.y + 'px'; $('.hero', t).classList.add('walk'); setTimeout(() => $('.hero', t)?.classList.remove('walk'), 1500); arg.from = null; }
   }, 60);
   return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}</nav>
   <section class="map" style="height:${mapH}px">${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px;background:${l.color}">
       ${i ? `<svg class="edge" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V20Q150-10 300 20T600 20T900 20T1200 20V40Z" fill="${l.color}"/></svg>` : ''}
-      ${[[4, 90, 1.5], [80, 190, 1.2], [9, 400, 1.1], [78, l.h - 200, 1.5]].map(([x, y, z], k) => `<img class="deco" src="${src(l.deco[k % 2])}" alt="" style="left:${x}%;top:${y}px;--z:${z}">`).join('')}
+      ${scenery(l, i)}
       <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<span>${I('star')}</span>` : ''}</h2></div>`).join('')}
-    <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(NODES)}" stroke="#33231b33" stroke-width="46"/><path d="${line(NODES)}" stroke="#fffdf8" stroke-width="36"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="22"/></svg>
+    <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
     <div class="walker" style="left:${from.x}%;top:${from.y}px">${heroSvg(waiting ? 'wave' : 'peace')}${waiting ? '<p>また あした！</p>' : ''}</div></section>
   <div class="grown"><button data-a="go" data-v="parent">Grown-ups</button></div>`;
 };
+// Every so often he does something silly on the path, never the same thing twice running.
+let anticTimer, lastAntic;
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function antics(first) {
+  clearTimeout(anticTimer);
+  anticTimer = setTimeout(() => {
+    const el = $('.walker svg'); if (view !== 'home' || !el) return;
+    if (document.hidden) return antics();
+    const k = lastAntic = pick(Object.keys(ANTICS).filter(k => k !== lastAntic && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
+    el.innerHTML = ANTICS[k][1](); el.dataset.antic = k;
+    anticTimer = setTimeout(() => { if (el.isConnected) { el.innerHTML = rest; delete el.dataset.antic; } antics(); }, ANTICS[k][0]);
+  }, first ? 3000 : 5000 + Math.random() * 7000);
+}
 act.walkon = () => { const i = nodeAt(); if (nodeOpen(i)) act.node(i); };
 act.node = i => {
   const n = NODES[+i], { l } = n; if (!nodeOpen(+i)) return; tap();

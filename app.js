@@ -310,6 +310,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 /* friends who are alive have moves of their own: [move, what they say, ms]. They can also climb on him, and the crab does choki with him. */
 const DUO = new Set(['climb', 'choki']);
 const PAL_MOVES = {
+  rajikon: [['zoom', 'ブーン！', 2800], ['flip', 'くるりん！', 2000], ['twirl', 'キキーッ！', 2600]],
   neko: [['hops', 'ニャー！', 2600], ['twirl', 'にゃんにゃん♪', 2600], ['squash', 'ごろごろ…', 3200]],
   booru: [['hops', 'ポーン！', 2600], ['flip', 'コロコロ！', 2000]],
   kani: [['scuttle', '', 3200], ['snip', 'チョキ チョキ！', 2800], ['hops', 'ぶくぶく…', 2600]],
@@ -340,7 +341,7 @@ function antics(first) {
     const el = $('.walker svg'); if (view !== 'home' || !el) return;
     if (document.hidden) return antics();
     // Now and then he and the friend beside him do something together.
-    const pal = $('.walker .pal'), duo = !calm.matches && !DUO.has(lastAntic) && PAL_MOVES[S.look.with] ? S.look.with === 'kani' ? ['climb', 'choki'] : ['climb'] : [];
+    const pal = $('.walker .pal'), duo = !calm.matches && !DUO.has(lastAntic) && PAL_MOVES[S.look.with] ? S.look.with === 'kani' ? ['climb', 'choki'] : S.look.with === 'rajikon' ? [] : ['climb'] : [];
     const k = lastAntic = duo.length && Math.random() < .35 ? pick(duo) : pick(Object.keys(ANTICS).filter(k => k !== lastAntic && !DUO.has(k) && (k !== 'bike' || S.look.with === 'bike') && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
     el.innerHTML = dressed(S.look, ANTICS[k][1]); el.dataset.antic = k; $('.walker').classList.toggle('riding', k === 'bike');
     if (DUO.has(k)) palDo(pal, k, k === 'choki' ? 'チョキ！' : '', ANTICS[k][0]);
@@ -373,8 +374,8 @@ function finish(title, to) {
 /* presents: dress up, and choose who walks along */
 const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}" data-a="pal"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
 const owned = x => S.all || S.path[x[4] + '-end'];
-const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', hand: 'てに もつ', with: 'いっしょに あるく' };
-const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 ${x[0] === 'masuku' ? 30 : -72} 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
+const SLOTS = { head: 'ぼうし', wear: 'ふく', feet: 'くつ', extra: 'アクセサリー', hand: 'てに もつ', with: 'いっしょに あるく' };
+const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 ${x[0] === 'masuku' ? 30 : -72} 268 180">${HEAD[x[0]]}</svg>` : `<svg ${x[2] === 'feet' ? 'viewBox="56 322 128 88" style="overflow:hidden"' : 'viewBox="-4 -26 250 436"'}>${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
 screens.kigae = () => {
   const gifts = arg.gifts || [], pal = ITEMS.find(x => x[0] === S.look.with);
   const next = () => act.dressed(); keys = { ' ': next, Enter: next };

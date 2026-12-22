@@ -626,7 +626,9 @@ const ITEMS = [
   ['tokei', 'めざましどけい', 'with', '23f0', 'tokei'],
   ['kyouryuu', 'きょうりゅうの ぼうし', 'head', '', 'kyouryuu'], ['tirano', 'ティラノサウルス', 'with', '1f996', 'kyouryuu'],
   ['kappa', 'レインコート', 'wear', '', 'tenki'], ['kasa', 'かさ', 'with', '2602', 'tenki'],
-  ['soft', 'ソフトクリーム', 'hand', '1f366', 'oyatsu'], ['aisu', 'あおい アイス', 'hand', 'aisu', 'kisetsu'], ['donguri', 'どんぐり', 'hand', 'donguri', 'yama']
+  ['soft', 'ソフトクリーム', 'hand', '1f366', 'oyatsu'], ['aisu', 'あおい アイス', 'hand', 'aisu', 'kisetsu'], ['donguri', 'どんぐり', 'hand', 'donguri', 'yama'],
+  ['tablet', 'タブレット', 'hand', 'tablet', 'kazu'], ['ami', 'むしとりあみ', 'hand', 'ami', 'doko'], ['suitou', 'あおい すいとう', 'hand', 'suitou', 'dansu'], ['bat', 'バット', 'hand', 'bat', 'sakkaa'],
+  ['hikaru', 'ひかる くつ', 'feet', '', 'hiiroo'], ['rajikon', 'ラジコン', 'with', 'rajikon', 'korokoro']
 ];
 
 // Everything along the path can be tapped: name | sound | what it says.

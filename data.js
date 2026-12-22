@@ -8,16 +8,20 @@
 // cubes: [x, y, columns, rows]. op: [sign, x, y].
 // place: [x, y, scale, object, position] draws a box, table or chair.
 // extra: a set piece from EXTRA in art.js, such as the ramp or dominoes.
+// top: like props, but in front of T-san. flip: 1 turns him to the left. over: 1 puts the box in front of him. zzz: [x, y].
+// who: [pose, x, motion, 'hige'] adds a seaweed moustache ('paint' adds paint). v: 'b' marks a rewritten line, so an old recording is not played for it.
+// Every story ends on a joke that shows in the picture.
 // Scene props: [picture, x, y, size, motion] on a 1200 x 600 stage.
 
 const STORIES = [
   { id: 'umi', title: 'うみ', pic: '1f980', kanji: '水', bg: 'beach', en: 'The sea',
     pages: [
       { t: 'Tさん^は うみに きました。', say: 'ティーさんは、海に来ました。', en: 'T-san came to the sea.', who: ['peace', 330], props: [['1f41a', 760, 480, 70]] },
-      { t: 'ざぶん！ {水|みず}が つめたい！', say: 'ざぶん！水が、冷たい！', en: 'Splash! The water is cold!', who: ['cheer', 560, 'jump'], props: [['1f4a7', 380, 300, 70, 'float'], ['1f4a7', 790, 270, 90, 'float']] },
+      { v: 'b', t: '{水|みず}が つめたい！ ぶるぶる！', say: '水が、冷たい！ぶるぶる！', en: 'The water is cold! Brrr!', who: ['cheer', 560, 'shiver'], props: [['1f4a7', 380, 300, 70, 'float'], ['1f4a7', 790, 270, 90, 'float']] },
       { t: 'あ、 かにさんが いました。', say: 'あ、カニさんがいました。', en: 'Oh, there was a crab.', who: ['point', 340], props: [['1f980', 740, 410, 170, 'side']] },
-      { t: '「かにさん、 こんにちは！」', say: 'カニさん、こんにちは！', en: '"Hello, Mr. Crab!"', who: ['wave', 340, 'talk'], props: [['1f980', 740, 410, 170, 'hop']] },
-      { t: 'かにさんと いっしょに ピース！', say: 'カニさんと一緒に、ピース！', en: 'A peace sign together with the crab!', who: ['peace', 380], props: [['1f980', 680, 390, 200, 'hop'], ['2b50', 930, 230, 80, 'float']] }
+      { v: 'b', t: '「かにさん、 じゃんけん ぽん！」', say: 'カニさん、じゃんけん、ぽん！', en: '"Mr. Crab, rock, paper, scissors!"', who: ['peace', 340, 'talk'], props: [['1f980', 740, 410, 170, 'hop']] },
+      { v: 'b', t: 'Tさん^は チョキ。 かにさんも チョキ！', say: 'ティーさんは、チョキ。カニさんも、チョキ！', en: 'T-san plays scissors. The crab plays scissors too!', who: ['peace', 380], props: [['1f980', 680, 390, 200, 'side']] },
+      { v: 'b', t: 'また チョキ！ かにさん^は ずっと チョキ！', say: 'また、チョキ！カニさんは、ずっと、チョキ！', en: 'Scissors again! The crab always plays scissors! (Its claws can\'t make anything else.)', who: ['peace', 270, 'jump'], props: [['1f980', 480, 420, 150, 'hop'], ['1f980', 680, 400, 180, 'hop'], ['1f980', 910, 420, 150, 'hop']] }
     ],
     q: { t: 'なにが いましたか？', a: '1f980', o: [['1f980', 'かに'], ['1f408', 'ねこ'], ['1f404', 'うし']] },
     talk: { ask: 'うみで なにが したい？', say: '海で、何がしたい？', frame: 'うみで ＿＿＿が したい！', en: 'What do you want to do at the sea?' } },
@@ -29,10 +33,25 @@ const STORIES = [
       { t: '{二|に} たす {一|いち}^は {三|さん}！', say: 'に、たす、いち、は、さん！', en: 'Two plus one is three!', close: 1, one: [90, 340, 1, 'hop'], cubes: [[360, 430, 1, 2], [600, 430, 1], [870, 430, 1, 3]], op: [['+', 525, 500], ['=', 780, 500]] },
       { t: '{二|に} かける {二|に}^は {四|よん}！', say: 'に、かける、に、は、よん！', en: 'Two times two is four!', close: 1, one: [300, 330, 1.1, 'hop'], cubes: [[660, 430, 2, 2]] },
       { t: 'おおきい しかくが できました！', say: '大きい四角ができました！', en: 'We made a big square!', close: 1, cubes: [[650, 430, 3, 3]], one: [320, 330, 1.1, 'hop'] },
-      { t: 'ワンも いちごさんも おおよろこび！', say: 'ワンも、いちごさんも、大喜び！', en: 'One and Ichigo-san are both so happy!', who: ['cheer', 560], one: [660, 'hop'], ichigo: [750, 'bob'], cam: [610, 1.2] }
+      { v: 'b', t: 'あれ？ ワン^は どこ？', say: 'あれ？ワンは、どこ？', en: 'Huh? Where is One?', close: 1, cubes: [[490, 430, 3, 3]] },
+      { v: 'b', t: '「ここだよ！」 ワンも しかくでした！', say: 'ここだよ！ワンも、四角でした！', en: '"Here I am!" One is a square too! (He was hiding as one of the blocks.)', close: 1, cubes: [[490, 430, 3, 3]], one: [557, 366, .6] }
     ],
     q: { t: '{一|いち} たす {一|いち}^は？', a: 'cube*2', o: [['cube*1', 'いち'], ['cube*2', 'に'], ['cube*3', 'さん']] },
     talk: { ask: 'どの かずが すき？', say: 'どの数が好き？', frame: '＿＿＿が すき！', en: 'Which number do you like?' } },
+
+  { id: 'iro', title: 'いろいろな いろ', pic: 'c-aka', kanji: '赤', bg: 'room', en: 'All kinds of colors',
+    pages: [
+      { t: 'Tさん^は えを かきます。', say: 'ティーさんは、絵を描きます。', en: 'T-san is painting a picture.', who: ['cheer', 330], props: [['1f3a8', 680, 300, 200, 'float']] },
+      { t: '{赤|あか}と {青|あお}が ぎゅーっ！', say: '赤と、青が、ぎゅーっ！', en: 'Red and blue give each other a big hug!', props: [['c-aka', 380, 300, 220, 'side'], ['c-ao', 590, 300, 220, 'side']] },
+      { t: 'あれ？ むらさきに なった！', say: 'あれ？紫になった！', en: 'Huh? They turned purple!', who: ['cheer', 330, 'jump'], props: [['c-murasaki', 640, 270, 250, 'hop']] },
+      { t: '{赤|あか}と きいろ^は？ オレンジ！', say: '赤と、黄色は？オレンジ！', en: 'Red and yellow? Orange!', props: [['c-aka', 150, 330, 180, 'hop'], ['c-kiiro', 430, 330, 180, 'hop'], ['c-orange', 830, 270, 250, 'bob']], op: [['+', 380, 460], ['=', 720, 460]] },
+      { t: '{青|あお}と きいろ^は？ みどり！', say: '青と、黄色は？緑！', en: 'Blue and yellow? Green!', props: [['c-ao', 150, 330, 180, 'hop'], ['c-kiiro', 430, 330, 180, 'hop'], ['c-midori', 830, 270, 250, 'bob']], op: [['+', 380, 460], ['=', 720, 460]] },
+      { t: 'ぜんぶ まぜたら どう なる？', say: '全部混ぜたら、どうなる？', en: 'What happens if we mix them all?', props: [['c-aka', 130, 340, 170, 'hop'], ['c-kiiro', 320, 340, 170, 'side'], ['c-ao', 510, 340, 170, 'hop'], ['c-midori', 700, 340, 170, 'side'], ['c-orange', 890, 340, 170, 'hop']] },
+      { t: 'ちゃいろ！ 「うんちじゃ ないよ！」', say: '茶色！うんちじゃないよ！', en: 'Brown! "I am not a poop!"', props: [['c-chairo', 460, 260, 280, 'hop']] },
+      { t: 'Tさんの かおも いろだらけ！', say: 'ティーさんの顔も、色だらけ！', en: 'T-san has paint all over his face too!', who: ['cheer', 480, 'talk', 'paint'], props: [['c-aka', 640, 440, 100, 'hop'], ['c-kiiro', 750, 440, 100, 'hop'], ['c-ao', 860, 440, 100, 'hop']], cam: [640, 1.15] }
+    ],
+    q: { t: '{赤|あか}と きいろを まぜると？', a: 'c-orange', o: [['c-ao', 'あお'], ['c-orange', 'オレンジ'], ['c-midori', 'みどり']] },
+    talk: { ask: 'どの いろが すき？', say: 'どの色が好き？', frame: '＿＿＿が すき！', en: 'Which color do you like?' } },
 
   { id: 'doko', title: 'いちごさん^は どこ？', pic: 'ichigo', kanji: '中', bg: 'room', en: 'Where is Ichigo-san?',
     pages: [
@@ -41,7 +60,9 @@ const STORIES = [
       { t: 'つくえの {下|した}？ いません。', say: '机の下？いません。', en: 'Under the table? Not there.', who: ['point', 440], place: [560, 290, 1.12, 'つくえ'], cam: [600, 1.2] },
       { t: 'いすの うしろ？ いません。', say: '椅子の後ろ？いません。', en: 'Behind the chair? Not there.', who: ['point', 440], place: [540, 290, 1.12, 'いす'], cam: [600, 1.2] },
       { t: 'あ！ しっぽが みえます。', say: 'あ！しっぽが見えます。', en: 'Oh! I can see a tail.', close: 1, place: [280, 165, 1.6, 'はこ', 'しっぽ'] },
-      { t: 'いました！ はこの {中|なか}です！', say: 'いました！箱の中です！', en: 'Found! In the box!', close: 1, place: [280, 165, 1.6, 'はこ', 'なか'] }
+      { v: 'b', t: 'いました！ はこの {中|なか}で ぐうぐう！', say: 'いました！箱の中で、ぐうぐう！', en: 'Found! Fast asleep in the box!', close: 1, place: [280, 165, 1.6, 'はこ', 'なか'], zzz: [640, 330] },
+      { v: 'b', t: 'つぎ^は Tさん。 「もう いいよ！」', say: '次は、ティーさん。もういいよ！', en: 'Now it is T-san\'s turn. "Ready!"', who: ['down', 560], place: [500, 395, .68, 'はこ'], over: 1, ichigo: [760, 'bob'], cam: [620, 1.2] },
+      { v: 'b', t: 'Tさん、 まるみえ！', say: 'ティーさん、丸見え！', en: 'T-san, we can see all of you!', who: ['cheer', 560, 'jump'], place: [500, 395, .68, 'はこ'], over: 1, ichigo: [760, 'hop'], cam: [620, 1.2] }
     ],
     q: { t: 'いちごさん^は どこに いましたか？', a: 'p-naka', o: [['p-ue', 'はこの うえ'], ['p-naka', 'はこの なか'], ['p-shita', 'つくえの した']] },
     talk: { ask: 'かくれんぼで どこに かくれる？', say: 'かくれんぼで、どこに隠れる？', frame: '＿＿＿の ＿＿＿に かくれる！', en: 'Where do you hide in hide-and-seek? (for example つくえの した)' } },
@@ -51,8 +72,9 @@ const STORIES = [
       { t: 'Tさん^は でんしゃに のります。', say: 'ティーさんは、電車に乗ります。', en: 'T-san is getting on a train.', who: ['wave', 250], props: [['1f683', 560, 210, 330, 'arrive']] },
       { t: 'ドアが あきます。 プシュー！', say: 'ドアが開きます。プシュー！', en: 'The doors open. Pshhh!', who: ['cheer', 260], props: [['1f683', 520, 190, 360]] },
       { t: 'がたん ごとん、 がたん ごとん。', say: 'がたん、ごとん、がたん、ごとん。', en: 'Clickety-clack, clickety-clack.', bg: 'rail', props: [['1f683', 280, 210, 300, 'rattle'], ['1f683', 570, 210, 300, 'rattle']] },
-      { t: 'まどから やまが みえます。', say: '窓から、山が見えます。', en: 'You can see a mountain from the window.', bg: 'window', who: ['point', 330] },
-      { t: 'つきました！ {出口|でぐち}^は あっちです。', say: '着きました！出口は、あっちです。', en: 'We arrived! The exit is over there.', who: ['point', 380], sign: '出口' }
+      { v: 'b', t: '「ぐうう！」 へんな おとが します。', say: 'ぐうう！変な音がします。', en: '"Grrrumble!" There is a strange sound.', bg: 'window', who: ['wave', 330] },
+      { v: 'b', t: 'でんしゃの おと？ いいえ、 おなかの おと！', say: '電車の音？いいえ、おなかの音！', en: 'Is it the train? No, it is T-san\'s tummy!', bg: 'window', who: ['cheer', 330, 'shiver'], props: [['1f359', 700, 120, 130, 'float'], ['1f35e', 880, 170, 120, 'float']] },
+      { v: 'b', t: '{出口|でぐち}^は あっち。 おにぎり^は こっち！', say: '出口は、あっち。おにぎりは、こっち！', en: 'The exit is that way. The rice balls are this way! (T-san runs the wrong way.)', who: ['point', 480, 'walk'], flip: 1, sign: '出口', props: [['1f359', 190, 400, 140, 'hop']] }
     ],
     q: { t: 'なにに のりましたか？', a: '1f683', o: [['1f68c', 'バス'], ['1f683', 'でんしゃ'], ['1f6a2', 'ふね']] },
     talk: { ask: 'でんしゃで どこに いきたい？', say: '電車で、どこに行きたい？', frame: '＿＿＿に いきたい！', en: 'Where do you want to go by train?' } },
@@ -64,7 +86,8 @@ const STORIES = [
       { t: '{車|くるま}が すーっと はしります。', say: '車が、すーっと走ります。', en: 'The car glides along.', props: [['1f697', 520, 350, 170, 'run']] },
       { t: 'ベルが ちりん、 ちりん！', say: 'ベルが、ちりん、ちりん！', en: 'The bell goes ding, ding!', who: ['cheer', 330], props: [['1f514', 700, 230, 220, 'swing']] },
       { t: 'はたが あがりました！', say: '旗が上がりました！', en: 'The flag went up!', who: ['cheer', 330, 'jump'], extra: 'flag' },
-      { t: '「できた！ もう いっかい！」', say: 'できた！もう一回！', en: '"It worked! One more time!"', who: ['peace', 520, 'talk'], one: [650, 'hop'], cam: [600, 1.2] }
+      { v: 'b', t: 'ぽとん！ あたまに バナナ！', say: 'ぽとん！頭に、バナナ！', en: 'Plop! A banana on the head!', who: ['cheer', 520], top: [['1f34c', 458, 150, 120, 'drop']], one: [650, 'hop'] },
+      { v: 'b', t: '「もう いっかい！」 みんなに バナナ！', say: 'もう一回！みんなに、バナナ！', en: '"One more time!" Bananas for everyone!', who: ['peace', 420, 'talk'], one: [570], ichigo: [700], top: [['1f34c', 358, 150, 120, 'drop'], ['1f34c', 562, 440, 66, 'drop'], ['1f34c', 698, 455, 66, 'drop']] }
     ],
     q: { t: 'なにが あがりましたか？', a: '1f6a9', o: [['1f697', 'くるま'], ['1f514', 'ベル'], ['1f6a9', 'はた']] },
     talk: { ask: 'なにを ころがしたい？', say: '何を転がしたい？', frame: '＿＿＿を ころがしたい！', en: 'What do you want to roll?' } },
@@ -75,8 +98,9 @@ const STORIES = [
       { t: '{犬|いぬ}^は ボールが だいすき。', say: '犬は、ボールが大好き。', en: 'The dog loves balls.', dog: [400, 340, 'hop'], props: [['26bd', 760, 430, 110, 'float']] },
       { t: 'Tさんが ボールを なげます。 えい！', say: 'ティーさんが、ボールを投げます。えい！', en: 'T-san throws the ball. Hup!', who: ['cheer', 260], props: [['26bd', 720, 150, 90, 'throw']] },
       { t: '{犬|いぬ}が はしります。 はやい、 はやい！', say: '犬が走ります。速い、速い！', en: 'The dog runs. So fast!', dog: [430, 370, 'run'], props: [['26bd', 860, 440, 90, 'float']] },
-      { t: '「ワン！」 もう いっかい！', say: 'ワン！もう一回！', en: '"Woof!" One more time!', who: ['peace', 360], dog: [660, 370, 'hop'], props: [['26bd', 960, 450, 80]] },
-      { t: '「ワン！」 「はい、 ワンです！」', say: 'ワン！はい、ワンです！', en: '"Woof!" "Yes, I\'m One!" (wan is both a dog\'s bark and how One\'s name sounds)', dog: [380, 388, 'hop'], one: [690, 'hop'], cam: [600, 1.2] }
+      { v: 'b', t: 'あれ？ ボールじゃ ない。 さかなです！', say: 'あれ？ボールじゃない。魚です！', en: 'Huh? That is not the ball. It is a fish!', who: ['wave', 300], dog: [570, 370, 'bob'], top: [['1f41f', 775, 390, 110, 'bob']] },
+      { v: 'b', t: 'つぎ^は くつした！ ボール^は どこ？', say: '次は、靴下！ボールは、どこ？', en: 'Next, a sock! Where is the ball?', who: ['cheer', 300], dog: [570, 370, 'bob'], top: [['1f9e6', 765, 405, 120, 'bob']] },
+      { v: 'b', t: '「ワン！」 「はい、 ワンです！」', say: 'ワン！はい、ワンです！', en: 'Then the dog brings One. "Woof!" "Yes, I\'m One!" (wan is both a dog\'s bark and how One\'s name sounds)', dog: [480, 388], one: [555, 'bob', 454], cam: [600, 1.2] }
     ],
     q: { t: 'いぬ^は なにが すきですか？', a: '26bd', o: [['1f34e', 'りんご'], ['1f4d6', 'ほん'], ['26bd', 'ボール']] },
     talk: { ask: 'どんな どうぶつが すき？', say: 'どんな動物が好き？', frame: '＿＿＿が すき！', en: 'What animal do you like?' } },
@@ -87,8 +111,8 @@ const STORIES = [
       { t: 'まるい パン。 ながい パン。', say: '丸いパン。長いパン。', en: 'Round bread. Long bread.', bread: 1, props: [['1f956', 680, 220, 260]] },
       { t: '「パンを {三|みっ}つ ください。」', say: 'パンを三つ、ください。', en: '"Three breads, please."', who: ['peace', 300, 'talk'], props: [['1f35e', 620, 340, 120], ['1f35e', 760, 340, 120], ['1f35e', 900, 340, 120]] },
       { t: '「はい、 どうぞ。」 「ありがとう！」', say: 'はい、どうぞ。ありがとう！', en: '"Here you are." "Thank you!"', who: ['wave', 300, 'talk'], clerk: 1, props: [['1f469-1f3fb', 790, 200, 170, 'bob']] },
-      { t: 'もぐもぐ。 おいしいね！', say: 'もぐもぐ。おいしいね！', en: 'Munch munch. Yummy!', who: ['cheer', 500], props: [['1f35e', 300, 290, 100, 'float'], ['1f35e', 830, 280, 100, 'float']] },
-      { t: '「いちごさんの せなかも メロンパン！」', say: 'いちごさんの背中も、メロンパン！', en: '"Ichigo-san\'s back is a melon pan too!"', who: ['point', 490, 'talk'], ichigo: [650, 'hop', 440], props: [['1f35e', 740, 368, 74], ['1f956', 830, 366, 78]], cam: [640, 1.2] }
+      { v: 'b', t: '「この メロンパンも ください！」', say: 'このメロンパンも、ください！', en: '"This melon pan too, please!"', who: ['point', 490, 'talk'], extra: 'melon', props: [['1f35e', 740, 368, 74], ['1f956', 830, 366, 78]], cam: [640, 1.2] },
+      { v: 'b', t: '「パンじゃ ないよ！」 いちごさんでした！', say: 'パンじゃないよ！いちごさんでした！', en: '"I\'m not bread!" It was Ichigo-san!', who: ['cheer', 490, 'jump'], ichigo: [650, 'hop', 440], props: [['1f35e', 740, 368, 74], ['1f956', 830, 366, 78]], cam: [640, 1.2] }
     ],
     q: { t: 'パンを いくつ かいましたか？', a: '1f35e*3', o: [['1f35e*1', 'ひとつ'], ['1f35e*2', 'ふたつ'], ['1f35e*3', 'みっつ']] },
     talk: { ask: 'なにを たべたい？', say: '何を食べたい？', frame: '＿＿＿を ください！', en: 'What do you want to eat?' } },
@@ -98,9 +122,10 @@ const STORIES = [
       { t: '{手|て}を あらいます。 ごしごし。', say: '手を洗います。ごしごし。', en: 'T-san washes hands. Scrub, scrub.', who: ['point', 330], extra: 'tap' },
       { t: 'ごはんに しおを ぱらぱら。', say: 'ご飯に、塩を、ぱらぱら。', en: 'Sprinkle salt on the rice.', who: ['point', 330], props: [['1f35a', 640, 300, 190], ['1f9c2', 880, 200, 120, 'swing']] },
       { t: 'りょうてで にぎります。 ぎゅっ、 ぎゅっ！', say: '両手で握ります。ぎゅっ、ぎゅっ！', en: 'Press it with both hands. Squeeze, squeeze!', who: ['cheer', 330], extra: 'rice' },
-      { t: 'のりを まきます。', say: '海苔を巻きます。', en: 'Wrap it in seaweed.', who: ['point', 330], extra: 'nori' },
       { t: 'さんかくの おにぎりが できました！', say: '三角のおにぎりが、できました！', en: 'A triangle rice ball is ready!', who: ['cheer', 330, 'jump'], props: [['1f359', 680, 230, 240, 'hop']] },
-      { t: '「いただきます！」 もぐもぐ。', say: 'いただきます！もぐもぐ。', en: '"Let\'s eat!" Munch munch.', who: ['peace', 450, 'talk'], ichigo: [590, 'bob', 468], props: [['1f359', 690, 398, 72], ['1f359', 780, 398, 72]], cam: [560, 1.2] }
+      { v: 'b', t: 'のりを ぺたっ！ あれ？ Tさんに ひげ！', say: '海苔を、ぺたっ！あれ？ティーさんに、ひげ！', en: 'Stick on the seaweed! Huh? T-san has a moustache!', who: ['peace', 450, '', 'hige'], props: [['1f359', 690, 368, 100]], cam: [560, 1.2] },
+      { v: 'b', t: 'いちごさんにも ひげ！', say: 'いちごさんにも、ひげ！', en: 'Ichigo-san has a moustache too!', close: 1, ichigo: [380, 150, 1.7, 'bob', 'hige'] },
+      { v: 'b', t: '「いただきます！」 ひげも もぐもぐ！', say: 'いただきます！ひげも、もぐもぐ！', en: '"Let\'s eat!" They munch the moustaches too!', who: ['cheer', 450, 'talk', 'hige'], ichigo: [590, 'hop', 468], props: [['1f359', 690, 398, 72], ['1f359', 780, 398, 72]], cam: [560, 1.2] }
     ],
     q: { t: 'なにを つくりましたか？', a: '1f359', o: [['1f370', 'ケーキ'], ['1f359', 'おにぎり'], ['1f35e', 'パン']] },
     talk: { ask: 'なにを つくりたい？', say: '何を作りたい？', frame: '＿＿＿を つくりたい！', en: 'What do you want to cook? A good one to ask while cooking together.' } },
@@ -109,10 +134,11 @@ const STORIES = [
     pages: [
       { t: 'きょう^は {山|やま}に のぼります。', say: '今日は、山に登ります。', en: 'Today we climb a mountain.', who: ['point', 330], props: [] },
       { t: 'いち、 に！ いち、 に！', say: 'いち、に！いち、に！', en: 'One, two! One, two!', who: ['cheer', 520, 'walk'], props: [['1f332', 180, 270, 200], ['1f332', 900, 290, 180]] },
-      { t: 'おおきい きが あります。', say: '大きい木があります。', en: 'There is a big tree.', who: ['point', 330], props: [['1f333', 660, 150, 380]] },
       { t: '「やっほー！」', say: 'やっほー！', en: '"Yoo-hoo!"', bg: 'peak', who: ['cheer', 520, 'talk'] },
       { t: '{山|やま}も いいました。 「やっほー！」', say: '山も言いました。やっほー！', en: 'The mountain said it too. "Yoo-hoo!"', bg: 'peak', face: 1, who: ['wave', 250] },
-      { t: 'いちごさんも いいました。 「やっほー！」', say: 'いちごさんも言いました。やっほー！', en: 'Ichigo-san said it too. "Yoo-hoo!"', bg: 'peak', who: ['cheer', 500], ichigo: [610, 'hop'], cam: [600, 1.2] }
+      { v: 'b', t: '「おなか すいた！」', say: 'おなか、すいた！', en: '"I\'m hungry!"', bg: 'peak', who: ['cheer', 480, 'talk'], ichigo: [600, 'bob'] },
+      { v: 'b', t: '{山|やま}も いいました。 「わたしも！」', say: '山も言いました。私も！', en: 'The mountain said, "Me too!" (An echo should only copy you.)', bg: 'peak', face: 1, who: ['wave', 250], ichigo: [380, 'hop'] },
+      { v: 'b', t: '{山|やま}に おにぎり。 「あーん！」', say: '山に、おにぎり。あーん！', en: 'A rice ball for the mountain. "Aaah!"', bg: 'peak', face: 1, who: ['cheer', 330, 'jump'], ichigo: [460, 'bob'], top: [['1f359', 640, 330, 110, 'fly']] }
     ],
     q: { t: 'どこに いきましたか？', a: '26f0', o: [['26f0', 'やま'], ['1f689', 'えき'], ['1f3ea', 'コンビニ']] },
     talk: { ask: 'そとで なにを して あそぶ？', say: '外で、何をして遊ぶ？', frame: '＿＿＿を して あそぶ！', en: 'What do you play outside?' } },
@@ -124,7 +150,8 @@ const STORIES = [
       { t: 'ロケットで しゅっぱつ！', say: 'ロケットで、出発！', en: 'Off we go in a rocket!', props: [['1f680', 470, 150, 280, 'fly'], ['1f315', 930, 190, 130]] },
       { t: '{月|つき}に うさぎさんが いました。', say: '月に、うさぎさんがいました。', en: 'There was a rabbit on the moon.', bg: 'moon', who: ['wave', 300], props: [['1f407', 700, 340, 210, 'hop']] },
       { t: '「おもちを どうぞ！」 ぺったん、 ぺったん。', say: 'お餅を、どうぞ！ぺったん、ぺったん。', en: '"Have some mochi!" Pound, pound.', bg: 'moon', who: ['cheer', 300], mochi: 1, props: [['1f407', 820, 310, 200, 'hop']] },
-      { t: 'いちごさんも おもちを たべました。', say: 'いちごさんも、お餅を食べました。', en: 'Ichigo-san ate some mochi too.', bg: 'moon', who: ['peace', 390], mochi: 1, ichigo: [490, 'bob'], props: [['1f407', 780, 390, 130]], cam: [600, 1.2] }
+      { v: 'b', t: 'いちごさん、 たべすぎ！ ぷくーっ！', say: 'いちごさん、食べ過ぎ！ぷくーっ！', en: 'Ichigo-san ate too much! Pooof!', bg: 'moon', who: ['wave', 250], ichigo: [400, 'puff', 556, 1], props: [['1f407', 860, 340, 190, 'hop']] },
+      { v: 'b', t: 'ふわふわ。 いちごさんが とんだ！', say: 'ふわふわ。いちごさんが、飛んだ！', en: 'Up, up and away. Ichigo-san is flying!', bg: 'moon', who: ['cheer', 280, 'jump'], ichigo: [480, 'fly', 340, .9], props: [['1f407', 900, 350, 190, 'hop']] }
     ],
     q: { t: 'つきに だれが いましたか？', a: '1f407', o: [['1f43b', 'くまさん'], ['1f407', 'うさぎさん'], ['1f980', 'かにさん']] },
     talk: { ask: 'ロケットで どこに いく？', say: 'ロケットで、どこに行く？', frame: 'ロケットで ＿＿＿に いく！', en: 'Where will you go by rocket?' } },
@@ -133,10 +160,10 @@ const STORIES = [
     pages: [
       { t: 'ジャンプの くにに つきました！', say: 'ジャンプの国に、着きました！', en: 'T-san arrived in Jump Land!', who: ['wave', 330], props: [['1fa99', 620, 260, 80, 'float'], ['1fa99', 740, 220, 80, 'float'], ['1fa99', 860, 260, 80, 'float']] },
       { t: 'ぴょん！ コインを とりました。', say: 'ぴょん！コインを取りました。', en: 'Boing! T-san got a coin.', who: ['cheer', 560, 'jump'], props: [['1fa99', 690, 230, 110, 'float']] },
-      { t: '{右|みぎ}に いこう！ ダッシュ！', say: '右に行こう！ダッシュ！', en: 'Let\'s go right! Dash!', who: ['point', 400, 'walk'], op: [['→', 820, 400]] },
-      { t: '{左|ひだり}から ボール！ ジャンプ！', say: '左から、ボール！ジャンプ！', en: 'A ball from the left! Jump!', who: ['cheer', 720, 'jump'], props: [['26bd', 300, 410, 100, 'side']] },
+      { v: 'b', t: '「{右|みぎ}に いこう！」 ダッシュ！', say: '右に行こう！ダッシュ！', en: '"Let\'s go right!" Dash!', who: ['point', 400, 'talk'], one: [540, 'hop'], op: [['→', 820, 400]] },
+      { v: 'b', t: 'あれ？ そっち^は {左|ひだり}です！', say: 'あれ？そっちは、左です！', en: 'Huh? That way is left! (T-san is running the wrong way.)', who: ['point', 300, 'walk'], flip: 1, one: [560, 'hop'], op: [['→', 820, 400]] },
       { t: 'はしごを のぼります。', say: 'はしごを登ります。', en: 'T-san climbs the ladder.', who: ['point', 480, 'walk'], extra: 'ladder', props: [['2b50', 880, 135, 85, 'float']] },
-      { t: 'ゴール！ やったね！', say: 'ゴール！やったね！', en: 'Goal! We did it!', who: ['peace', 330], extra: 'flag', one: [470, 'hop'] }
+      { v: 'b', t: 'ゴール！ あれ？ ワンが いちばん！', say: 'ゴール！あれ？ワンが、一番！', en: 'Goal! Huh? One got there first! (He is sitting on top of the pole.)', who: ['cheer', 380, 'jump'], extra: 'flag', one: [745, 'bob', 186] }
     ],
     q: { t: 'なにを とりましたか？', a: '1fa99', o: [['1f34e', 'りんご'], ['1fa99', 'コイン'], ['1f4d6', 'ほん']] },
     talk: { ask: 'どんな ゲームが すき？', say: 'どんなゲームが好き？', frame: '＿＿＿の ゲームが すき！', en: 'What kind of game do you like?' } },
@@ -146,11 +173,39 @@ const STORIES = [
       { t: 'あさ おきたら、 ゆきでした。', say: '朝起きたら、雪でした。', en: 'When T-san woke up, there was snow.', who: ['cheer', 420], props: [['1f3e0', 720, 280, 240]] },
       { t: 'まちも {木|き}も まっしろ！', say: '町も木も、真っ白！', en: 'The town and the trees are all white!', who: ['point', 330], props: [['1f3e0', 640, 320, 170], ['1f3e0', 960, 330, 150]] },
       { t: 'ゆきだるまを つくります。', say: '雪だるまを作ります。', en: 'T-san makes a snowman.', who: ['point', 340, 'walk'], balls: 1 },
-      { t: 'マフラーも あげました。', say: 'マフラーも、あげました。', en: 'T-san gave it a scarf too.', who: ['point', 330], props: [['26c4', 640, 260, 280], ['1f9e3', 960, 340, 100, 'float']] },
-      { t: '「ゆきだるまさん、 あったかいね！」', say: '雪だるまさん、あったかいね！', en: '"You\'re nice and warm, Mr. Snowman!"', who: ['peace', 370, 'talk'], ichigo: [500, 'bob'], props: [['26c4', 620, 260, 280, 'hop']] }
+      { v: 'b', t: 'マフラーを あげました。', say: 'マフラーを、あげました。', en: 'T-san gave it a scarf.', who: ['point', 330], props: [['26c4', 640, 260, 280], ['1f9e3', 960, 340, 100, 'float']] },
+      { v: 'b', t: 'ゆきだるまが いいました。 「あつい！」', say: '雪だるまが言いました。暑い！', en: 'The snowman said, "I\'m hot!"', who: ['wave', 330], props: [['26c4', 640, 260, 280, 'side'], ['1f4a7', 610, 250, 60, 'float'], ['1f4a7', 880, 230, 70, 'float'], ['1f4a7', 930, 330, 50, 'float']] },
+      { v: 'b', t: '「かきごおりを どうぞ！」', say: 'かき氷を、どうぞ！', en: '"Have some shaved ice!"', who: ['point', 370, 'talk'], props: [['26c4', 700, 260, 280, 'hop'], ['1f367', 520, 360, 130, 'float']] },
+      { v: 'b', t: 'ゆきだるま^は にこにこ。 Tさん^は ぶるぶる！', say: '雪だるまは、にこにこ。ティーさんは、ぶるぶる！', en: 'The snowman is all smiles. T-san is shivering!', who: ['cheer', 330, 'shiver'], ichigo: [470, 'bob'], props: [['26c4', 640, 260, 280, 'hop'], ['1f367', 940, 380, 120]] }
     ],
     q: { t: 'なにを つくりましたか？', a: '26c4', o: [['1f359', 'おにぎり'], ['1f370', 'ケーキ'], ['26c4', 'ゆきだるま']] },
-    talk: { ask: 'ゆきで なにを して あそぶ？', say: '雪で、何をして遊ぶ？', frame: 'ゆきで ＿＿＿を する！', en: 'What will you play in the snow?' } }
+    talk: { ask: 'ゆきで なにを して あそぶ？', say: '雪で、何をして遊ぶ？', frame: 'ゆきで ＿＿＿を する！', en: 'What will you play in the snow?' } },
+
+  { id: 'kisetsu', title: 'はる なつ あき ふゆ', pic: '1f338', kanji: '花', bg: 'park', en: 'Spring, summer, autumn, winter',
+    pages: [
+      { t: 'はるです。 {花|はな}が さきました。', say: '春です。花が咲きました。', en: 'It is spring. The flowers are out.', who: ['cheer', 360], props: [['1f338', 600, 300, 120, 'float'], ['1f338', 760, 230, 150, 'float'], ['1f338', 900, 370, 110, 'float']] },
+      { t: 'なつです。 あつい、 あつい！', say: '夏です。暑い、暑い！', en: 'It is summer. So hot!', bg: 'beach', who: ['cheer', 380], props: [['1f4a7', 260, 230, 50, 'float'], ['1f4a7', 470, 240, 60, 'float'], ['1f349', 700, 400, 160]] },
+      { t: '「ジャケットを ぬがないの？」 「ぬがない！」', say: 'ジャケットを、脱がないの？脱がない！', en: '"Aren\'t you taking off your jacket?" "Nope!"', bg: 'beach', who: ['peace', 520, 'talk'], one: [660, 'hop'], cam: [600, 1.2] },
+      { t: 'あきです。 はっぱが いっぱい！', say: '秋です。葉っぱが、いっぱい！', en: 'It is autumn. Leaves everywhere!', who: ['cheer', 380, 'jump'], props: [['1f341', 560, 250, 100, 'swing'], ['1f341', 720, 330, 120, 'swing'], ['1f341', 870, 220, 90, 'swing'], ['1f383', 560, 420, 120]], top: [['1f341', 330, 165, 90, 'drop']] },
+      { t: 'ふゆです。 {雪|ゆき}が ふって、 クリスマス！', say: '冬です。雪が降って、クリスマス！', en: 'It is winter. It is snowing, and it is Christmas!', bg: 'snow', who: ['cheer', 340], props: [['1f384', 600, 210, 330], ['1f381', 880, 420, 110, 'hop']] },
+      { t: '「ほらね！ ジャケット、 あったかい！」', say: 'ほらね！ジャケット、あったかい！', en: '"See! My jacket is nice and warm!"', bg: 'snow', who: ['peace', 450, 'talk'], ichigo: [600, 'bob'], cam: [600, 1.2] },
+      { t: 'あ！ サンタさんと おそろい！', say: 'あ！サンタさんと、おそろい！', en: 'Oh! He matches Santa! (Both wear red.)', bg: 'snow', who: ['cheer', 400, 'jump'], extra: 'santa' }
+    ],
+    q: { t: 'クリスマス^は いつですか？', a: '26c4', o: [['1f338', 'はる'], ['1f33b', 'なつ'], ['26c4', 'ふゆ']] },
+    talk: { ask: 'どの きせつが すき？', say: 'どの季節が好き？', frame: '＿＿＿が すき！', en: 'Which season do you like? (はる, なつ, あき, ふゆ)' } },
+
+  { id: 'sekai', title: 'せかい りょこう', pic: '1f30f', kanji: '海', bg: 'beach', en: 'A trip around the world',
+    pages: [
+      { t: 'ひこうきで {海|うみ}の うえを びゅーん！', say: '飛行機で、海の上を、びゅーん！', en: 'Whoosh! Over the sea in an airplane!', props: [['2708', 430, 190, 260, 'fly'], ['1f30f', 880, 240, 150, 'float']] },
+      { t: 'アフリカの ライオン。 「がおー！」', say: 'アフリカの、ライオン。がおー！', en: 'A lion in Africa. "Roar!"', bg: 'savanna', who: ['cheer', 320, 'shiver'], props: [['1f981', 680, 270, 250, 'hop']] },
+      { t: 'オーストラリアの カンガルー。 ぴょん！', say: 'オーストラリアの、カンガルー。ぴょん！', en: 'A kangaroo in Australia. Boing!', bg: 'savanna', who: ['cheer', 320, 'jump'], props: [['1f998', 680, 240, 290, 'hop']] },
+      { t: 'いちごさん^は？ ポケットの {中|なか}！', say: 'いちごさんは？ポケットの中！', en: 'Where is Ichigo-san? In the pouch!', bg: 'savanna', who: ['point', 330], props: [['1f998', 640, 170, 370]], ichigo: [752, 'bob', 412, .4] },
+      { t: 'なんきょく^は さむい！ ペンギンが いっぱい！', say: '南極は、寒い！ペンギンが、いっぱい！', en: 'Antarctica is cold! So many penguins!', bg: 'ice', who: ['wave', 300, 'shiver'], props: [['1f427', 540, 360, 150, 'side'], ['1f427', 720, 370, 160, 'side'], ['1f427', 910, 360, 150, 'side']] },
+      { t: 'おうちに かえりました。 「ただいま！」', say: 'おうちに帰りました。ただいま！', en: 'T-san went home. "I\'m back!"', bg: 'room', who: ['wave', 360, 'talk'] },
+      { t: '「ただいま！」 あれ？ ペンギンも いる！', say: 'ただいま！あれ？ペンギンも、いる！', en: '"I\'m back!" Huh? A penguin came home too!', bg: 'room', who: ['cheer', 360, 'jump'], props: [['1f427', 610, 380, 160, 'hop']] }
+    ],
+    q: { t: 'なんきょくに なにが いましたか？', a: '1f427', o: [['1f981', 'ライオン'], ['1f427', 'ペンギン'], ['1f998', 'カンガルー']] },
+    talk: { ask: 'せかいの どこに いきたい？', say: '世界の、どこに行きたい？', frame: '＿＿＿に いきたい！', en: 'Where in the world do you want to go? (アジア, アフリカ, ヨーロッパ, なんきょく...)' } }
 ];
 
 const LEVELS = [
@@ -161,7 +216,10 @@ const LEVELS = [
   { name: 'かたちの ことば', en: 'Shape words', free: 1, words: [['まる', 'maru'], ['さんかく', 'sankaku'], ['しかく', 'shikaku'], ['ながしかく', 'nagashikaku'], ['だえん', 'daen'], ['ハート', 'heart']] },
   { name: 'ばしょの ことば', en: 'Place words', free: 1, words: [['うえ', 'p-ue'], ['した', 'p-shita'], ['なか', 'p-naka'], ['まえ', 'p-mae'], ['うしろ', 'p-ushiro'], ['となり', 'p-tonari']] },
   { name: 'りょうりの ことば', en: 'Cooking words', free: 1, words: [['ごはん', '1f35a'], ['しお', '1f9c2'], ['にんじん', '1f955'], ['きゅうり', '1f952'], ['スプーン', '1f944'], ['フライパン', '1f373']] },
-  { name: 'のりものの ことば', en: 'Trains and other vehicles', free: 1, words: [['しんかんせん', '1f685'], ['ちかてつ', '1f687'], ['ふね', '1f6a2'], ['じてんしゃ', '1f6b2'], ['トラック', '1f69a'], ['ヘリコプター', '1f681']] }
+  { name: 'のりものの ことば', en: 'Trains and other vehicles', free: 1, words: [['しんかんせん', '1f685'], ['ちかてつ', '1f687'], ['ふね', '1f6a2'], ['じてんしゃ', '1f6b2'], ['トラック', '1f69a'], ['ヘリコプター', '1f681']] },
+  { name: 'いろの ことば', en: 'Color words', free: 1, words: [['あか', 'c-aka'], ['あお', 'c-ao'], ['きいろ', 'c-kiiro'], ['みどり', 'c-midori'], ['オレンジ', 'c-orange'], ['むらさき', 'c-murasaki'], ['ピンク', 'c-pink'], ['ちゃいろ', 'c-chairo'], ['しろ', 'c-shiro'], ['くろ', 'c-kuro']] },
+  { name: 'きせつの ことば', en: 'Seasons and holidays', free: 1, words: [['はる', '1f338'], ['なつ', '1f33b'], ['あき', '1f341'], ['ふゆ', '26c4'], ['クリスマス', '1f384'], ['おしょうがつ', '1f38d'], ['ひなまつり', '1f38e'], ['こいのぼり', '1f38f'], ['おつきみ', '1f391'], ['ハロウィン', '1f383']] },
+  { name: 'せかいの ことば', en: 'Continents, each with something found there', free: 1, words: [['アジア', '1f43c'], ['アフリカ', '1f981'], ['ヨーロッパ', '1f3f0'], ['なんきょく', '1f427'], ['きたアメリカ', '1f5fd'], ['みなみアメリカ', '1f999'], ['オーストラリア', '1f998']] }
 ];
 const NEED = 6; // words read in a level before the next one opens
 
@@ -178,6 +236,7 @@ const KANJI = [
   ['口', 'くち', '1f444', 'mouth, opening'], ['人', 'ひと', '1f9cd', 'person'], ['雨', 'あめ', '2614', 'rain'], ['一', 'いち', '#1', 'one'], ['二', 'に', '#2', 'two'], ['三', 'さん', '#3', 'three'], ['四', 'よん', '#4', 'four'], ['五', 'ご', '#5', 'five'],
   ['上', 'うえ', 'p-ue', 'on, up'], ['下', 'した', 'p-shita', 'under, down'], ['中', 'なか', 'p-naka', 'in, inside'],
   ['車', 'くるま', '1f697', 'car'], ['手', 'て', '270b', 'hand'], ['右', 'みぎ', '#→', 'right'], ['左', 'ひだり', '#←', 'left'],
+  ['赤', 'あか', 'c-aka', 'red'], ['青', 'あお', 'c-ao', 'blue'], ['花', 'はな', '1f338', 'flower'], ['雪', 'ゆき', '2744', 'snow'], ['海', 'うみ', '1f30a', 'sea'], ['島', 'しま', '1f3dd', 'island'],
   ['六', 'ろく', '#6', 'six'], ['七', 'なな', '#7', 'seven'], ['八', 'はち', '#8', 'eight'], ['九', 'きゅう', '#9', 'nine'], ['十', 'じゅう', '#10', 'ten']
 ];
 
@@ -225,6 +284,7 @@ const BADGES = [
 const LANDS = [
   { story: 'umi', color: '#f3d7a0', deco: ['1f41a', '1f980'], words: [0, 0, 4], kana: [0, 'さきちぬめねれるろは'], kanji: '水川', scene: 'friend' },
   { story: 'kazu', song: 'wan', color: '#ffe9a6', deco: ['cube', 'sankaku'], words: [4, 0, 6], kana: [0, 'いこりけにまほたなお'], kanji: '一二四', math: 'add' },
+  { story: 'iro', color: '#d9c8f0', deco: ['c-aka', 'c-ao'], words: [8, 0, 7], kana: [0, 'ばびぶべぼぱぴぷぺぽ'], kanji: '赤青', math: 'shape' },
   { story: 'doko', song: 'ichigo', color: '#ffd3da', deco: ['ichigo', 'p-tonari'], words: [5, 0, 6], kana: [0, 'るろつうらちてそわれ'], kanji: '上下中', math: 'where' },
   { story: 'densha', song: 'densha', color: '#bfe0ee', deco: ['1f683', '1f689'], words: [0, 4, 8], kana: [1, 'あいうえおかきくけこ'], kanji: '口人' },
   { story: 'korokoro', color: '#c9e7c4', deco: ['1f685', '1f514'], words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'count', scene: 'youchien' },
@@ -234,7 +294,9 @@ const LANDS = [
   { story: 'yama', color: '#86bf72', deco: ['26f0', '1f332'], words: [2, 0, 4], kana: [1, 'まみむめもやゆよ'], kanji: '山日' },
   { story: 'tsuki', color: '#274a7c', deco: ['1f680', '1f315'], words: [2, 4, 8], kana: [1, 'らりるれろわん'], kanji: '月六', math: 'times' },
   { story: 'jump', color: '#8fd0ee', deco: ['1fa99', '2b50'], words: [3, 0, 5], kana: [1, 'だでどがぎぐげごじず'], kanji: '右左', math: 'add' },
-  { story: 'yuki', color: '#eef7fb', deco: ['26c4', '1f332'], words: [3, 0, 8], kana: [1, 'がぎぐげござじずぜぞばびぶべぼぱぴぷぺぽ'], kanji: '木雨火', scene: 'home' }
+  { story: 'yuki', color: '#eef7fb', deco: ['26c4', '1f332'], words: [3, 0, 8], kana: [1, 'がぎぐげござじずぜぞばびぶべぼぱぴぷぺぽ'], kanji: '木雨火', scene: 'home' },
+  { story: 'kisetsu', color: '#ffd6e2', deco: ['1f338', '1f341'], words: [9, 0, 10], kana: [0, 'ひしくへふみゆよもや'], kanji: '花雪', math: 'count' },
+  { story: 'sekai', color: '#a9dcd6', deco: ['1f30f', '2708'], words: [10, 0, 7], kana: [1, 'しつそんのぬふわねめ'], kanji: '海島', math: 'times' }
 ];
 BADGES.push(
   ['land1', 'うみを クリア', '1f980', s => s.path['umi-end'], 'Finished the first land on the path'],

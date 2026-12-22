@@ -71,6 +71,7 @@ async function local() {
 }
 function markDay() { const d = today(); if (!S.days.includes(d)) { S.days.push(d); save(); } }
 const mark = (group, key, ok) => { const v = S[group][key] ||= { ok: 0, miss: 0 }; v[ok ? 'ok' : 'miss']++; save(); };
+const lineKey = (s, i) => `${s.id}-${i}${s.pages[i].v || ''}`;
 const openStories = () => S.all ? STORIES.length : Math.min(STORIES.length, Math.max(1, S.days.length));
 const levelOpen = i => S.all || i === 0 || LEVELS[i].free || LEVELS[i - 1].words.filter(w => S.words[w[0]]?.ok).length >= NEED;
 
@@ -242,7 +243,7 @@ screens.story = () => {
     <div class="bar"><button class="big sun" data-a="prev" aria-label="まえ" ${p ? '' : 'disabled'}>${I('back')}</button><button class="big sun" data-a="hear">${I('play')} きく</button>
     <span class="dots">${s.pages.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</span><button class="big" data-a="turn">つぎ ${I('next')}</button></div></div></section>`;
 };
-act.hear = () => { arg.w = -1; const { s, p } = arg, pg = s.pages[p]; readLine($('.line'), pg.t, pg.say, `${s.id}-${p}`); };
+act.hear = () => { arg.w = -1; const { s, p } = arg, pg = s.pages[p]; readLine($('.line'), pg.t, pg.say, lineKey(s, p)); };
 act.word = (v, el) => { clearInterval(lit); document.querySelectorAll('.w.on').forEach(w => w.classList.remove('on')); el.classList.add('on'); speak(v); };
 // Space or right arrow moves the highlight one whole word at a time, then turns the page.
 act.step = () => {
@@ -275,7 +276,7 @@ act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: wei
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
 screens.blend = () => {
   if (!arg.l) { view = 'words'; return screens.words(); }
-  const [w, c] = arg.list[arg.n], ts = w.match(/.[ゃゅょャュョ]?/g);
+  const [w, c] = arg.list[arg.n], ts = w.match(/.[ゃゅょャュョァィゥェォ]?/g);
   arg.o ||= shuffle([c, ...shuffle(arg.l.words.filter(x => x[1] !== c)).slice(0, 2).map(x => x[1])]);
   keys = { ' ': () => arg.j < 2 && act.join(), ArrowRight: () => arg.j < 2 && act.join() };
   return head(arg.l.name, 'words') + `<div class="wrap game"><span class="dots">${arg.list.map((_, i) => `<i class="${i < arg.n ? 'star' : i === arg.n ? 'on' : ''}"></i>`).join('')}</span>
@@ -454,7 +455,7 @@ screens.parent = () => {
     <h2>Voice</h2><p>${voices.length ? 'This computer has a Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : '. To hear the words, try Chrome or Edge, or add a Japanese voice in the computer’s speech settings.')} A family recording always plays first.</p>
     <div class="acts" style="justify-content:flex-start;margin-top:12px">${voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーさん！">Test voice</button></div>
     <h2>Review and record the stories</h2><p>Every line with its English meaning. You can record a family voice whenever you like: a recorded line replaces the computer voice, and the rest keep working. ${ready ? 'Recordings are saved privately to your account.' : 'Recordings are saved in this browser.'}</p>${note ? `<p class="note" role="status">${note}</p>` : ''}
-    ${STORIES.map(s => `<details data-id="${s.id}" ${open[s.id] ? 'open' : ''}><summary>${markup(s.title)} (${s.en})</summary>${s.pages.map((p, i) => line(`${s.id}-${i}`, p.t, p.en, p.say)).join('')}${line(s.id + '-ask', s.talk.ask, s.talk.en + ' (conversation question)', s.talk.say)}</details>`).join('')}
+    ${STORIES.map(s => `<details data-id="${s.id}" ${open[s.id] ? 'open' : ''}><summary>${markup(s.title)} (${s.en})</summary>${s.pages.map((p, i) => line(lineKey(s, i), p.t, p.en, p.say)).join('')}${line(s.id + '-ask', s.talk.ask, s.talk.en + ' (conversation question)', s.talk.say)}</details>`).join('')}
     <h2>Songs</h2><p>The tune plays and each sound lights up on its own note, so singing slows long words down and joins them up. The page plays the melody only; there is no singing voice. Tap a line to hear it spoken, or record it sung by family.</p>
     ${SONGS.map(s => `<details data-id="song-${s.id}" ${open['song-' + s.id] ? 'open' : ''}><summary>${s.title}</summary><p>${s.en}</p>${s.lines.map(([t], i) => line(`song-${s.id}-${i}`, t, '', songSay(t))).join('')}</details>`).join('')}
     <h2>What the badges and signs mean</h2><details data-id="b" ${open.b ? 'open' : ''}><summary>Badges</summary>${BADGES.map(b => `<div class="ln"><div><b>${b[1]}</b>${b[4]}</div><div>${S.badges[b[0]] ? 'Earned ' + S.badges[b[0]] : ''}</div></div>`).join('')}</details>

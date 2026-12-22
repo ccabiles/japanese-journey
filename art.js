@@ -21,7 +21,7 @@ const DEFS = `<defs>${ball('skin', '#ffe9cf', '#fbcb9f', '#dd925f')}${ball('face
 if (typeof document !== 'undefined') document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg>`);
 const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx * 1.25}" ry="${rx * .2}" fill="url(#ground)"/>`;
 
-function hero(pose = 'down', move = '') {
+function hero(pose = 'down', move = '', extra = '') {
   // A sleeve is a tube: dark edge, body color, then two offset highlights, with seams across it.
   const arm = (d, hx, hy, extra = '') => `<path d="${d}" stroke="#7f1a0c" stroke-width="41"/><path d="${d}" stroke="#c93721" stroke-width="37"/><path d="${d}" stroke="#e9553b" stroke-width="24" transform="translate(-3 -4)"/><path d="${d}" stroke="#ff9e85" stroke-width="8" opacity=".75" transform="translate(-8 -8)"/>
     <path d="${d}" stroke="#8d2010" stroke-width="37" stroke-dasharray="2.500 17" stroke-dashoffset="-14" stroke-linecap="butt" opacity=".75"/>
@@ -57,6 +57,8 @@ function hero(pose = 'down', move = '') {
       <ellipse cx="478" cy="896" rx="66" ry="44" fill="url(#blush)"/><ellipse cx="898" cy="902" rx="66" ry="44" fill="url(#blush)"/><path d="M462 888l18-20M482 890l18-20M868 896l18-20M888 898l18-20" stroke="#d9714f" stroke-width="7" opacity=".8"/>
       <path d="M674 862Q660 880 671 886M694 888Q704 880 712 890" stroke="#9c5a35" stroke-width="10"/><ellipse cx="686" cy="862" rx="9" ry="7" fill="#fff" opacity=".6"/>
       <g class="mouth"><path d="M564 964C566 950 584 955 602 957C660 963 730 961 784 959C802 959 804 970 798 986C778 1036 734 1066 688 1066C628 1064 578 1018 564 964Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M596 1016C622 974 738 968 762 1010C742 1042 716 1060 688 1060C650 1059 618 1044 596 1016Z" fill="#f08f82"/><path d="M632 1002Q670 984 712 992" stroke="#ffc4ba" stroke-width="10"/></g>
+      ${extra === 'hige' ? '<path d="M690 916C650 876 590 890 560 926C540 950 510 950 498 924C486 976 540 1006 590 990C640 976 672 960 690 944C708 960 740 976 790 990C840 1006 894 976 882 924C870 950 840 950 820 926C790 890 730 876 690 916Z" fill="url(#nori)" stroke="#0b1510" stroke-width="6"/>' : ''}
+      ${extra === 'paint' ? '<g opacity=".92"><path d="M440 900C430 860 480 850 500 870C540 860 550 900 530 920C520 950 460 950 440 900Z" fill="#2f8fd8"/><path d="M830 880C850 850 900 860 905 890C930 920 880 950 860 930C830 935 815 905 830 880Z" fill="#ffcb1f"/><path d="M652 850C670 825 715 835 716 862C716 890 665 895 652 850Z" fill="#e2432c"/><path d="M640 1078C660 1068 730 1070 740 1084C735 1108 660 1108 640 1078Z" fill="#4fb06a"/></g>' : ''}
       <path d="M945 275C900 190 800 140 690 145C600 148 540 175 500 188C460 196 425 190 400 177C415 200 440 210 465 212C370 250 290 330 262 400C255 415 245 430 233 442C243 440 250 434 255 427C235 500 228 580 245 657C250 630 256 605 265 590C266 650 280 700 300 737C303 712 308 690 316 672C322 705 350 750 382 788L406 826C392 760 386 700 392 620C398 650 404 668 412 682C420 640 450 570 515 500C505 545 505 590 515 630C535 580 575 515 628 470C612 525 610 590 621 636C660 565 710 500 770 445C750 500 742 555 750 604C800 550 850 480 878 400C895 500 918 580 950 641C956 610 956 580 952 550C985 640 995 750 971 862C1010 812 1040 760 1055 700C1062 730 1075 755 1088 773C1100 720 1098 660 1085 610C1100 640 1118 670 1134 697C1142 620 1135 550 1118 480C1130 530 1150 570 1171 603C1180 480 1130 350 1030 300C1047 300 1064 308 1078 321C1060 285 1010 265 968 285C978 235 960 185 925 150C940 195 945 235 945 275Z" fill="url(#hair)" stroke="#1d120b" stroke-width="7"/>
       <path d="M330 470C380 340 500 250 660 232M1000 380C1050 420 1080 470 1090 530" stroke="#c39a76" stroke-width="42" opacity=".4"/><path d="M400 398C450 330 530 284 620 268" stroke="#fff1dc" stroke-width="18" opacity=".6"/>
       <path d="M930 300C880 370 780 450 700 490M915 310C870 330 720 390 600 470M900 270C780 290 600 350 480 500M955 310C950 380 940 450 955 540M975 305C1040 350 1080 450 1085 580M320 450C290 520 300 600 316 660" stroke="#150c06" stroke-width="9" opacity=".45"/>
@@ -74,12 +76,13 @@ const dog = (x, y, m) => `<g transform="translate(${x} ${y})"><g class="${m === 
 
 // Ichigo-san: a turtle, yellow with a pink strawberry melon-pan shell made of soft pads.
 const pads = [[50, 20, 60, 46], [102, 19, 58, 46], [24, 50, 58, 50], [74, 51, 66, 52], [132, 50, 58, 50], [14, 92, 54, 44], [60, 95, 64, 47], [116, 95, 62, 45], [168, 90, 30, 40]];
-const ichigo = (x, y, z = 1, m = '') => `<g transform="translate(${x} ${y}) scale(${z})">${shadow(135, 164, 112)}<g class="${m}" stroke="#a87400" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">
+const shell = `<path d="M20 120Q10 104 24 86Q26 54 56 44Q74 18 108 22Q146 18 162 44Q192 58 194 92Q200 112 186 128Q110 150 20 120Z" fill="#c96a80" stroke="none"/>${pads.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="19" fill="url(#pink)" stroke="#d98398"/>`).join('')}`;
+const ichigo = (x, y, z = 1, m = '', extra = '') => `<g transform="translate(${x} ${y}) scale(${z})">${shadow(135, 164, 112)}<g class="${m}" stroke="#a87400" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">
   <path d="M30 112Q4 104 4 122Q6 138 34 134Z" fill="url(#yel)"/><ellipse cx="66" cy="148" rx="24" ry="17" fill="url(#yel)"/><ellipse cx="158" cy="148" rx="24" ry="17" fill="url(#yel)"/>
   <path d="M26 118Q36 154 112 154T198 120Z" fill="#dfa510"/>
   <path d="M166 104Q178 64 218 68Q264 74 264 116Q262 152 216 152Q174 150 166 104Z" fill="url(#yel)"/><path d="M262 114Q250 127 233 126" fill="none" stroke="#8f6200" stroke-width="3"/>
   <ellipse cx="222" cy="104" rx="8" ry="9" fill="url(#iris)" stroke="none"/><circle cx="225" cy="100" r="3" fill="#fff" stroke="none"/><ellipse cx="205" cy="124" rx="15" ry="9" fill="url(#blush)" stroke="none"/>
-  <path d="M20 120Q10 104 24 86Q26 54 56 44Q74 18 108 22Q146 18 162 44Q192 58 194 92Q200 112 186 128Q110 150 20 120Z" fill="#c96a80" stroke="none"/>${pads.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="19" fill="url(#pink)" stroke="#d98398"/>`).join('')}</g></g>`;
+  ${shell}${extra === 'hige' ? '<path d="M246 116Q232 104 218 116Q208 124 202 114Q200 134 222 132Q238 130 246 122Q252 130 264 130Q278 130 276 114Q268 122 262 114Q254 106 246 116Z" fill="url(#nori)" stroke="#0b1510"/>' : ''}</g></g>`;
 
 // One: a red one-eyed cube. Cubes are the plain blocks used for sums.
 const tube = d => `<path d="${d}" stroke="#650d22" stroke-width="24"/><path d="${d}" stroke="#a81f3f" stroke-width="21"/><path d="${d}" stroke="#d6456a" stroke-width="11" transform="translate(-3 -2)"/><path d="${d}" stroke="#f59ab0" stroke-width="3.500" opacity=".8" transform="translate(-6 -3)"/>`;
@@ -110,10 +113,15 @@ function place(obj, rel = '') {
   if (rel === 'しっぽ') return base + top + `<path class="float" d="M158 150Q140 92 164 90Q188 92 178 150Z" fill="url(#yel)" stroke="#a87400" stroke-width="1.500"/>` + front;
   return base + top + front + ({ 'うえ': t(110, 40), 'まえ': t(112, 166), 'となり': t(204, 146) }[rel] || '');
 }
+// Paint drops: the color characters. Saved as img/c-*.svg by make-pictures.js.
+const DROP = { aka: '#e2432c', ao: '#2f8fd8', kiiro: '#ffcb1f', midori: '#4fb06a', orange: '#f58a1f', murasaki: '#9a5cc6', pink: '#f08bb0', chairo: '#9b6236', shiro: '#ffffff', kuro: '#3a3a40' };
+const dropArt = f => { const d = 'M50 3C54 18 68 26 78 40C90 56 88 80 70 90Q50 99 30 90C12 80 10 56 22 40C32 26 46 18 50 3Z'; return `<path d="${d}" fill="${f}" stroke="#00000040" stroke-width="1.500"/><path d="${d}" fill="url(#gloss)"/><ellipse cx="38" cy="57" rx="7" ry="9" fill="#fff"/><ellipse cx="62" cy="57" rx="7" ry="9" fill="#fff"/><ellipse cx="39.500" cy="58" rx="4" ry="6" fill="#17151a"/><ellipse cx="60.500" cy="58" rx="4" ry="6" fill="#17151a"/><circle cx="41" cy="55.500" r="1.600" fill="#fff"/><circle cx="62" cy="55.500" r="1.600" fill="#fff"/><path d="M41 72Q50 75 59 72Q57 83 50 83T41 72Z" fill="#7a2a22"/><path d="M45 79Q50 76 55 79Q50 84 45 79Z" fill="#f08f82"/>`; };
 // Moving set pieces, named by a page's "extra".
 const onigiri = 'M770 250Q800 250 822 292L872 384Q890 424 850 424H690Q650 424 668 384L718 292Q740 250 770 250Z';
 const plate = `${shadow(770, 476, 130)}<path d="M620 440H920L886 474Q770 482 654 474Z" fill="url(#blue)"/><ellipse cx="770" cy="440" rx="150" ry="13" fill="#a9dcf2"/><ellipse cx="770" cy="441" rx="122" ry="8" fill="#4d9cc4"/>`;
 const EXTRA = {
+  santa: `<path d="M700 540Q690 384 830 384T960 540Z" fill="url(#puff)"/><path d="M812 390h36v150h-36Z" fill="url(#rice)"/><rect x="694" y="520" width="272" height="30" rx="15" fill="url(#rice)"/><image class="bob" href="${src('1f385-1f3fb')}" x="703" y="196" width="254" height="254"/>`,
+  melon: `<g transform="translate(650 402) scale(.26)">${shadow(108, 146, 100)}<g stroke-width="1.500">${shell}</g></g>`,
   ramp: `<g stroke-linejoin="round"><path d="M560 285v210h26V292ZM1000 426v70h26v-62Z" fill="url(#woodD)"/><path d="M520 250L1080 430V454L520 274Z" fill="url(#woodD)"/><path d="M520 250L540 240L1100 420L1080 430Z" fill="url(#wood)"/><circle class="marble" cx="560" cy="222" r="31" fill="url(#marb)"/></g>`,
   domino: ['#e2432c', '#ffcb1f', '#4fb06a', '#2f8fd8', '#f08bb0', '#e2432c', '#ffcb1f'].map((f, i) => `<g class="domino" style="animation-delay:${i * .16}s"><rect x="${540 + i * 78}" y="370" width="28" height="126" rx="7" fill="${f}"/><rect x="${540 + i * 78}" y="370" width="28" height="126" rx="7" fill="url(#gloss)"/></g>`).join(''),
   flag: `${shadow(770, 500, 50)}<g stroke-linejoin="round"><rect x="761" y="196" width="18" height="306" rx="9" fill="url(#steel)"/><path d="M766 206V494" stroke="#fff" stroke-width="4"/><circle cx="770" cy="194" r="14" fill="url(#yel)"/><path class="rise" d="M779 214Q830 200 860 232T936 258Q880 262 856 286T779 304Z" fill="url(#puff)"/></g>`,
@@ -125,7 +133,7 @@ const EXTRA = {
 // Things standing on the ground cast a shadow; floating and flying things do not.
 const pic = (c, x, y, s, m = '') => {
   const img = k => `<image class="${k}" href="${src(c)}" width="${s}" height="${s}"/>`, sh = shadow(s / 2, s * .95, s * .42);
-  if (/float|fly|throw|swing|bob/.test(m) || s > 300) return `<g transform="translate(${x} ${y})">${img(m)}</g>`;
+  if (/float|fly|throw|swing|bob|drop/.test(m) || s > 300) return `<g transform="translate(${x} ${y})">${img(m)}</g>`;
   return `<g transform="translate(${x} ${y})">${m === 'hop' ? sh + img(m) : `<g class="${m}">${sh}${img('')}</g>`}</g>`; // a hop leaves its shadow behind; a slide takes it along
 };
 const cloud = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path fill="url(#cloudy)" d="M22 64Q-2 62 2 44Q6 28 28 30Q36 0 72 8Q100-14 124 16Q158 10 162 38Q172 62 146 64Z"/></g>`;
@@ -152,21 +160,24 @@ const BG = {
   jump: () => flat('url(#day)') + sun(600, 110) + cloud(90, 150, 1) + cloud(820, 130, 1.1) + hill('M0 500Q120 330 270 500Z', '#a6dba0') + hill('M820 500Q990 300 1160 500Z', '#a6dba0') + '<path d="M0 500H1200V600H0Z" fill="url(#woodD)"/><path d="M0 526H1200V536H0Z" opacity=".25"/><path d="M0 496H1200V528H0Z" fill="#4fa843"/><path d="M0 501H1200" stroke="#a6e58f" stroke-width="8"/><path d="M0 562H1200M100 526V562M300 526V562M500 526V562M700 526V562M900 526V562M1100 526V562M200 562V600M400 562V600M600 562V600M800 562V600M1000 562V600" stroke="#6d3a15" stroke-width="5" opacity=".7"/>',
   night: () => flat('url(#dusk)') + stars + hill('M0 460Q280 380 620 456T1200 430V600H0Z', '#25455f') + hill('M0 520Q500 470 1200 520V600H0Z', '#1b3449'),
   moon: () => flat('url(#dusk)') + stars + '<circle cx="960" cy="140" r="70" fill="#4aa3d6"/><path d="M915 110q40-30 70 0t30 40q-40 20-60 0t-40-40" fill="#7fc06b"/><circle cx="960" cy="140" r="70" fill="url(#gloss)"/>' + hill('M0 470Q600 370 1200 470V600H0Z', '#f4e3a1') + '<g fill="#cdb25f"><ellipse cx="180" cy="520" rx="70" ry="18"/><ellipse cx="620" cy="560" rx="90" ry="18"/><ellipse cx="1050" cy="520" rx="60" ry="14"/></g>',
+  savanna: () => flat('url(#day)') + sun(980, 130) + cloud(120, 70, 1) + hill('M0 420Q260 330 560 410T1200 370V600H0Z', '#e6b964') + hill('M0 490Q400 440 1200 490V600H0Z', '#d9a04a'),
+  ice: () => flat('#a9cfe4') + hill('M40 440L160 270L260 330L380 440Z', '#cfe8f4') + hill('M820 440L960 240L1060 320L1180 440Z', '#cfe8f4') + hill('M0 440Q600 400 1200 440V600H0Z', '#fff') + snow,
   snow: () => flat('#a9cfe4') + hill('M0 400Q260 300 560 390T1200 350V600H0Z', '#dceef6') + pic('1f332', 40, 230, 210) + '<path d="M145 232l-44 76q22-10 30 4q14-12 28 0q12-14 32-4Z" fill="#fff"/>' + hill('M0 480Q400 420 1200 480V600H0Z', '#fff') + snow
 };
 
 function scene(p, bg) {
-  const [pose, x = 400, move = ''] = p.who || [];
+  const [pose, x = 400, move = '', extra] = p.who || [];
   const bread = `<g transform="translate(260 230)">${shadow(120, 234, 105)}<circle cx="120" cy="120" r="112" fill="#d8843a"/><circle cx="120" cy="120" r="112" fill="url(#gloss)"/><path d="M70 110q50-36 104 0M64 150q56-34 116 0" stroke="#8a4a19" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/><path d="M70 104q50-36 104 0M64 144q56-34 116 0" stroke="#ffd7a3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
   const mochi = `<g transform="translate(570 420)">${shadow(90, 110, 80)}<path d="M8 40H172Q160 112 90 112T8 40Z" fill="url(#woodD)"/><ellipse cx="90" cy="40" rx="83" ry="25" fill="url(#wood)"/><ellipse class="mouthy" cx="90" cy="38" rx="70" ry="20" fill="url(#rice)"/></g>`;
   const balls = `${shadow(820, 542, 95)}${shadow(620, 550, 58)}<circle cx="820" cy="440" r="105" fill="url(#rice)"/><circle class="side" cx="620" cy="490" r="62" fill="url(#rice)"/>`;
   const sign = `<g transform="translate(700 225)"><rect x="4" y="10" width="380" height="150" rx="18" opacity=".25"/><rect width="380" height="150" rx="18" fill="#ffd21f"/><rect width="380" height="150" rx="18" fill="url(#land)"/><rect x="8" y="8" width="364" height="134" rx="12" fill="none" stroke="${INK}" stroke-width="5"/><text x="40" y="108" font-size="92" font-weight="800" fill="${INK}" font-family="Klee One,sans-serif">${p.sign}</text><path d="M260 75h70m-28-30l30 30l-30 30" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const clerk = '<path d="M786 440Q786 346 875 346T964 440Z" fill="url(#rice)"/><path d="M828 440V358Q875 392 922 358V440Z" fill="url(#puff)"/>';
+  const box = p.place ? `<g transform="translate(${p.place[0]} ${p.place[1]}) scale(${p.place[2]})">${place(...p.place.slice(3))}</g>` : '';
   const b = p.bg || bg;
   // True sizes beside T-san: One is knee-high and Ichigo-san is a small turtle. Pages marked "close" are close-ups without him.
-  const friend = (draw, a, z, h) => p.close ? draw(...a) : draw(a[0], (a[2] || 556) - h * z, z, a[1]);
+  const friend = (draw, a, z, h) => p.close ? draw(...a) : draw(a[0], (a[2] || 556) - h * (a[3] || z), a[3] || z, a[1]);
   const zoom = (cx, z) => `translate(600 600) scale(${z}) translate(${-cx} -600)`;
   return `<svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="${p.cam ? zoom(...p.cam) : ''}">
-    <g transform="${p.close ? zoom(600, 1.7) : ''}">${BG[b](p.face)}</g>${p.sign ? sign : ''}${p.balls ? balls : ''}${p.bread ? bread : ''}${p.mochi ? mochi : ''}${p.clerk ? clerk : ''}${p.extra ? EXTRA[p.extra] : ''}${p.place ? `<g transform="translate(${p.place[0]} ${p.place[1]}) scale(${p.place[2]})">${place(...p.place.slice(3))}</g>` : ''}${(p.cubes || []).map(c => cubes(...c)).join('')}${p.op ? p.op.map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="110" font-weight="800" fill="${INK}" font-family="M PLUS Rounded 1c,sans-serif">${t}</text>`).join('') : ''}${(p.props || []).map(a => pic(...a)).join('')}${p.dog ? dog(...p.dog) : ''}
-    ${pose ? `<g transform="translate(${x - 106} 226) scale(.83)">${hero(pose, move)}</g>` : ''}${p.one ? friend(one, p.one, .3, 178) : ''}${p.ichigo ? friend(ichigo, p.ichigo, .26, 164) : ''}</g></svg>`;
+    <g transform="${p.close ? zoom(600, 1.7) : ''}">${BG[b](p.face)}</g>${p.sign ? sign : ''}${p.balls ? balls : ''}${p.bread ? bread : ''}${p.mochi ? mochi : ''}${p.clerk ? clerk : ''}${p.extra ? EXTRA[p.extra] : ''}${p.over ? '' : box}${(p.cubes || []).map(c => cubes(...c)).join('')}${p.op ? p.op.map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="110" font-weight="800" fill="${INK}" font-family="M PLUS Rounded 1c,sans-serif">${t}</text>`).join('') : ''}${(p.props || []).map(a => pic(...a)).join('')}${p.dog ? dog(...p.dog) : ''}
+    ${pose ? `<g transform="translate(${p.flip ? x + 93 : x - 106} 226) scale(${p.flip ? -.83 : .83} .83)">${hero(pose, move, extra)}</g>` : ''}${p.over ? box : ''}${p.zzz ? `<g transform="translate(${p.zzz})" fill="#2b6f97" font-weight="800" font-family="M PLUS Rounded 1c,sans-serif"><g class="float"><text font-size="60">z</text><text x="44" y="-40" font-size="84">z</text><text x="104" y="-96" font-size="110">Z</text></g></g>` : ''}${p.one ? friend(one, p.one, .3, 178) : ''}${p.ichigo ? friend(ichigo, p.ichigo, .26, 164) : ''}${(p.top || []).map(t => pic(...t)).join('')}</g></svg>`;
 }

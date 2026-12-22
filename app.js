@@ -265,6 +265,8 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 /* friends who are alive have moves of their own: [move, what they say, ms]. They can also climb on him, and the crab does choki with him. */
 const DUO = new Set(['climb', 'choki']);
 const PAL_MOVES = {
+  neko: [['hops', 'ニャー！', 2600], ['twirl', 'にゃんにゃん♪', 2600], ['squash', 'ごろごろ…', 3200]],
+  booru: [['hops', 'ポーン！', 2600], ['flip', 'コロコロ！', 2000]],
   kani: [['scuttle', '', 3200], ['snip', 'チョキ チョキ！', 2800], ['hops', 'ぶくぶく…', 2600]],
   wan: [['flip', 'くるん！', 2000], ['hops', 'いち！ いち！', 2600], ['twirl', '', 2400]],
   ichigo: [['upside', 'たすけてー！', 4200], ['squash', 'かくれんぼ！', 3200], ['scuttle', 'のそ のそ…', 5200]],
@@ -315,6 +317,7 @@ act.node = i => {
 };
 // End of any activity: on the path, walk to the next step; otherwise return to its own section.
 function finish(title, to) {
+  arg.busy = 1; // a quick extra tap must not answer a question that isn't there
   const id = arg.node; if (!id) return cheer(title, () => go(to));
   const again = S.path[id]; S.path[id] = 1; save();
   const gifts = again || !id.endsWith('-end') ? [] : ITEMS.filter(x => id === x[4] + '-end').map(x => x[0]);
@@ -325,7 +328,7 @@ function finish(title, to) {
 const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}" data-a="pal"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
 const owned = x => S.all || S.path[x[4] + '-end'];
 const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', with: 'いっしょに あるく' };
-const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 -72 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
+const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 ${x[0] === 'masuku' ? 30 : -72} 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;
 screens.kigae = () => {
   const gifts = arg.gifts || [], pal = ITEMS.find(x => x[0] === S.look.with);
   const next = () => act.dressed(); keys = { ' ': next, Enter: next };
@@ -832,7 +835,16 @@ act.them = () => speak(plain2(arg.s.turns[arg.n][0]));
 const plain2 = t => t.replace(/\^は/g, 'は').replace(/ /g, '');
 act.mine = () => speak(plain2(arg.s.turns[arg.n][1]));
 act.reply = (v, el) => { if (v !== arg.s.turns[arg.n][1]) { oops(); el.classList.add('bad'); return; } yay(); arg.said = 1; show(); act.mine(); };
-act.said = () => { tap(); arg.said = 0; arg.o = null; if (++arg.n < arg.s.turns.length) { show(); act.them(); } else { S.talk[arg.s.id] = (S.talk[arg.s.id] || 0) + 1; save(); hush(); finish('おしゃべり じょうず！', 'talk'); } };
+act.said = () => { tap(); arg.said = 0; arg.o = null; if (++arg.n < arg.s.turns.length) { show(); act.them(); } else { S.talk[arg.s.id] = (S.talk[arg.s.id] || 0) + 1; save(); hush(); go('script', { s: arg.s, node: arg.node }); } };
+// Acting it out with a grown-up: the whole talk on one page, with the parts swapped by a button.
+screens.script = () => {
+  if (!arg.s) { view = 'talk'; return screens.talk(); }
+  const s = arg.s, mine = i => (i % 2 === 1) !== !!arg.swap; keys = { Enter: act.acted };
+  return head('おうちの ひとと やってみよう', 'talk') + `<div class="wrap script"><div class="play">${s.turns.flatMap(t => [t[0], t[1]]).map((t, i) => `<button class="line ${i % 2 ? 'r' : ''} ${mine(i) ? 'mine' : ''}" data-a="sound" data-v="${plain2(t)}">${i % 2 ? '' : `<img src="${src(s.who)}" alt="">`}<span class="bub">${markup(t)}</span><em>${mine(i) ? 'きみ' : 'おうちの ひと'}</em></button>`).join('')}</div>
+    <div class="row"><button class="big" data-a="swap">${I('again')} やくを こうたい</button><button class="big sun" data-a="acted">${I('ok')} できた！</button></div></div>`;
+};
+act.swap = () => { arg.swap = !arg.swap; tap(); show(); };
+act.acted = () => { hush(); finish('おしゃべり じょうず！', 'talk'); };
 
 /* find it in town */
 screens.find = () => head('まちで さがそう') + `<div class="wrap levels">${MISSIONS.map(([id, k, y, t]) => `<div class="card"><ruby class="kj" style="color:var(--red)">${k}<rt style="font-size:.28em">${y}</rt></ruby>${t}${S.found[id] ? `<button class="big sun" disabled style="opacity:1">${I('star')} みつけた</button>` : `<button class="big" data-a="found" data-v="${id}">みつけた！</button>`}</div>`).join('')}</div>`;

@@ -86,10 +86,18 @@ header button{display:grid;place-items:center;width:56px;height:56px;border-radi
 .card[disabled]{opacity:.5;cursor:default;filter:grayscale(1)}
 .card img{width:84px;height:84px}.card small{font-size:17px}
 .track{width:100%;height:16px;background:#d6e8eb;border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--sun)}
-.chart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:760px;margin:auto}
-.chart button{background:var(--paper);border-radius:16px;font-size:clamp(28px,5vw,46px);line-height:1.35;padding:4px}
-.chart button:hover{background:var(--sun)}.chart button.ok{box-shadow:inset 0 -7px 0 var(--sun)}
-.chart button small{display:block;font-size:17px;line-height:1.1;color:#6a574b}
+.wrap.wide{max-width:1240px}.scroller{overflow-x:auto;padding:6px 4px 12px}
+.chart{display:flex;gap:6px;min-width:900px}.fam{flex:1;display:grid;grid-template-rows:repeat(5,1fr);gap:6px}.fam.gap{margin-left:14px}
+.f0{--c:#ffd3cc;--k:#c93d28}.f1{--c:#ffe0b8;--k:#b35a00}.f2{--c:#fff0a6;--k:#8a6a00}.f3{--c:#dcf2b4;--k:#4f7a10}.f4{--c:#bdeccb;--k:#1b7a45}.f5{--c:#b9ecea;--k:#0d7377}.f6{--c:#c3e2ff;--k:#1f62ad}.f7{--c:#d5d6ff;--k:#4a4ac0}.f8{--c:#ead0fb;--k:#8438b0}.f9{--c:#ffd0e6;--k:#b52c74}.fx{--c:#fff;--k:#51666d}
+.chart button{background:var(--c);border-radius:14px;font-size:clamp(28px,3.1vw,42px);line-height:1.1;padding:2px 0 6px;height:clamp(60px,9.6vh,80px);box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--k) 35%,transparent);position:relative;min-width:0}
+.chart button:hover{filter:brightness(.95)}.chart button.on{background:var(--k);color:#fff}.chart button.on small{color:#fff}
+.chart button.ok::after{content:"★";position:absolute;right:3px;top:1px;font-size:13px;line-height:1;color:var(--k)}.chart button.on.ok::after{color:#fff}
+.chart button small{display:block;font-size:15px;line-height:1;color:var(--ink)}
+.kana-top{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-bottom:12px}.kana-card{display:flex;align-items:center;gap:26px;min-height:168px;padding:12px 24px;border-radius:26px;background:var(--c);border:5px solid var(--k)}
+.big-k{background:#fff;color:var(--k);border-radius:22px;font-size:84px;line-height:1.1;width:136px;height:132px;padding:0}.big-k small{display:block;font-size:22px;line-height:1;color:var(--ink)}
+.kword{flex:1;display:flex;align-items:center;gap:22px;background:none;text-align:left;padding:0;min-width:0}.kword img{width:124px;height:124px;object-fit:contain}.kword .num{font-size:96px}.kword>span:last-child{flex:1;align-items:center;align-content:center;display:flex;flex-wrap:wrap;gap:8px 20px}
+.spell{display:inline-flex;flex-wrap:wrap;gap:5px}.spell b{background:#fff;border-radius:12px;min-width:1.35em;text-align:center;font-size:clamp(28px,3.4vw,46px);line-height:1.45;padding:0 3px}.spell b.hit{background:var(--k);color:#fff}.hint{font-size:26px;margin:0}.hint svg{vertical-align:-5px}
+@media(max-width:760px){.kana-top{grid-template-columns:1fr;justify-items:stretch}.kana-card{gap:12px;padding:10px;min-height:130px}.big-k{font-size:52px;width:80px;height:90px;flex:none}.big-k small{font-size:16px}.kword{gap:10px}.kword img{width:74px;height:74px}.spell b{font-size:24px}.kword .num{font-size:56px}}
 .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
 .num{font:700 64px/84px var(--en);color:var(--red)}
 .sum{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}.sum b{font:700 52px/1 var(--en)}.cubes{max-width:100%;height:auto}
@@ -265,8 +273,8 @@ header button{display:grid;place-items:center;width:56px;height:56px;border-radi
 
 /* depth: light from above on everything that can be pressed */
 .big,.node,.speaker{background-image:linear-gradient(#ffffff70,#ffffff00 45%,#00000014)}
-.card,.opt,.chart button,.places button{background-image:linear-gradient(#fff,#f7efe0)}
-.places button:hover,.chart button:hover{background-image:linear-gradient(#ffe88f,#ffcb1f)}
+.card,.opt,.places button{background-image:linear-gradient(#fff,#f7efe0)}
+.places button:hover{background-image:linear-gradient(#ffe88f,#ffcb1f)}
 .card,.opt{box-shadow:inset 0 3px 0 #fff,0 6px 0 #a9d0d8,0 14px 22px #0b4a5e2e}
 .opt.good{background-image:linear-gradient(#f1fff0,#c9efcd)}
 .node{box-shadow:inset 0 5px 6px #ffffffb0,inset 0 -7px 8px #0000001c,0 8px 0 #33231b55,0 16px 18px #33231b38}

@@ -356,7 +356,28 @@ act.match = async (v, el) => {
 };
 
 /* kana */
-const chart = k => head(k ? 'カタカナ' : 'ひらがな') + `<div class="wrap"><div class="row"><button class="big" data-a="kana" data-v="${k}">${I('star')} おとあて クイズ</button></div><div class="chart">${ROWS.map(r => [...r].map(h => h === ' ' ? '<span></span>' : `<button data-a="sound" data-v="${h}" class="${S.kana[k ? toKata(h) : h]?.ok ? 'ok' : ''}">${k ? toKata(h) + `<small>${h}</small>` : h}</button>`).join('') + '<span></span>'.repeat(5 - r.length)).join('')}</div></div>`;
+// The whole chart lies sideways: one column for each family of sounds, each with its own color. が is the color of か, because they are the same letters with dots.
+const FAMILY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 5, 5];
+const famOf = h => FAMILY[ROWS.findIndex(r => r.includes(h))];
+const kanaSpell = (w, c) => w.split(' ').map(p => `<span class="spell">${[...p].map(x => `<b class="${x === c ? 'hit' : ''}">${x}</b>`).join('')}</span>`).join('');
+const kanaCard = (h, k) => {
+  if (!h) return `<p class="hint">${I('play')} もじを おしてね！</p>`;
+  const c = k ? toKata(h) : h, [w, p] = KANA_WORDS[c];
+  return `<button class="big-k" data-a="sound" data-v="${h}">${c}${k ? `<small>${h}</small>` : ''}</button>` + (w ? `<button class="kword" data-a="sound" data-v="${w}">${pics(p)}<span>${kanaSpell(w, c)}</span></button>` : '<p class="hint">めったに つかわない もじだよ</p>');
+};
+const chart = k => {
+  const all = ROWS.join('').replace(/ /g, ''), step = d => () => act.letter(all[(all.indexOf(arg.c) + d + all.length) % all.length]);
+  arg.k = k; keys = { ArrowRight: step(1), ArrowLeft: () => arg.c ? step(-1)() : act.letter(all[0]), ' ': () => act.letter(arg.c || all[0]) };
+  return head(k ? 'カタカナ' : 'ひらがな') + `<div class="wrap wide"><div class="kana-top"><div class="kana-card f${arg.c ? famOf(arg.c) : 'x'}" aria-live="polite">${kanaCard(arg.c, k)}</div><button class="big" data-a="kana" data-v="${k}">${I('star')} おとあて クイズ</button></div>
+    <div class="scroller"><div class="chart">${ROWS.map((r, i) => `<div class="fam f${FAMILY[i]}${i === 10 ? ' gap' : ''}">${[...r].map(h => h === ' ' ? '<span></span>' : `<button data-a="letter" data-v="${h}" class="${S.kana[k ? toKata(h) : h]?.ok ? 'ok' : ''}${arg.c === h ? ' on' : ''}">${k ? toKata(h) + `<small>${h}</small>` : h}</button>`).join('')}</div>`).join('')}</div></div></div>`;
+};
+act.letter = async h => {
+  const a = arg, turn = a.turn = (a.turn || 0) + 1, card = $('.kana-card'); a.c = h; if (!card) return;
+  card.className = 'kana-card f' + famOf(h); card.innerHTML = kanaCard(h, a.k);
+  document.querySelectorAll('.chart button').forEach(b => { b.classList.toggle('on', b.dataset.v === h); if (b.dataset.v === h) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  await speak(h); await wait(250); const w = KANA_WORDS[a.k ? toKata(h) : h][0];
+  if (w && arg === a && a.turn === turn) await speak(w);
+};
 screens.hira = () => chart(0); screens.kata = () => chart(1);
 act.sound = v => speak(v);
 const ASKABLE = ROWS.join('').replace(/[ をぢづ]/g, '');

@@ -200,7 +200,7 @@ screens.home = () => {
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
     const t = $('.walker'); if (!t) return;
-    antics(1);
+    antics(1); palMoves();
     // Only the lands on screen move, so the laptop has less to do.
     const eye = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '80px' });
     document.querySelectorAll('.land').forEach(x => eye.observe(x));
@@ -220,13 +220,40 @@ screens.home = () => {
 // Every so often he does something silly on the path, never the same thing twice running.
 let anticTimer, lastAntic;
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
+/* friends who are alive have moves of their own: [move, what they say, ms]. They can also climb on him, and the crab does choki with him. */
+const DUO = new Set(['climb', 'choki']);
+const PAL_MOVES = {
+  kani: [['scuttle', '', 3200], ['snip', 'チョキ チョキ！', 2800], ['hops', 'ぶくぶく…', 2600]],
+  wan: [['flip', 'くるん！', 2000], ['hops', 'いち！ いち！', 2600], ['twirl', '', 2400]],
+  ichigo: [['upside', 'たすけてー！', 4200], ['squash', 'かくれんぼ！', 3200], ['scuttle', 'のそ のそ…', 5200]],
+  inu: [['zoom', '', 2800], ['hops', 'ワン！ ワン！', 2600], ['twirl', 'しっぽ まてー！', 2600]],
+  tori: [['loop', '', 2800], ['hops', 'オハヨー！', 2600], ['waddle', 'ピピピ♪', 2600]],
+  pengin: [['slide', 'つるーん！', 3200], ['waddle', 'よち よち', 3000], ['hops', '', 2600]]
+};
+let palTimer, lastPal;
+function palDo(el, move, says, ms) {
+  clearTimeout(palTimer); if (!el) return;
+  el.dataset.move = move; $('.says', el).textContent = says;
+  palTimer = setTimeout(() => { delete el.dataset.move; $('.says', el).textContent = ''; palMoves(); }, ms);
+}
+function palMoves() {
+  clearTimeout(palTimer);
+  palTimer = setTimeout(() => {
+    const el = $('.walker .pal'), list = PAL_MOVES[S.look.with]; if (view !== 'home' || !el || !list || calm.matches) return;
+    if (document.hidden || el.dataset.move || $('.walker').classList.contains('going')) return palMoves();
+    lastPal = pick(list.filter(m => m !== lastPal)); palDo(el, ...lastPal);
+  }, 4000 + Math.random() * 6000);
+}
 function antics(first) {
   clearTimeout(anticTimer);
   anticTimer = setTimeout(() => {
     const el = $('.walker svg'); if (view !== 'home' || !el) return;
     if (document.hidden) return antics();
-    const k = lastAntic = pick(Object.keys(ANTICS).filter(k => k !== lastAntic && (k !== 'bike' || S.look.with === 'bike') && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
+    // Now and then he and the friend beside him do something together.
+    const pal = $('.walker .pal'), duo = !calm.matches && !DUO.has(lastAntic) && PAL_MOVES[S.look.with] ? S.look.with === 'kani' ? ['climb', 'choki'] : ['climb'] : [];
+    const k = lastAntic = duo.length && Math.random() < .35 ? pick(duo) : pick(Object.keys(ANTICS).filter(k => k !== lastAntic && !DUO.has(k) && (k !== 'bike' || S.look.with === 'bike') && (!calm.matches || k === 'smile' || k === 'funny'))), rest = el.innerHTML;
     el.innerHTML = dressed(S.look, ANTICS[k][1]); el.dataset.antic = k; $('.walker').classList.toggle('riding', k === 'bike');
+    if (DUO.has(k)) palDo(pal, k, k === 'choki' ? 'チョキ！' : '', ANTICS[k][0]);
     anticTimer = setTimeout(() => { if (el.isConnected) { el.innerHTML = rest; delete el.dataset.antic; $('.walker').classList.remove('riding'); } antics(); }, ANTICS[k][0]);
   }, first ? 3000 : 5000 + Math.random() * 7000);
 }
@@ -253,7 +280,7 @@ function finish(title, to) {
 }
 
 /* presents: dress up, and choose who walks along */
-const palArt = x => `<div class="pal pal-${x[0]}"><img src="${src(x[3])}" alt="${x[1]}"></div>`;
+const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
 const owned = x => S.all || S.path[x[4] + '-end'];
 const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', with: 'いっしょに あるく' };
 const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 -72 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;

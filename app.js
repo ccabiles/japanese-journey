@@ -13,17 +13,19 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, music: true, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, again: {}, last: {}, log: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn', 'again']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math', 'pref']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
+  o.last = { ...b.last }; for (const i in a.last) if (!(o.last[i] > a.last[i])) o.last[i] = a.last[i];
+  o.log = { ...b.log }; for (const d in a.log) { const x = a.log[d], y = o.log[d] || {}, big = k => { const m = { ...y[k] }; for (const i in x[k]) m[i] = Math.max(x[k][i], m[i] || 0); return m; }; o.log[d] = { r: big('r'), ok: big('ok'), miss: big('miss') }; }
   return o;
 }
 let doc = null, voiceCol = null, recs = {}, ready = false, timer, writing = false, cloud = 'wait';
@@ -71,7 +73,12 @@ async function local() {
   } catch {}
 }
 function markDay() { const d = today(); if (!S.days.includes(d)) { S.days.push(d); save(); } }
-const mark = (group, key, ok) => { const v = S[group][key] ||= { ok: 0, miss: 0 }; v[ok ? 'ok' : 'miss']++; save(); };
+// A short diary for the weekly note: what was read, answered and missed on each day. Four weeks are kept.
+function diary(k, key) {
+  const d = S.log[today()] ||= { r: {}, ok: {}, miss: {} }; d[k][key] = (d[k][key] || 0) + 1;
+  Object.keys(S.log).sort().slice(0, -28).forEach(x => delete S.log[x]);
+}
+const mark = (group, key, ok) => { if (/^(words|kana|kanji)$/.test(group)) diary(ok ? 'ok' : 'miss', group + ':' + key); const v = S[group][key] ||= { ok: 0, miss: 0 }; v[ok ? 'ok' : 'miss']++; save(); };
 const lineKey = (s, i) => `${s.id}-${i}${s.pages[i].v || ''}`;
 const openStories = () => S.all ? STORIES.length : Math.min(STORIES.length, Math.max(1, S.days.length));
 const levelOpen = i => S.all || i === 0 || LEVELS[i].free || LEVELS[i - 1].words.filter(w => S.words[w[0]]?.ok).length >= NEED;
@@ -155,12 +162,13 @@ async function readLine(el, text, say, key) {
 
 /* ---------- screens ---------- */
 let view = 'home', arg = {}, screens = {}, act = {}, keys = null;
-const head = (t, to = 'home') => (arg.node && (to = 'home'), `<header><button data-a="go" data-v="${to}" aria-label="もどる">${I(to === 'home' ? 'home' : 'back')}</button><h1>${markup(t)}</h1></header>`);
-function show() { keys = null; app.innerHTML = `<main>${screens[view]()}</main>`; }
+const UNDER = { hira: 'moji', kata: 'moji', kanji: 'moji', math: 'more', map: 'more', art: 'more', songs: 'more', find: 'more', badges: 'more' }; // screens reached through another one go back to it
+const head = (t, to = UNDER[view] || 'home') => (arg.node && (to = 'home'), `<header><button data-a="go" data-v="${to}" aria-label="もどる">${I(to === 'home' ? 'home' : 'back')}</button><h1>${markup(t)}</h1></header>`);
+function show(enter = '') { keys = null; app.innerHTML = `<main class="${enter}">${screens[view]()}</main>`; }
 function go(v, a = {}) {
   if (rec) stopRec(true);
   stopSong();
-  hush(); clearInterval(lit); view = screens[v] ? v : 'home'; arg = a; if (view === 'home') arg.fresh = 1; show(); scrollTo(0, 0); Music.hush(false); if (view !== 'home') Music.stop(); tuneSoon();
+  hush(); clearInterval(lit); view = screens[v] ? v : 'home'; arg = a; if (view === 'home') arg.fresh = 1; show(view === 'story' ? 'openbook' : 'enter'); scrollTo(0, 0); Music.hush(false); if (view !== 'home') Music.stop(); tuneSoon();
   const h = view === 'home' || view === 'start' ? '' : view; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
 }
 act.go = v => { tap(); go(v); };
@@ -212,7 +220,7 @@ screens.home = () => {
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
   const line = a => a.map((n, i) => i ? `C${a[i - 1].x} ${a[i - 1].y + 60} ${n.x} ${n.y - 60} ${n.x} ${n.y}` : `M${n.x} ${n.y}`).join('');
   const pal = ITEMS.find(x => x[0] === S.look.with);
-  const waiting = at.li >= openStories() && !S.all && !S.path[at.id];
+  const waiting = at.li >= openStories() && !S.all && !S.path[at.id], memo = oldStory(waiting);
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
     const t = $('.walker'); if (!t) return;
@@ -224,7 +232,7 @@ screens.home = () => {
     if (from !== at) { t.style.left = at.x + '%'; t.style.top = at.y + 'px'; const svg = $('svg', t), rest = svg.innerHTML; svg.innerHTML = `<g ${at.x < from.x ? 'transform="translate(240 0) scale(-1 1)"' : ''}>${dressed(S.look, () => S.look.with === 'bike' ? hero('point', 'walk fast', 'bike') : hero('run', 'walk'))}</g>`; t.classList.add('going'); setTimeout(() => { t.classList.remove('going'); if (svg.isConnected) svg.innerHTML = rest; }, 1500); // on his bike if he chose it, otherwise on foot
       arg.from = null; }
   }, 60);
-  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('hira', 'あ', 'ひらがな')}${place('kata', 'ア', 'カタカナ')}${place('kanji', '山', 'かんじ')}${place('math', 'one', 'かず')}${place('map', '1f5fe', 'ちず')}${place('art', '1f3a8', 'おえかき')}${place('songs', '1f3b5', 'うた')}${place('talk', '1f4ac', 'おしゃべり')}${place('find', '1f50d', 'さがそう')}${place('badges', '1f3c5', 'バッジ')}${place('kigae', '1f381', 'きせかえ')}</nav>
+  return `<nav class="places">${place('shelf', '1f4d6', 'おはなし')}${place('words', '1f34e', 'ことば')}${place('moji', 'あ', 'もじ')}${place('talk', '1f4ac', 'おしゃべり')}${place('kigae', '1f381', 'きせかえ')}${place('more', '1f9f8', 'もっと')}</nav>
   <section class="map" style="height:${mapH}px">${LANDS.map(floorArt).join('')}${LANDS.map((l, i) => `<div class="land${l.story === 'tsuki' ? ' dark' : ''}" style="top:${l.top}px;height:${l.h}px">
       ${scenery(l, i)}
       ${l.story === 'iro' ? easel() : ''}
@@ -232,16 +240,17 @@ screens.home = () => {
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
     <div class="walker" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p>' : ''}</div></section>
+  ${memo ? `<button class="memo" data-a="reread" data-v="${memo.id}"><img src="img/ichigo.svg" alt=""><span class="cov"><img src="${src(memo.pic)}" alt=""></span><b>また よもう！</b></button>` : ''}
   <button class="tunes-btn ${S.music ? '' : 'off'}" data-a="music" aria-pressed="${S.music}" aria-label="おんがく"><img src="img/1f3b5.webp" alt=""></button>
   <div class="grown"><button data-a="go" data-v="parent">Grown-ups</button></div>`;
 };
 act.music = (_, b) => { S.music = !S.music; save(); b.setAttribute('aria-pressed', S.music); b.classList.toggle('off', !S.music); tune(); };
 /* tap anything along the path: it makes its sound, jumps, and says its name */
 const bubble = (el, name, says) => {
-  const map = $('.map'), m = map.getBoundingClientRect(), r = el.getBoundingClientRect(); $('.poke-say')?.remove();
+  const map = $('.map') || $('.stage') || $('.start'), m = map.getBoundingClientRect(), r = el.getBoundingClientRect(); $('.poke-say')?.remove();
   map.insertAdjacentHTML('beforeend', `<div class="poke-say" aria-live="polite"><b>${name}</b>${says ? `<span>${says}</span>` : ''}</div>`);
   const b = $('.poke-say'), w = b.offsetWidth / 2 + 8; b.style.left = Math.min(m.width - w, Math.max(w, r.left + r.width / 2 - m.left)) + 'px'; 
-  const high = r.top - b.offsetHeight - 6 < $('.places').getBoundingClientRect().bottom; // no room above it: the bubble goes below
+  const high = r.top - b.offsetHeight - 6 < ($('.places') ? $('.places').getBoundingClientRect().bottom : m.top); // no room above it: the bubble goes below
   b.style.top = (high ? r.bottom + b.offsetHeight + 8 : r.top - 6) - m.top + 'px';
   return b;
 };
@@ -253,6 +262,14 @@ act.poke = async (v, el) => {
   S.poked[v] = (S.poked[v] || 0) + 1; save();
   const me = talkId; Music.hush(true); await wait(650); if (me !== talkId || view !== 'home') return;
   await speak(name + (says ? '。' + says : ''));
+};
+// The same inside a story picture.
+act.touch = async (v, el) => {
+  if (v === 'me') { try { Music.fx('boing', sound()); } catch {} } const [name, fx, says] = POKE[v].split('|'); hush(); clearInterval(lit);
+  el.classList.remove('poked'); void el.getBoundingClientRect(); el.classList.add('poked'); setTimeout(() => el.classList.remove('poked'), 800);
+  const b = bubble(el, name, says), at = view; setTimeout(() => b.remove(), 3000); if (v !== 'me') try { Music.fx(fx, sound()); } catch {}
+  S.poked[v] = (S.poked[v] || 0) + 1; save();
+  const me = talkId; await wait(450); if (me === talkId && view === at) speak((v === 'me' ? says : name + (says ? '。' + says : '')).replace(/ /g, ''));
 };
 act.pal = () => {
   const el = $('.walker .pal'), list = PAL_MOVES[S.look.with], x = ITEMS.find(i => i[0] === S.look.with); tap();
@@ -342,6 +359,20 @@ act.dressed = () => { tap(); go('home', { from: arg.back || null }); };
 
 screens.shelf = () => { const n = openStories(); return head('おはなし') + `<div class="wrap levels">${STORIES.map((s, i) => `<button class="card" data-a="story" data-v="${s.id}" ${i < n ? '' : 'disabled'}><img src="${src(s.pic)}" alt=""><span>${i < n ? markup(s.title) : 'また あした'}</span><span class="dots">${[1, 2, 3].map(k => `<i class="${(S.read[s.id] || 0) >= k ? 'star' : ''}"></i>`).join('')}</span></button>`).join('')}</div>`; };
 
+/* the letters, and everything else that is not on the short top menu */
+const shelfOf = (t, list) => head(t) + `<div class="wrap levels">${list.map(([v, img, n]) => `<button class="card" data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b class="glyph">${img}</b>`}<span>${n}</span></button>`).join('')}</div>`;
+screens.moji = () => shelfOf('もじ', [['hira', 'あ', 'ひらがな'], ['kata', 'ア', 'カタカナ'], ['kanji', '山', 'かんじ']]);
+screens.more = () => shelfOf('もっと', [['songs', '1f3b5', 'うた'], ['art', '1f3a8', 'おえかき'], ['math', 'one', 'かず'], ['map', '1f5fe', 'ちず'], ['find', '1f50d', 'さがそう'], ['badges', '1f3c5', 'バッジ']]);
+
+/* Reading an old story again builds speed. Every second day he plays, and whenever today's land is finished, Ichigo-san offers the one he has not read for longest. */
+const daysAgo = d => d ? Math.round((new Date(today()) - new Date(d)) / 864e5) : 99;
+function oldStory(waiting) {
+  const list = STORIES.filter(s => S.read[s.id]);
+  if (list.length < 3 || S.again[today()] || !(waiting || S.days.length % 2 === 0)) return null;
+  return list.filter(s => daysAgo(S.last[s.id]) >= 2).sort((a, b) => daysAgo(S.last[b.id]) - daysAgo(S.last[a.id]) || S.read[a.id] - S.read[b.id])[0] || null;
+}
+act.reread = id => { tap(); go('story', { s: STORIES.find(s => s.id === id), p: 0, w: -1, again: 1 }); };
+
 /* story reader */
 act.story = id => { tap(); go('story', { s: STORIES.find(s => s.id === id), p: 0, w: -1 }); };
 screens.story = () => {
@@ -360,8 +391,13 @@ act.step = () => {
   arg.w++; if (arg.w >= ws.length) return act.turn();
   ws.forEach((w, i) => w.classList.toggle('on', i === arg.w));
 };
-act.turn = () => { tap(); hush(); clearInterval(lit); arg.w = -1; if (++arg.p < arg.s.pages.length) show(); else { go('ask', { s: arg.s, node: arg.node }); } };
-act.prev = () => { if (arg.p) { tap(); hush(); clearInterval(lit); arg.p--; arg.w = -1; show(); } };
+act.turn = () => { tap(); hush(); clearInterval(lit); arg.w = -1; if (++arg.p < arg.s.pages.length) flip(''); else { go('ask', { s: arg.s, node: arg.node, again: arg.again }); } };
+// The old picture turns away like the page of a book, and the new one is already underneath.
+function flip(way) {
+  const old = $('.stage .scene')?.cloneNode(true); show(); if (!old || calm.matches) return;
+  const l = document.createElement('div'); l.className = 'leaf ' + way; l.append(old); $('.stage').append(l); fx('whoosh'); setTimeout(() => l.remove(), 720);
+}
+act.prev = () => { if (arg.p) { tap(); hush(); clearInterval(lit); arg.p--; arg.w = -1; flip('back'); } };
 screens.ask = () => {
   if (!arg.s) arg = { s: STORIES[0] }; const { s } = arg;
   return head(s.title, 'shelf') + `<div class="wrap game"><h1 class="line">${wordsHtml(s.q.t)}</h1><div class="opts">${s.q.o.map(([c, t]) => `<button class="opt" data-a="answer" data-v="${c}">${pics(c)}${t}</button>`).join('')}</div></div>`;
@@ -369,14 +405,14 @@ screens.ask = () => {
 act.answer = async (v, el) => {
   if (arg.busy) return; if (v !== arg.s.q.a) { oops(); el.classList.add('bad'); return; }
   arg.busy = 1; el.classList.add('good'); yay(); const s = arg.s; await speak(s.q.o.find(o => o[0] === v)[1]);
-  if (arg.s === s && view === 'ask') go('chat', { s, node: arg.node });
+  if (arg.s === s && view === 'ask') go('chat', { s, node: arg.node, again: arg.again });
 };
 screens.chat = () => {
   if (!arg.s) arg = { s: STORIES[0] }; const t = arg.s.talk;
   return head('おうちの ひとと はなそう', 'shelf') + `<div class="wrap game"><div class="duo">${meSvg('wave', 'talk')}<p class="bub">${markup(t.ask)}</p></div><button class="big sun" data-a="askhear">${I('play')} きく</button><p class="bub" style="border-style:dashed">${t.frame}</p><button class="big" data-a="chatted">${I('ok')} はなした！</button></div>`;
 };
 act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
-act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
+act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.last[id] = today(); diary('r', id); if (arg.again) { S.again[today()] = 1; S.talk['story-' + id] = 1; save(); hush(); return finish('すらすら よめたね！', 'home'); } S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
 screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
@@ -854,18 +890,49 @@ screens.badges = () => head('バッジ') + `<div class="wrap levels">${BADGES.ma
 /* ---------- grown-ups ---------- */
 let rec = null, note = '', confirmReset = false, open = {};
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// The last seven days, in a few lines a parent can act on at dinner.
+function weekNote() {
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const add = k => { const o = {}; days.forEach(d => Object.entries(S.log[d]?.[k] || {}).forEach(([i, n]) => o[i] = (o[i] || 0) + n)); return o; };
+  const r = add('r'), ok = add('ok'), miss = add('miss'), name = k => k.split(':')[1], played = days.filter(d => S.days.includes(d)).length;
+  const good = Object.keys(ok).filter(k => { const v = S[k.split(':')[0]]?.[name(k)]; return v && v.ok >= 2 && v.ok >= v.miss * 2 && ok[k] > (miss[k] || 0); }).sort((a, b) => name(b).length - name(a).length);
+  const hard = Object.keys(miss).filter(k => miss[k] >= (ok[k] || 0) && !good.includes(k)).sort((a, b) => miss[b] - miss[a]);
+  const ja = a => `<b class="ja">${a.map(k => esc(name(k))).join('、 ')}</b>`, h = hard[0], w = h && name(h), latest = STORIES.filter(s => S.last[s.id]).sort((a, b) => S.last[a.id] < S.last[b.id] ? 1 : -1)[0];
+  const tip = h?.startsWith('kana:') ? `Take turns naming things that have <b class="ja">${esc(w)}</b> in them.` : h?.startsWith('kanji:') ? `Write <b class="ja">${esc(w)}</b> on paper, hide it somewhere at home, and ask T-chan to find it and read it.` : h ? `Say <b class="ja">${esc(w)}</b> together three times: slowly with a clap for each sound, then faster, then as one word.` : latest ? `Ask <b class="ja">${markup(latest.talk.ask)}</b> (${latest.talk.en})` : 'Ask T-chan to show you a favorite story.';
+  return `<section class="week"><h2>This week</h2>${!played || !(Object.keys(r).length + Object.keys(ok).length) ? '<p>Play for a day or two and a short note will appear here: words read well, words to practice, and one idea for dinner.</p>' : `<ul><li>Played on <b>${played} of the last 7 days</b>${Object.keys(r).length ? ' and read ' + Object.entries(r).map(([id, n]) => { const s = STORIES.find(s => s.id === id); return s ? `“${s.en}”${n > 1 ? ` ${n} times` : ''}` : ''; }).filter(Boolean).join(', ') : ''}.</li>
+    <li>${good.length ? `Reads well now: ${ja(good.slice(0, 10))}` : 'New words are still settling in. A word counts here once it has been read correctly at least twice.'}</li><li>${hard.length ? `Still hard: ${ja(hard.slice(0, 6))}` : 'Nothing was hard this week.'}</li></ul>`}<p class="note"><b>At dinner:</b> ${tip}</p></section>`;
+}
+/* recording a whole story, one line after another */
+const studioLines = s => [...s.pages.map((p, i) => ({ key: lineKey(s, i), t: p.t, en: p.en, p })), { key: s.id + '-ask', t: s.talk.ask, en: s.talk.en, p: s.pages.at(-1) }];
+const studioList = () => {
+  if (!voiceCol) return '<p class="note">Recording is not available in this browser.</p>';
+  const has = s => studioLines(s).filter(l => recs[l.key]).length, best = [...STORIES].sort((a, b) => (S.read[b.id] || 0) - (S.read[a.id] || 0)).slice(0, 3);
+  return `<p style="margin-top:8px"><b>The easy way:</b> pick a story and read it page by page. Three favorites are a good start, and one takes about two minutes.</p><div class="acts pickrec">${best.map(s => `<button class="ctl" data-a="studio" data-v="${s.id}">● ${s.en} (${has(s)} of ${s.pages.length + 1})</button>`).join('')}</div>`;
+};
+act.studio = id => { const s = STORIES.find(s => s.id === id), i = studioLines(s).findIndex(l => !recs[l.key]); note = ''; go('studio', { s, i: Math.max(0, i) }); };
+screens.studio = () => {
+  if (!arg.s) { view = 'parent'; return screens.parent(); }
+  const all = studioLines(arg.s), l = all[arg.i], on = rec?.key === l.key, has = recs[l.key];
+  keys = { ' ': () => act.rec(l.key), ArrowRight: () => act.snext(1), ArrowLeft: () => act.snext(-1) };
+  return head('Record: ' + arg.s.en, 'parent') + `<section class="story studio" lang="en"><div class="stage">${scene(l.p, arg.s.bg)}</div><div class="text"><p class="line" lang="ja">${markup(l.t)}</p><p>${l.en}</p>
+    <div class="bar"><button class="big sun" data-a="snext" data-v="-1" ${arg.i && !on ? '' : 'disabled'}>${I('back')}</button><button class="big ${on ? 'recon' : ''}" data-a="rec" data-v="${l.key}">${on ? '■ Stop' : has ? '● Record again' : '● Record'}</button>${has && !on ? `<button class="big sun" data-a="demo" data-v="${l.key}" data-s="">${I('play')} Listen</button>` : ''}
+    <button class="big sun" data-a="snext" data-v="1" ${on ? 'disabled' : ''}>${arg.i === all.length - 1 ? 'Done' : 'Next'} ${I('next')}</button></div>
+    <span class="dots">${all.map((x, i) => `<i class="${i === arg.i ? 'on' : recs[x.key] ? 'star' : ''}"></i>`).join('')}</span><p class="how" role="status">${on ? 'Recording. Press Stop when you finish the line.' : note && note !== 'Recording saved.' ? note : has ? 'Saved. Go to the next line, or record this one again.' : 'Press Record, wait a moment, then read the line. The space bar works too.'}</p></div></section>`;
+};
+act.snext = n => { if (rec) return; hush(); note = ''; arg.i += +n; if (arg.i < 0) arg.i = 0; if (arg.i >= studioLines(arg.s).length) return go('parent'); show(); };
 screens.parent = () => {
   const tricky = Object.entries({ ...S.kana, ...S.words, ...S.kanji }).filter(([, v]) => v.miss > 0 && v.miss * 2 > v.ok).sort((a, b) => b[1].miss - a[1].miss).slice(0, 12).map(e => e[0]);
   const line = (key, t, en, say) => `<div class="ln"><div><b>${markup(t)}</b>${en}</div><div class="acts">${voiceCol ? `<button class="ctl ${rec?.key === key ? 'rec' : 'alt'}" data-a="rec" data-v="${key}">${rec?.key === key ? 'Stop' : recs[key] ? 'Record again' : 'Record'}</button>` : ''}<button class="ctl" data-a="demo" data-v="${key}" data-s="${say}">Play</button>${recs[key] ? `<button class="ctl alt" data-a="unrec" data-v="${key}">Delete</button>` : ''}</div></div>`;
-  return head('Grown-ups') + `<div class="wrap adult" lang="en"><h2 style="margin-top:0">How it's going</h2>
+  return head('Grown-ups') + `<div class="wrap adult" lang="en">${weekNote()}<h2>How it's going</h2>
     <div class="stats"><div><b>${Object.keys(S.path).length} of ${NODES.length}</b>steps on the path</div><div><b>${sum(S.read)}</b>stories read</div><div><b>${got(S.words)} of ${LEVELS.reduce((n, l) => n + l.words.length, 0)}</b>words read</div><div><b>${Object.values(S.math).reduce((n, v) => n + v.ok, 0)}</b>number, shape and place answers</div><div><b>${got(S.kana)}</b>kana matched to their sound</div><div><b>${got(S.kanji)} of ${KANJI.length}</b>kanji recognized</div></div>
     <p class="note">${tricky.length ? `Worth practicing together: <b style="font-family:var(--kana);font-size:22px">${tricky.map(esc).join('、 ')}</b>. The games bring these back sooner.` : 'Characters and words T-chan finds tricky will be listed here.'}</p>
     <p style="margin-top:12px">${{ ok: 'Progress is saved to your Claude account.', wait: 'Connecting to saved progress…', none: 'Progress is saved in this browser only, because account saving is not available here.', fail: 'Progress is saved in this browser. Saving to your account did not work this time.' }[cloud]}</p>
     <h2>Reading together</h2><p>Press “きく” to hear a page, then let T-chan read it. The space bar moves the yellow highlight one whole word at a time, so the eyes take in the word rather than single characters. Clicking any word says it. A small red わ marks each は that is read “wa”.</p>
-    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays. Missed days cost nothing. The buttons along the top are free practice and never lock.</p>
+    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays. Missed days cost nothing. The buttons along the top are free practice and never lock. Tap anything in a story picture to hear its name.</p>
+    <p style="margin-top:8px">On some days Ichigo-san offers an old story to read again (また よもう！). Rereading a story he knows is the quickest way to build speed.</p>
     <h2>Voice</h2><p>${voices.length ? 'This computer has a Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : '. To hear the words, try Chrome or Edge, or add a Japanese voice in the computer’s speech settings.')} A family recording always plays first.</p>
     <div class="acts" style="justify-content:flex-start;margin-top:12px">${voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーちゃん！">Test voice</button></div>
-    <h2>Review and record the stories</h2><p>Every line with its English meaning. You can record a family voice whenever you like: a recorded line replaces the computer voice, and the rest keep working. ${ready ? 'Recordings are saved privately to your account.' : 'Recordings are saved in this browser.'}</p>${note ? `<p class="note" role="status">${note}</p>` : ''}
+    <h2>Review and record the stories</h2><p>Every line with its English meaning. You can record a family voice whenever you like: a recorded line replaces the computer voice, and the rest keep working. ${ready ? 'Recordings are saved privately to your account.' : 'Recordings are saved in this browser, so record on the computer T-chan plays on.'}</p>${studioList()}${note ? `<p class="note" role="status">${note}</p>` : ''}
     ${STORIES.map(s => `<details data-id="${s.id}" ${open[s.id] ? 'open' : ''}><summary>${markup(s.title)} (${s.en})</summary>${s.pages.map((p, i) => line(lineKey(s, i), p.t, p.en, p.say)).join('')}${line(s.id + '-ask', s.talk.ask, s.talk.en + ' (conversation question)', s.talk.say)}</details>`).join('')}
     <h2>Songs</h2><p>The tune plays and each sound lights up on its own note, so singing slows long words down and joins them up. The page plays the melody only; there is no singing voice. Tap a line to hear it spoken, or record it sung by family.</p>
     ${SONGS.map(s => `<details data-id="song-${s.id}" ${open['song-' + s.id] ? 'open' : ''}><summary>${s.title}</summary><p>${s.en}</p>${s.lines.map(([t], i) => line(`song-${s.id}-${i}`, t, '', songSay(t))).join('')}</details>`).join('')}
@@ -877,7 +944,7 @@ screens.parent = () => {
     <p style="margin-top:30px;font-size:14px">Small 3D pictures: Fluent Emoji, © Microsoft Corporation, MIT License. Map of Japan: based on MapSVG and @svg-maps/japan, CC BY 4.0, simplified.</p></div>`;
 };
 app.addEventListener('toggle', e => { if (e.target.dataset?.id) open[e.target.dataset.id] = e.target.open; }, true);
-const redraw = () => { if (view === 'parent') { const y = scrollY; show(); scrollTo(0, y); } };
+const redraw = () => { if (view === 'studio') return show(); if (view === 'parent') { const y = scrollY; show(); scrollTo(0, y); } };
 act.voice = () => { S.voice = S.voice === 'claude' ? 'computer' : 'claude'; save(); redraw(); };
 act.all = () => { S.all = !S.all; save(); redraw(); };
 act.reset = () => { if (!confirmReset) { confirmReset = true; redraw(); return; } confirmReset = false; S = { ...fresh(), epoch: Date.now(), voice: S.voice }; markDay(); save(); redraw(); };
@@ -895,7 +962,7 @@ act.rec = async key => {
     mr.onstop = async () => {
       st.getTracks().forEach(t => t.stop()); if (rec === me) rec = null; if (me.drop) return redraw();
       const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob(bits, { type: mr.mimeType })); });
-      try { await voiceCol.doc(key).set({ audio: url }); recs[key] = url; note = 'Recording saved.'; } catch { note = 'The recording could not be saved. Please try again.'; }
+      try { await voiceCol.doc(key).set({ audio: url }); recs[key] = url; note = 'Recording saved.'; if (view === 'studio') setTimeout(() => !rec && view === 'studio' && speak('', key), 150); } catch { note = 'The recording could not be saved. Please try again.'; }
       redraw();
     };
     mr.start(); me.t = setTimeout(() => stopRec(), 15000); // a line never needs more than 15 seconds

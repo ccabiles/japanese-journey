@@ -67,6 +67,30 @@ const onBody = back => ({
   ryukku: back ? pack : '<path d="M84 208Q76 250 82 296M156 208Q164 250 158 296" stroke="#12505d" stroke-width="17"/><path d="M84 208Q76 250 82 296M156 208Q164 250 158 296" stroke="#2f9fb5" stroke-width="13"/>',
   mafura: '<path d="M70 196Q120 236 170 196L172 222Q120 258 68 222Z" fill="#ffb21f" stroke="#a35f00" stroke-width="2"/><path d="M140 226L152 300L176 294L162 218Z" fill="#ffb21f" stroke="#a35f00" stroke-width="2"/><path d="M84 212l4 22M104 222l2 20M126 224l0 20M148 216l-3 20M146 250l22-5M150 274l22-5" stroke="#e8503a" stroke-width="7"/>'
 }[look.extra] || '') + (look.wear === 'soccer' ? '<text x="120" y="290" text-anchor="middle" font-size="58" font-weight="700" fill="#fff" stroke="#16225a" stroke-width="3" paint-order="stroke">7</text>' : '');
+// Faces for the stories. e: eyes (given his open eyes), b: each eyebrow's [turn, up or down], m: mouth, x: a mark beside his head.
+let feel = '';
+const feeling = (m, draw) => { feel = m || ''; try { return draw(); } finally { feel = ''; } };
+const brow = (d, [turn = 0, y = 0], cx) => `<path d="${d}" transform="translate(0 ${y}) rotate(${turn} ${cx} 630)" fill="#33211a" stroke="#33211a" stroke-width="5"/>`;
+const brows = (l = [], r = []) => brow('M443 656C470 588 560 574 606 636C560 610 492 612 443 656Z', l, 525) + brow('M780 641C822 578 912 588 950 670C908 620 838 612 780 641Z', r, 865);
+const line2 = (d, w = 24) => `<path d="${d}" stroke="#241610" stroke-width="${w}"/>`, lips = s => `<g class="mouth">${s}</g>`;
+const HAPPY = line2('M462 800Q530 700 598 796M786 800Q854 704 922 804'), TIGHT = line2('M470 730L590 780L470 830M914 730L794 780L914 830');
+const mark = (t, c) => `<g class="markpop"><text x="1190" y="470" text-anchor="middle" font-size="360" font-weight="800" font-family="M PLUS Rounded 1c,sans-serif" fill="${c}" stroke="#fff" stroke-width="44" paint-order="stroke">${t}</text></g>`;
+const DRIP = '<path class="float" d="M1010 520Q1064 610 1010 628Q956 610 1010 520Z" fill="#7fd0f2" stroke="#3b8fb8" stroke-width="7"/>';
+const OHMOUTH = lips('<ellipse cx="686" cy="1008" rx="48" ry="58" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><ellipse cx="686" cy="1040" rx="30" ry="20" fill="#f08f82"/>');
+const GRIN = lips('<path d="M584 972Q690 1022 796 962Q792 1040 692 1052Q600 1046 584 972Z" fill="#fff" stroke="#4d1a14" stroke-width="10"/><path d="M594 1006Q692 1044 788 998" stroke="#c9b3aa" stroke-width="6"/>');
+const LAUGH = lips('<path d="M558 944Q690 972 818 940Q816 1094 688 1098Q566 1094 558 944Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M572 952Q690 976 806 948L798 984Q690 1006 580 986Z" fill="#fff"/><path d="M606 1052Q688 1006 772 1048Q746 1090 688 1092Q632 1090 606 1052Z" fill="#f08f82"/>');
+const FACE = {
+  oh: { e: o => `<g transform="translate(-83 -94) scale(1.12)">${o}</g>`, b: [[0, -44], [0, -44]], m: OHMOUTH, x: mark('！', '#e8503a') },
+  hate: { e: o => o, b: [[-8, -46], [8, 8]], m: lips(line2('M640 1010Q690 984 744 1016', 16)), x: mark('？', '#2f7fd0') },
+  waku: { e: o => o + '<path d="M548 726L562 762L598 776L562 790L548 826L534 790L498 776L534 762ZM848 731L862 767L898 781L862 795L848 831L834 795L798 781L834 767Z" fill="#fff" class="twinkle"/>', b: [[0, -26], [0, -26]], m: LAUGH },
+  haha: { e: () => HAPPY, b: [[0, -22], [0, -22]], m: LAUGH + '<path d="M438 838Q476 900 438 914Q400 900 438 838ZM946 842Q984 904 946 918Q908 904 946 842Z" fill="#7fd0f2" stroke="#3b8fb8" stroke-width="6"/>' },
+  kiri: { e: o => o, b: [[17, 20], [-17, 20]], m: GRIN },
+  komaru: { e: o => o, b: [[-22, -12], [22, -12]], m: lips(line2('M604 1016Q632 984 660 1012T716 1012T772 1006', 16)), x: DRIP },
+  samui: { e: () => TIGHT, b: [[-16, -6], [16, -6]], m: '<ellipse cx="478" cy="896" rx="66" ry="44" fill="#8cc6ee" opacity=".7"/><ellipse cx="898" cy="902" rx="66" ry="44" fill="#8cc6ee" opacity=".7"/>' + lips('<rect x="592" y="966" width="192" height="68" rx="26" fill="#fff" stroke="#4d1a14" stroke-width="10"/><path d="M604 1000l22-14 24 28 24-28 24 28 24-28 24 28 24-22" stroke="#4d1a14" stroke-width="8"/>') },
+  tere: { e: () => HAPPY, b: [[-14, -10], [14, -10]], m: '<ellipse cx="478" cy="890" rx="82" ry="52" fill="#ef6a5a" opacity=".5"/><ellipse cx="898" cy="896" rx="82" ry="52" fill="#ef6a5a" opacity=".5"/>' + lips(line2('M632 990Q690 1038 750 986', 16)), x: DRIP },
+  oishii: { e: () => HAPPY, b: [[0, -18], [0, -18]], m: '<ellipse cx="478" cy="890" rx="82" ry="52" fill="#ef6a5a" opacity=".4"/><ellipse cx="898" cy="896" rx="82" ry="52" fill="#ef6a5a" opacity=".4"/>' + lips(line2('M588 972Q690 1062 794 966', 17) + '<path d="M716 1014Q764 1002 782 980Q820 1046 768 1064Q722 1062 716 1014Z" fill="#f08f82" stroke="#b0483f" stroke-width="8"/>') },
+  nemui: { e: o => o + '<path d="M448 786Q452 682 530 682Q608 682 612 786Q530 806 448 786ZM772 791Q776 687 854 687Q932 687 936 791Q854 811 772 791Z" fill="#f4bd8f"/>' + line2('M452 788Q530 808 608 788M776 793Q854 813 932 793', 18), b: [[-10, -8], [10, -8]], m: lips('<ellipse cx="690" cy="1004" rx="34" ry="28" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M722 1020Q744 1070 722 1080Q700 1070 722 1020Z" fill="#bfe6f7" stroke="#6fb6d6" stroke-width="5"/>') }
+};
 function hero(pose = 'down', move = '', extra = '') {
   // A sleeve is a tube: dark edge, body color, then two offset highlights, with seams across it.
   const arm = (d, hx, hy, extra = '') => `<path d="${d}" stroke="#7f1a0c" stroke-width="41"/><path d="${d}" stroke="#c93721" stroke-width="37"/><path d="${d}" stroke="#e9553b" stroke-width="24" transform="translate(-3 -4)"/><path d="${d}" stroke="#ff9e85" stroke-width="8" opacity=".75" transform="translate(-8 -8)"/>
@@ -87,15 +111,17 @@ function hero(pose = 'down', move = '', extra = '') {
   const kicker = (x, art, side) => `<g transform="translate(${x} 306)"><g class="kicker ${side}"><g transform="translate(${-x} -306)">${art}</g></g></g>`;
   const roll = (y, h, w) => `<rect x="${120 - w}" y="${y}" width="${w * 2}" height="${h}" rx="${h * .46}" fill="url(#puff)" stroke="#7f1a0c" stroke-width="1.500"/>`;
   // Faces: 'smile' has happy closed eyes, 'funny' has crossed eyes and a mouth stretched wide by his fingers.
-  const eyes = extra === 'sleep' ? '<path d="M462 776Q530 850 598 780M786 784Q854 858 922 786" stroke="#241610" stroke-width="24"/>' : extra === 'smile' || extra === 'wind' ? '<path d="M462 800Q530 700 598 796M786 800Q854 704 922 804" stroke="#241610" stroke-width="24"/>'
+  const mood = FACE[feel];
+  let eyes = extra === 'sleep' ? '<path d="M462 776Q530 850 598 780M786 784Q854 858 922 786" stroke="#241610" stroke-width="24"/>' : extra === 'smile' || extra === 'wind' ? '<path d="M462 800Q530 700 598 796M786 800Q854 704 922 804" stroke="#241610" stroke-width="24"/>'
     : extra === 'funny' ? '<circle cx="530" cy="777" r="78" fill="url(#eye)" stroke="#241610" stroke-width="9"/><circle cx="854" cy="782" r="78" fill="url(#eye)" stroke="#241610" stroke-width="9"/><g class="silly" fill="#17151a"><circle cx="574" cy="790" r="30"/><circle cx="810" cy="795" r="30"/></g><circle cx="584" cy="780" r="9" fill="#fff"/><circle cx="820" cy="785" r="9" fill="#fff"/>'
     : `<g class="eyes"><ellipse cx="530" cy="777" rx="69" ry="78" fill="url(#eye)"/><ellipse cx="854" cy="782" rx="69" ry="78" fill="url(#eye)"/>
         <ellipse cx="543" cy="784" rx="46" ry="62" fill="#17151a"/><ellipse cx="841" cy="789" rx="46" ry="62" fill="#17151a"/>
         <path d="M506 808Q524 796 543 812Q562 796 580 808Q572 842 543 843Q514 842 506 808ZM804 813Q822 801 841 817Q860 801 878 813Q870 847 841 848Q812 847 804 813Z" fill="#7d94b8"/><path d="M520 828Q543 842 566 828M818 833Q841 847 864 833" stroke="#c3d5ee" stroke-width="7"/>
         <ellipse cx="560" cy="756" rx="15" ry="21" fill="#fff"/><ellipse cx="858" cy="761" rx="15" ry="21" fill="#fff"/><circle cx="524" cy="800" r="7" fill="#fff" opacity=".85"/><circle cx="822" cy="805" r="7" fill="#fff" opacity=".85"/>
         <path d="M460 790C458 728 494 690 536 691C578 693 602 730 600 772C590 736 568 714 534 714C500 714 474 740 460 790ZM924 795C926 733 890 695 848 696C806 698 782 735 784 777C794 741 816 719 850 719C884 719 910 745 924 795Z" fill="#241610" stroke="#241610" stroke-width="5"/></g>`;
-  const mouth = extra === 'funny' ? '<g class="stretch"><path d="M484 968Q690 925 900 968Q880 1050 690 1052Q504 1050 484 968Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M512 966Q690 934 872 966L862 990Q690 962 522 990Z" fill="#fff"/><path class="tongue" d="M610 1010Q690 985 770 1010Q790 1130 690 1136Q590 1130 610 1010Z" fill="#f08f82" stroke="#b0483f" stroke-width="7"/><path d="M690 1020V1090" stroke="#b0483f" stroke-width="7"/></g>'
+  let mouth = extra === 'funny' ? '<g class="stretch"><path d="M484 968Q690 925 900 968Q880 1050 690 1052Q504 1050 484 968Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M512 966Q690 934 872 966L862 990Q690 962 522 990Z" fill="#fff"/><path class="tongue" d="M610 1010Q690 985 770 1010Q790 1130 690 1136Q590 1130 610 1010Z" fill="#f08f82" stroke="#b0483f" stroke-width="7"/><path d="M690 1020V1090" stroke="#b0483f" stroke-width="7"/></g>'
     : `<g class="mouth"><path d="M564 964C566 950 584 955 602 957C660 963 730 961 784 959C802 959 804 970 798 986C778 1036 734 1066 688 1066C628 1064 578 1018 564 964Z" fill="#7a2a22" stroke="#4d1a14" stroke-width="9"/><path d="M596 1016C622 974 738 968 762 1010C742 1042 716 1060 688 1060C650 1059 618 1044 596 1016Z" fill="#f08f82"/><path d="M632 1002Q670 984 712 992" stroke="#ffc4ba" stroke-width="10"/></g>`;
+  if (mood && !back) { eyes = mood.e(eyes); mouth = mood.m; }
   return recolor(`<g class="hero ${move}" fill="none" stroke-linecap="round" stroke-linejoin="round">${extra === 'sleep' || pose === 'star' || pose === 'down4' ? '' : shadow(120, 400, 74)}
     ${look?.extra === 'manto' && extra !== 'back' && pose !== 'down4' ? `<g transform="translate(0 ${pose === 'seiza' ? 66 : 0})">${cape}</g>` : '' /* the cape hangs behind his legs */}
     ${pose === 'seiza' ? '<g transform="translate(0 66)">' : pose === 'down4' ? kicker(143, leg(143, ''), 'up') + `<g transform="rotate(88 97 306)">${leg(97, '')}</g>` : pose === 'lunge' ? `<g transform="translate(0 2)"><g transform="rotate(30 97 306)">${leg(97, '')}</g><g transform="rotate(-20 143 306)">${leg(143, '')}</g></g>` : pose === 'star' ? kicker(97, leg(97, ''), 'l') + kicker(143, leg(143, ''), 'r') : pose === 'kick' ? `<g transform="rotate(38 97 312)">${leg(97, '')}</g>` + leg(143, 'b') : leg(97, 'a') + leg(143, 'b')}
@@ -111,7 +137,7 @@ function hero(pose = 'down', move = '', extra = '') {
       <path d="M402 600C394 760 402 890 422 960C446 1040 560 1120 690 1122C804 1120 908 1060 940 985C966 920 988 770 990 600C970 250 430 250 402 600Z" fill="url(#face)" stroke="#8a5230" stroke-width="8"/>
       ${back ? '' : `<path d="M404 640C406 690 410 720 418 740C430 690 465 620 505 570C505 610 512 645 526 672C545 625 585 575 618 540C612 590 618 640 632 672C668 615 712 560 752 520C748 570 750 615 762 646C800 610 840 550 868 500C890 580 915 640 948 688L986 700V600C960 380 440 380 404 600Z" fill="#a25a2b" opacity=".3"/>
       ${eyes}
-      <path d="M443 656C470 588 560 574 606 636C560 610 492 612 443 656ZM780 641C822 578 912 588 950 670C908 620 838 612 780 641Z" fill="#33211a" stroke="#33211a" stroke-width="5"/>
+      ${brows(...(mood?.b || []))}
       <path d="M572 676Q594 682 602 702M788 706Q798 686 822 681" stroke="#b56e42" stroke-width="8"/>
       <ellipse cx="478" cy="896" rx="66" ry="44" fill="url(#blush)"/><ellipse cx="898" cy="902" rx="66" ry="44" fill="url(#blush)"/><path d="M462 888l18-20M482 890l18-20M868 896l18-20M888 898l18-20" stroke="#d9714f" stroke-width="7" opacity=".8"/>
       <path d="M674 862Q660 880 671 886M694 888Q704 880 712 890" stroke="#9c5a35" stroke-width="10"/><ellipse cx="686" cy="862" rx="9" ry="7" fill="#fff" opacity=".6"/>
@@ -123,7 +149,7 @@ function hero(pose = 'down', move = '', extra = '') {
       <path d="M330 470C380 340 500 250 660 232M1000 380C1050 420 1080 470 1090 530" stroke="#c39a76" stroke-width="42" opacity=".4"/><path d="M400 398C450 330 530 284 620 268" stroke="#fff1dc" stroke-width="18" opacity=".6"/>
       <path d="M930 300C880 370 780 450 700 490M915 310C870 330 720 390 600 470M900 270C780 290 600 350 480 500M955 310C950 380 940 450 955 540M975 305C1040 350 1080 450 1085 580M320 450C290 520 300 600 316 660" stroke="#150c06" stroke-width="9" opacity=".45"/></g>
       ${back ? '<path d="M250 470C280 350 380 250 520 205C660 165 880 190 975 290C1070 345 1125 440 1122 570C1125 760 1070 910 945 1015L870 980L805 1045L735 990L665 1052L595 985L525 1032L470 962L410 985C290 890 236 700 250 470Z" fill="url(#hair)"/><path d="M1085 830C1050 910 1005 965 945 1015L870 980L805 1045L735 990L665 1052L595 985L525 1032L470 962L410 985C350 940 310 880 285 810" stroke="#1d120b" stroke-width="7"/><path d="M335 500C380 370 500 290 640 268" stroke="#c39a76" stroke-width="42" opacity=".4"/><path d="M405 430C450 370 520 325 600 308" stroke="#fff1dc" stroke-width="18" opacity=".6"/><path d="M930 330C780 380 600 560 540 900M955 340C880 480 800 700 790 930M975 340C1010 480 1000 700 930 900M900 310C700 330 470 480 400 780" stroke="#150c06" stroke-width="9" opacity=".4"/>' : ''}
-    </g>${look ? onHead(back) : ''}</g>
+    ${mood?.x && !back ? mood.x : ''}</g>${look ? onHead(back) : ''}</g>
     ${pose === 'star' ? spread(-24, 190, -1) + spread(264, 190, 1) : ''}${pose === 'seiza' ? KNEES : ''}${over ? `<g class="al">${arm(...l, pose === 'pull' ? hook(48, 180, 79, 170) : '')}</g><g class="ar">${arm(...r, pose === 'pull' ? hook(192, 180, 163, 170) : '')}</g>` : pose === 'peace' || pose === 'choki' ? [25, 215].slice(0, pose === 'peace' ? 1 : 2).map(x => fingers(x, 184) + `<circle cx="${x}" cy="184" r="14.500" fill="url(#skin)" stroke="#a9673c" stroke-width="1.500"/>`).join('') : ''}
     </g>${pose === 'seiza' ? '</g>' : ''}${extra === 'bike' ? bike() : ''}</g>`);
 }
@@ -241,15 +267,17 @@ const EXTRA = {
   tap: `<path d="M880 400V290Q880 240 830 240Q786 240 786 290V310H812V292Q812 268 830 268Q850 268 850 292V400Z" fill="url(#steel)" stroke="#8a9ca4" stroke-width="1.500"/><path class="float" d="M799 322v64" stroke="#4db4e6" stroke-width="16" stroke-linecap="round"/><path class="float" d="M796 324v58" stroke="#d2f1ff" stroke-width="5" stroke-linecap="round"/><path d="M640 402H940L908 476Q790 488 672 476Z" fill="url(#steel)"/><ellipse cx="790" cy="402" rx="150" ry="13" fill="#fff"/><ellipse cx="790" cy="403" rx="128" ry="8" fill="#9ccfe2"/>`
 };
 // Things standing on the ground cast a shadow; floating and flying things do not.
+const touch = c => POKE[c] ? `data-a="touch" data-v="${c}"` : ''; // anything with a name answers when tapped
 const pic = (c, x, y, s, m = '', flip = 0) => {
+  if (!m && /^1f33[2-4bc78]$/.test(c)) m = 'leafy'; // plants sway
   if (c === 'dash') return `<g transform="translate(${x} ${y})"><g class="${m}"><path d="M0 ${s * .2}H${s}M${s * .25} ${s * .5}H${s * .9}M${s * .05} ${s * .8}H${s * .8}" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g></g>`; // flip: 1 mirrors the picture
   const img = k => `<image class="${k}" href="${src(c)}" width="${s}" height="${s}" ${flip ? `transform="translate(${s} 0) scale(-1 1)"` : ''}/>`, sh = shadow(s / 2, s * .95, s * .42);
-  if (/float|fly|throw|swing|bob|drop/.test(m) || s > 300) return `<g transform="translate(${x} ${y})">${img(m)}</g>`;
-  return `<g transform="translate(${x} ${y})">${m === 'hop' ? sh + img(m) : `<g class="${m}">${sh}${img('')}</g>`}</g>`; // a hop leaves its shadow behind; a slide takes it along
+  if (/float|fly|throw|swing|bob|drop/.test(m) || s > 300) return `<g transform="translate(${x} ${y})" ${touch(c)}><g>${img(m)}</g></g>`;
+  return `<g transform="translate(${x} ${y})" ${touch(c)}><g>${m === 'hop' ? sh + img(m) : m === 'leafy' ? sh + img(m) : `<g class="${m}">${sh}${img('')}</g>`}</g></g>`; // a hop leaves its shadow behind; a slide takes it along
 };
-const cloud = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path fill="url(#cloudy)" d="M22 64Q-2 62 2 44Q6 28 28 30Q36 0 72 8Q100-14 124 16Q158 10 162 38Q172 62 146 64Z"/></g>`;
+const cloud = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path class="drift" style="animation-delay:-${(x * 7) % 19}s" fill="url(#cloudy)" d="M22 64Q-2 62 2 44Q6 28 28 30Q36 0 72 8Q100-14 124 16Q158 10 162 38Q172 62 146 64Z"/></g>`;
 const hill = (d, f) => `<path d="${d}" fill="${f}"/><path d="${d}" fill="url(#land)"/>`;
-const sun = (x, y) => `<circle cx="${x}" cy="${y}" r="190" fill="url(#glow)"/>`;
+const sun = (x, y) => `<circle class="sunny" cx="${x}" cy="${y}" r="190" fill="url(#glow)"/>`;
 const stars = [[90, 80], [210, 190], [330, 60], [450, 150], [600, 60], [700, 210], [1080, 230], [1150, 90], [60, 290], [880, 340], [520, 280]].map(([x, y], i) => `<circle class="twinkle" style="animation-delay:-${i * .4}s" cx="${x}" cy="${y}" r="${3 + i % 3}" fill="#fff3b8"/>`).join('');
 const snow = [...Array(26)].map((_, i) => `<circle class="snow" style="animation-delay:-${(i * 1.7) % 9}s" cx="${(i * 173) % 1200}" cy="-10" r="${5 + i % 5}" fill="#fff"/>`).join('');
 const flat = f => `<rect width="1200" height="600" fill="${f}"/>`, tint = '<rect width="1200" height="600" fill="url(#land)"/>';
@@ -295,11 +323,12 @@ function scene(p, bg) {
   const box = p.place ? `<g transform="translate(${p.place[0]} ${p.place[1]}) scale(${p.place[2]})">${place(...p.place.slice(3))}</g>` : '';
   const b = p.bg || bg;
   // True sizes beside T-chan: One is knee-high and Ichigo-san is a small turtle. Pages marked "close" are close-ups without him.
-  const friend = (draw, a, z, h) => p.close ? draw(...a) : draw(a[0], (a[2] || 556) - h * (a[3] || z), a[3] || z, a[1]);
+  const friend = (draw, a, z, h) => `<g ${touch(draw === one ? 'one' : 'ichigo')}><g>${p.close ? draw(...a) : draw(a[0], (a[2] || 556) - h * (a[3] || z), a[3] || z, a[1])}</g></g>`;
+  const him = () => feeling(p.mood, () => p.look ? dressed(p.look, () => hero(pose, move, extra)) : hero(pose, move, extra));
   const zoom = (cx, z) => `translate(600 600) scale(${z}) translate(${-cx} -600)`;
   return `<svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="${p.cam ? zoom(...p.cam) : ''}">
-    <g transform="${p.close ? zoom(600, 1.7) : ''}">${BG[b](p.face)}</g>${p.sign ? sign : ''}${p.balls ? balls : ''}${p.bread ? bread : ''}${p.mochi ? mochi : ''}${p.clerk ? clerk : ''}${p.extra ? EXTRA[p.extra] : ''}${p.over ? '' : box}${(p.cubes || []).map(c => cubes(...c)).join('')}${p.op ? p.op.map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="110" font-weight="800" fill="${INK}" font-family="M PLUS Rounded 1c,sans-serif">${t}</text>`).join('') : ''}${(p.props || []).map(a => pic(...a)).join('')}${p.dog ? dog(...p.dog) : ''}
-    ${pose ? `<g transform="translate(${p.flip ? x + 93 : x - 106} ${226 + (p.lift || 0)}) scale(${p.flip ? -.83 : .83} .83)${p.tilt ? ` rotate(${p.tilt} 120 230)` : ''}">${p.look ? dressed(p.look, () => hero(pose, move, extra)) : hero(pose, move, extra)}</g>` : ''}${(p.crew || []).map(([c, cx, m, e]) => `<g transform="translate(${cx - 106} 226) scale(.83)">${hero(c, m, e)}</g>`).join('')}${p.over ? box : ''}${p.zzz ? `<g transform="translate(${p.zzz})" fill="#2b6f97" font-weight="800" font-family="M PLUS Rounded 1c,sans-serif"><g class="float"><text font-size="60">z</text><text x="44" y="-40" font-size="84">z</text><text x="104" y="-96" font-size="110">Z</text></g></g>` : ''}${p.one ? friend(one, p.one, .3, 178) : ''}${p.ichigo ? friend(ichigo, p.ichigo, .26, 164) : ''}${(p.top || []).map(t => pic(...t)).join('')}${p.front ? EXTRA[p.front] : ''}</g></svg>`;
+    <g transform="${p.close ? zoom(600, 1.7) : ''}">${BG[b](p.face)}</g>${p.sign ? sign : ''}${p.balls ? balls : ''}${p.bread ? bread : ''}${p.mochi ? mochi : ''}${p.clerk ? clerk : ''}${p.extra ? EXTRA[p.extra] : ''}${p.over ? '' : box}${(p.cubes || []).map(c => cubes(...c)).join('')}${p.op ? p.op.map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="110" font-weight="800" fill="${INK}" font-family="M PLUS Rounded 1c,sans-serif">${t}</text>`).join('') : ''}${(p.props || []).map(a => pic(...a)).join('')}${p.dog ? `<g ${touch('dog')}><g>${dog(...p.dog)}</g></g>` : ''}
+    ${pose ? `<g transform="translate(${p.flip ? x + 93 : x - 106} ${226 + (p.lift || 0)}) scale(${p.flip ? -.83 : .83} .83)${p.tilt ? ` rotate(${p.tilt} 120 230)` : ''}"><g ${touch('me')}><g>${him()}</g></g></g>` : ''}${(p.crew || []).map(([c, cx, m, e]) => `<g transform="translate(${cx - 106} 226) scale(.83)">${hero(c, m, e)}</g>`).join('')}${p.over ? box : ''}${p.zzz ? `<g transform="translate(${p.zzz})" fill="#2b6f97" font-weight="800" font-family="M PLUS Rounded 1c,sans-serif"><g class="float"><text font-size="60">z</text><text x="44" y="-40" font-size="84">z</text><text x="104" y="-96" font-size="110">Z</text></g></g>` : ''}${p.one ? friend(one, p.one, .3, 178) : ''}${p.ichigo ? friend(ichigo, p.ichigo, .26, 164) : ''}${(p.top || []).map(t => pic(...t)).join('')}${p.front ? EXTRA[p.front] : ''}</g></svg>`;
 }
 
 /* the land behind the path */

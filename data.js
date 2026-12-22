@@ -435,7 +435,7 @@ const ITEMS = [
   ['untenshu', 'うんてんしゅの ぼうし', 'head', '', 'densha'], ['densha', 'でんしゃ', 'with', '1f683', 'densha'],
   ['fuusen', 'ふうせん', 'with', '1f388', 'korokoro'],
   ['inu', 'しろい いぬ', 'with', 'dog', 'inu'], ['soccer', 'サッカーの ふく', 'wear', '', 'inu'],
-  ['bike', 'きいろい バイク', 'with', 'bike', 'bike'],
+  ['bike', 'きいろい バイク', 'with', 'bike', 'bike'], ['met', 'あかい ヘルメット', 'head', '', 'bike'],
   ['kuma', 'くまの みみ', 'head', '', 'zoo'], ['tori', 'とりさん', 'with', '1f99c', 'zoo'],
   ['midori', 'みどりの ジャケット', 'wear', '', 'pan'],
   ['cook', 'コックさんの ぼうし', 'head', '', 'ryouri'],

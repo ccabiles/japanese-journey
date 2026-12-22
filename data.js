@@ -351,6 +351,7 @@ const BADGES = [
   ['kanji', 'かんじ はかせ', '26f0', s => got(s.kanji) >= 6, 'Got 6 different kanji right'],
   ['talk', 'おしゃべり じょうず', '1f4ac', s => Object.keys(s.talk).length >= 4, 'Had four different conversations'],
   ['find', 'まちの たんてい', '1f50d', s => Object.keys(s.found).length >= 3, 'Found three signs around town'],
+  ['poke', 'たんけんか', '1f98b', s => Object.keys(s.poked).length >= 20, 'Tapped 20 different things along the path'],
   ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)']
 ];
 
@@ -461,3 +462,34 @@ const ITEMS = [
   ['santa', 'サンタの ぼうし', 'head', '', 'kisetsu'],
   ['kanmuri', 'かんむり', 'head', '', 'sekai'], ['pengin', 'ペンギンさん', 'with', '1f427', 'sekai']
 ];
+
+// Everything along the path can be tapped: name | sound | what it says.
+const POKE = {
+  '1f334': 'やしのき|whoosh|ざわ ざわ…', '1f980': 'かに|snip|チョキ チョキ！', '1f41a': 'かい|twinkle|', '26f5': 'ヨット|splash|すいー！',
+  '1f42c': 'いるか|splash|ジャンプ！', '1f420': 'さかな|pop|ぷく ぷく…', 'one': 'ワン|boing|いち！', 'cube': 'つみき|clack|',
+  'sankaku': 'さんかく|pop|', 'maru': 'まる|pop|', 'shikaku': 'しかく|pop|', 'heart': 'ハート|twinkle|だいすき！',
+  'c-aka': 'あか|wobble|', 'c-ao': 'あお|wobble|', 'c-kiiro': 'きいろ|wobble|', 'c-midori': 'みどり|wobble|',
+  'c-murasaki': 'むらさき|wobble|', 'c-orange': 'オレンジ|wobble|', 'c-pink': 'ピンク|wobble|', 'p-naka': 'なか|pop|はこの なか！',
+  'p-ushiro': 'うしろ|pop|はこの うしろ！', '1f337': 'チューリップ|twinkle|', '1f33c': 'はな|twinkle|', 'ichigo': 'いちごさん|boing|みつかった！',
+  '1f98b': 'ちょうちょ|twinkle|ひら ひら…', '1f41d': 'はち|buzz|ブーン！', '1f941': 'たいこ|drum|ドン ドン！', '1f3b8': 'ギター|strum|ジャーン！',
+  '1f3b9': 'ピアノ|piano|', '1f3b6': 'おんぷ|piano|ラララ♪', '1f689': 'えき|beep|ドアが しまります！', '1f6a6': 'しんごう|beep|あお！ すすめ！',
+  '1f333': 'き|whoosh|ざわ ざわ…', '1f332': 'き|whoosh|ざわ ざわ…', '1f33b': 'ひまわり|twinkle|', '1f685': 'しんかんせん|whoosh|ビューン！',
+  '1f682': 'きかんしゃ|toot|シュッ シュッ ポッポー！', '1f514': 'ベル|bell|チリン チリン！', '1f697': 'くるま|horn|ブッブー！', '1f6a9': 'はた|whoosh|',
+  '26bd': 'ボール|boing|', '1f415': 'いぬ|bark|ワン ワン！', 'bike': 'バイク|whoosh|しゅっぱつ！', '1f3c1': 'ゴール|cheer|やったー！',
+  '1f3c6': 'トロフィー|cheer|いちばん！', 'skate': 'いちごさん|whoosh|はやい はやい！', '1f418': 'ぞう|trumpet|パオーン！', '1f992': 'きりん|crunch|くびが ながいよ！',
+  '1f412': 'さる|chatter|ウキー！', '1f981': 'ライオン|roar|ガオー！', '1f438': 'かえる|ribbit|ケロ ケロ！', '1f422': 'かめ|pop|のそ のそ…',
+  '1f98d': 'ゴリラ|drum|ウホ ウホ！', '1f427': 'ペンギン|chirp|よち よち…', '1f426': 'とり|chirp|チュン チュン！', '1f99c': 'オウム|chirp|オハヨー！',
+  '1f3ea': 'コンビニ|beep|いらっしゃいませ！', '1f35e': 'パン|pop|ふわ ふわ！', '1f9c1': 'カップケーキ|pop|あまい！', '1f370': 'ケーキ|pop|おいしい！',
+  '1f373': 'フライパン|sizzle|ジュージュー！', '1f955': 'にんじん|crunch|ポリ ポリ！', '1f359': 'おにぎり|pop|いただきます！', '1f35a': 'ごはん|pop|ほか ほか！',
+  '1f345': 'トマト|wobble|', '1f952': 'きゅうり|crunch|ポリ ポリ！', '1f95a': 'たまご|crunch|パカッ！', '1f353': 'いちご|pop|あまい！',
+  '1f349': 'すいか|crunch|シャリ シャリ！', '1f366': 'アイス|twinkle|つめたい！', '1f347': 'ぶどう|pop|', '1f369': 'ドーナツ|wobble|まんなかが ない！',
+  '1f36e': 'プリン|wobble|ぷる ぷる！', '1f34c': 'バナナ|pop|', '1f36a': 'クッキー|crunch|サク サク！', '1f34a': 'みかん|pop|すっぱい！',
+  '26f0': 'やま|bell|やっほー！', '1f43f': 'りす|crunch|カリ カリ！', '1f344': 'きのこ|pop|にょき！', '1f43b': 'くま|roar|ガオー！',
+  'cloud': 'くも|whoosh|ふわ ふわ…', '1f6a0': 'ロープウェイ|bell|', '1f315': 'つき|twinkle|', '1f407': 'うさぎ|boing|ぴょん ぴょん！',
+  '2b50': 'ほし|twinkle|キラ キラ！', '1f6f8': 'ユーフォー|ufo|ピロピロピロ！', '1f680': 'ロケット|rocket|3、 2、 1、 ゴー！', '2604': 'ながれぼし|twinkle|おねがい！',
+  '1fa99': 'コイン|coin|', '26c4': 'ゆきだるま|wobble|あついよー！', '1f9e3': 'マフラー|pop|あったかい！', '1f9ca': 'こおり|twinkle|つめたい！',
+  '1f38f': 'こいのぼり|whoosh|', '1f338': 'さくら|twinkle|ひら ひら…', '1f383': 'かぼちゃ|roar|おばけだぞー！', '1f341': 'もみじ|whoosh|ひら ひら…',
+  '1f384': 'クリスマスツリー|bell|メリー クリスマス！', '1f30f': 'ちきゅう|twinkle|', '1f998': 'カンガルー|boing|ぴょーん！', '1f43c': 'パンダ|crunch|もぐ もぐ…',
+  '1f433': 'くじら|splash|プシュー！', '2708': 'ひこうき|whoosh|ゴォー！', '1f6a2': 'ふね|ship|ボー！', 'blocks': 'はてな？|coin|コイン ゲット！',
+  'marble': 'ビーだま|marble|ころ ころ…', 'domino': 'ドミノ|clack|パタ パタ パタ！'
+};

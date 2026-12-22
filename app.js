@@ -13,14 +13,14 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
@@ -103,7 +103,7 @@ function hush() {
 }
 // Family recording first, then the computer's Japanese voice, then Claude's.
 async function speak(text, key) {
-  hush(); const me = talkId;
+  hush(); const me = talkId; Music.hush(true);
   try {
     if (key && recs[key]) {
       const a = playing = new Audio(recs[key]);
@@ -117,8 +117,23 @@ async function speak(text, key) {
       });
     } else if (tts) await tts.speak(text, { language: 'ja', rate: .8 });
   } catch {}
+  if (me === talkId) Music.hush(false);
   return me === talkId;
 }
+
+/* ---------- music on the path: each land has its own tune ---------- */
+const sound = () => { ac ||= new AudioContext(); ac.resume(); return ac; };
+function tune() {
+  if (view !== 'home' || !S.music || document.hidden) return Music.stop();
+  const map = $('.map'); if (!map || !navigator.userActivation?.hasBeenActive) return; // browsers allow sound only after a click or a key
+  const y = scrollY + innerHeight * .5 - map.offsetTop, l = LANDS.findLast(l => l.top <= y) || LANDS[0];
+  try { Music.play(l.story, sound()); } catch {}
+}
+let tuneTimer;
+const tuneSoon = () => { clearTimeout(tuneTimer); tuneTimer = setTimeout(tune, 350); };
+addEventListener('scroll', tuneSoon, { passive: true });
+document.addEventListener('visibilitychange', tune);
+document.addEventListener('pointerup', tuneSoon); document.addEventListener('keyup', tuneSoon);
 
 /* ---------- words on screen ---------- */
 const plain = t => t.replace(/\{(.+?)\|(.+?)\}/g, '$2').replace(/\^は/g, 'わ').replace(/[「」。、！？]/g, '');
@@ -145,7 +160,7 @@ function show() { keys = null; app.innerHTML = `<main>${screens[view]()}</main>`
 function go(v, a = {}) {
   if (rec) stopRec(true);
   stopSong();
-  hush(); clearInterval(lit); view = screens[v] ? v : 'home'; arg = a; if (view === 'home') arg.fresh = 1; show(); scrollTo(0, 0);
+  hush(); clearInterval(lit); view = screens[v] ? v : 'home'; arg = a; if (view === 'home') arg.fresh = 1; show(); scrollTo(0, 0); Music.hush(false); if (view !== 'home') Music.stop(); tuneSoon();
   const h = view === 'home' || view === 'start' ? '' : view; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
 }
 act.go = v => { tap(); go(v); };
@@ -215,7 +230,32 @@ screens.home = () => {
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
     <div class="walker" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p>' : ''}</div></section>
+  <button class="tunes-btn ${S.music ? '' : 'off'}" data-a="music" aria-pressed="${S.music}" aria-label="おんがく"><img src="img/1f3b5.webp" alt=""></button>
   <div class="grown"><button data-a="go" data-v="parent">Grown-ups</button></div>`;
+};
+act.music = (_, b) => { S.music = !S.music; save(); b.setAttribute('aria-pressed', S.music); b.classList.toggle('off', !S.music); tune(); };
+/* tap anything along the path: it makes its sound, jumps, and says its name */
+const bubble = (el, name, says) => {
+  const map = $('.map'), m = map.getBoundingClientRect(), r = el.getBoundingClientRect(); $('.poke-say')?.remove();
+  map.insertAdjacentHTML('beforeend', `<div class="poke-say" aria-live="polite"><b>${name}</b>${says ? `<span>${says}</span>` : ''}</div>`);
+  const b = $('.poke-say'), w = b.offsetWidth / 2 + 8; b.style.left = Math.min(m.width - w, Math.max(w, r.left + r.width / 2 - m.left)) + 'px'; 
+  const high = r.top - b.offsetHeight - 6 < $('.places').getBoundingClientRect().bottom; // no room above it: the bubble goes below
+  b.style.top = (high ? r.bottom + b.offsetHeight + 8 : r.top - 6) - m.top + 'px';
+  return b;
+};
+act.poke = async (v, el) => {
+  const [name, fx, says] = POKE[v].split('|'); hush();
+  el.classList.remove('poked'); void el.getBoundingClientRect(); el.classList.add('poked'); setTimeout(() => el.classList.remove('poked'), 800);
+  const b = bubble(el, name, says); setTimeout(() => b.remove(), 3600);
+  try { Music.fx(fx, sound()); } catch {}
+  S.poked[v] = (S.poked[v] || 0) + 1; save();
+  const me = talkId; Music.hush(true); await wait(650); if (me !== talkId || view !== 'home') return;
+  await speak(name + (says ? '。' + says : ''));
+};
+act.pal = () => {
+  const el = $('.walker .pal'), list = PAL_MOVES[S.look.with], x = ITEMS.find(i => i[0] === S.look.with); tap();
+  if (list && !el.dataset.move) palDo(el, ...pick(list)); else if (!list) bubble(el, x[1], '');
+  speak(x[1].replace(/ /g, ''));
 };
 // Every so often he does something silly on the path, never the same thing twice running.
 let anticTimer, lastAntic;
@@ -280,7 +320,7 @@ function finish(title, to) {
 }
 
 /* presents: dress up, and choose who walks along */
-const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
+const palArt = x => `<div class="pal pal-${x[0]}${S.look.head ? ' hatted' : ''}" data-a="pal"><div class="bod"><img src="${src(x[3])}" alt="${x[1]}">${x[0] === 'kani' ? claws : ''}</div><b class="says" aria-hidden="true"></b></div>`;
 const owned = x => S.all || S.path[x[4] + '-end'];
 const SLOTS = { head: 'ぼうし', wear: 'ふく', extra: 'アクセサリー', with: 'いっしょに あるく' };
 const itemArt = x => x[3] ? `<img src="${src(x[3])}" alt="">` : x[2] === 'head' ? `<svg viewBox="-14 -72 268 180">${HEAD[x[0]]}</svg>` : `<svg viewBox="-4 -26 250 436">${dressed({ [x[2]]: x[0] }, () => hero())}</svg>`;

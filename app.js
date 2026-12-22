@@ -102,22 +102,43 @@ const oops = () => tone([[260, 0, .16], [220, .13, .22]], 'sine');
 const tap = () => tone([[520, 0, .07]]);
 const fanfare = () => tone([[523, 0], [659, .14], [784, .28], [1047, .42, .5], [784, .42, .5], [1319, .7, .7]]);
 
-let tts = null, voices = [], playing = null, talkId = 0;
+let tts = null, voices = [], playing = null, talkId = 0, loading = false, stopClip = null;
+/* The voice: every line is recorded ahead (make-voices.py). voice/index.json gives each line's pack and place in it. */
+let CLIPS = null; const packs = {}, player = new Audio(), HUSH = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA' + 'gICA'.repeat(133);
+const clipsReady = fetch('voice/index.json').then(r => r.ok ? r.json() : null).then(j => { CLIPS = j; if (j) setTimeout(() => pack('common'), 1500); }, () => {});
+const pack = p => packs[p] ||= fetch(`voice/${p}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { delete packs[p]; return null; });
+// A 1 at the end of an entry marks a very short sound that came out unclear: a voice on the device says it better, so the clip is only for when there is none.
+const clipOf = text => { const c = S.speaker !== 'device' && CLIPS?.[text.replace(/\s/g, '')]; return c && !(c[3] && (voices.length || tts)) ? c : null; };
+// iPhones let a player start on its own only after it has once played from a tap.
+const wake = () => { if (!playing) { player.src = HUSH; player.play().catch(() => {}); } };
+addEventListener('pointerup', wake, { once: true, capture: true }); addEventListener('keydown', wake, { once: true, capture: true });
+const play = (url, ms) => new Promise((r, j) => {
+  const a = playing = player, end = f => () => { clearTimeout(t); stopClip = a.onended = a.onerror = null; f(); }, t = setTimeout(() => { a.pause(); end(r)(); }, ms);
+  stopClip = end(r); a.onended = end(r); a.onerror = end(j); a.src = url; a.play().catch(() => stopClip && end(j)());
+});
 const loadVoices = () => { voices = window.speechSynthesis?.getVoices().filter(v => /^ja/i.test(v.lang)) || []; };
 loadVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
 window.claude?.use('tts').then(t => { tts = t; if (view === 'parent') show(); }, () => {});
 function hush() {
-  talkId++; playing?.pause(); playing = null;
+  talkId++; loading = false; player.pause(); stopClip?.(); playing = null;
   window.speechSynthesis?.cancel(); try { tts?.stop(); } catch {}
 }
-// Family recording first, then the computer's Japanese voice, then Claude's.
+// Family recording first, then the recorded voice, then the computer's Japanese voice, then Claude's.
 async function speak(text, key) {
   hush(); const me = talkId; Music.hush(true);
   try {
-    if (key && recs[key]) {
-      const a = playing = new Audio(recs[key]);
-      await new Promise((r, j) => { a.onended = a.onpause = r; a.onerror = j; a.play().catch(j); });
-    } else if (voices.length && (S.voice !== 'claude' || !tts)) {
+    if (key && recs[key]) { await play(recs[key], 20000); if (me === talkId) Music.hush(false); return me === talkId; }
+    if (!CLIPS) { loading = true; await Promise.race([clipsReady, wait(2500)]); if (me !== talkId) return false; loading = false; }
+    const c = clipOf(text);
+    if (c) {
+      loading = true; const b = await Promise.race([pack(c[0]), wait(6000)]); if (me !== talkId) return false; loading = false;
+      if (b) {
+        const url = URL.createObjectURL(new Blob([b.slice(c[1], c[1] + c[2])], { type: 'audio/mpeg' })); let ok = true;
+        try { await play(url, 20000); } catch { ok = false; } URL.revokeObjectURL(url);
+        if (ok || me !== talkId) { if (me === talkId) Music.hush(false); return me === talkId; }
+      }
+    }
+    if (voices.length && (S.voice !== 'claude' || !tts)) {
       await new Promise(r => {
         const u = new SpeechSynthesisUtterance(text);
         u.voice = voices.find(v => /natural|google|o-ren|kyoko/i.test(v.name)) || voices[0];
@@ -153,8 +174,9 @@ let lit = null;
 async function readLine(el, text, say, key) {
   clearInterval(lit);
   const ws = [...el.querySelectorAll('.w')], parts = text.split(' '), total = parts.reduce((a, w) => a + beats(w), 0);
-  let i = -1, end = 0; const t0 = performance.now(), on = n => ws.forEach((w, j) => w.classList.toggle('on', j === n));
+  let i = -1, end = 0, t0 = performance.now(); const on = n => ws.forEach((w, j) => w.classList.toggle('on', j === n));
   const mine = lit = setInterval(() => {
+    if (loading) { t0 = performance.now(); return; } // the words light up with the voice, not before it
     const len = playing?.duration > 0 && isFinite(playing.duration) ? playing.duration * 1000 : total * 185;
     if (performance.now() - t0 >= end && i < ws.length - 1) { i++; end += beats(parts[i]) / total * len; on(i); }
   }, 40);
@@ -164,7 +186,7 @@ async function readLine(el, text, say, key) {
 
 /* ---------- screens ---------- */
 let view = 'home', arg = {}, screens = {}, act = {}, keys = null;
-const UNDER = { hira: 'moji', kata: 'moji', kanji: 'moji', math: 'more', map: 'more', art: 'more', songs: 'more', find: 'more', badges: 'more' }; // screens reached through another one go back to it
+const UNDER = { hira: 'moji', kata: 'moji', kanji: 'moji', math: 'more', map: 'more', art: 'more', songs: 'more', find: 'more', badges: 'more', parent: 'more' }; // screens reached through another one go back to it
 const head = (t, to = UNDER[view] || 'home') => (arg.node && (to = 'home'), `<header><button data-a="go" data-v="${to}" aria-label="もどる">${I(to === 'home' ? 'home' : 'back')}</button><h1>${markup(t)}</h1></header>`);
 function show(enter = '') { keys = null; app.innerHTML = `<main class="${enter}">${screens[view]()}</main>`; }
 function go(v, a = {}) {
@@ -279,9 +301,9 @@ act.pocket = async (v, el) => {
   const n = Object.values(S.pocket).reduce((a, b) => a + b, 0), says = `ポケットに ${n}こ！`, b = bubble(el, f[1], says); setTimeout(() => b.remove(), 3600);
   el.classList.add('got'); setTimeout(() => el.remove(), 700); try { Music.fx('coin', sound()); } catch {}
   const me = talkId; Music.hush(true); await wait(650); if (me !== talkId || view !== 'home') return;
-  await speak(f[1] + '。' + says);
+  if (await speak(f[1])) await speak(says);
 };
-act.look = v => { const f = FINDS.find(x => x[0] === v); tap(); speak(`${f[1]}、${S.pocket[v]}こ`); };
+act.look = async v => { const f = FINDS.find(x => x[0] === v); tap(); if (await speak(f[1])) speak(S.pocket[v] + 'こ'); };
 act.poke = async (v, el) => {
   const [name, fx, says] = POKE[v].split('|'); hush();
   el.classList.remove('poked'); void el.getBoundingClientRect(); el.classList.add('poked'); setTimeout(() => el.classList.remove('poked'), 800);
@@ -392,7 +414,7 @@ screens.shelf = () => { const can = STORIES.map((_, i) => landOpen(i)); return h
 /* the letters, and everything else that is not on the short top menu */
 const shelfOf = (t, list) => head(t) + `<div class="wrap levels">${list.map(([v, img, n]) => `<button class="card" data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b class="glyph">${img}</b>`}<span>${n}</span></button>`).join('')}</div>`;
 screens.moji = () => shelfOf('もじ', [['hira', 'あ', 'ひらがな'], ['kata', 'ア', 'カタカナ'], ['kanji', '山', 'かんじ']]);
-screens.more = () => shelfOf('もっと', [['songs', '1f3b5', 'うた'], ['art', '1f3a8', 'おえかき'], ['math', 'one', 'かず'], ['map', '1f5fe', 'ちず'], ['find', '1f50d', 'さがそう'], ['badges', '1f3c5', 'バッジ']]);
+screens.more = () => shelfOf('もっと', [['songs', '1f3b5', 'うた'], ['art', '1f3a8', 'おえかき'], ['math', 'one', 'かず'], ['map', '1f5fe', 'ちず'], ['find', '1f50d', 'さがそう'], ['badges', '1f3c5', 'バッジ'], ['parent', '1f511', 'Grown-ups']]);
 
 /* Reading an old story again builds speed. Every second day he plays, and whenever today's land is finished, Ichigo-san offers the one he has not read for longest. */
 const daysAgo = d => d ? Math.round((new Date(today()) - new Date(d)) / 864e5) : 99;
@@ -407,7 +429,7 @@ act.reread = id => { tap(); go('story', { s: STORIES.find(s => s.id === id), p: 
 act.story = id => { tap(); go('story', { s: STORIES.find(s => s.id === id), p: 0, w: -1 }); };
 screens.story = () => {
   if (!arg.s) arg = { s: STORIES[0], p: 0, w: -1 };
-  const { s, p } = arg, pg = s.pages[p];
+  const { s, p } = arg, pg = s.pages[p]; if (S.speaker !== 'device') pack(s.id);
   keys = { ArrowRight: act.step, ' ': act.step, ArrowLeft: act.prev, ArrowUp: act.hear, Enter: act.hear };
   return `<section class="story"><div class="stage"><button class="out" data-a="go" data-v="${arg.node ? 'home' : 'shelf'}" aria-label="もどる">${I(arg.node ? 'home' : 'back')}</button>${scene(pg, s.bg)}</div><div class="text"><p class="line">${wordsHtml(pg.t)}</p>
     <div class="bar"><button class="big sun" data-a="prev" aria-label="まえ" ${p ? '' : 'disabled'}>${I('back')}</button><button class="big sun" data-a="hear">${I('play')} きく</button>
@@ -714,7 +736,7 @@ act.hang = () => {
   const d = full.toDataURL('image/webp', .85); if (l.length >= WALL || !artSave([{ id: Date.now(), t: name, d }, ...l])) return go('museum', { full: 1, back: a });
   S.drawn[name] = (S.drawn[name] || 0) + 1; save(); go('hung', { t: name, d, w: a.mode === 'word' ? a.w : null });
   if (badgeWaiting()) return cheer('できた！', show);
-  fanfare(); wait(900).then(() => view === 'hung' && speak((name === 'じゆう' ? '' : name + '！') + 'すごい！げいじゅつかだね！'));
+  fanfare(); wait(900).then(async () => { if (view === 'hung' && (name === 'じゆう' || await speak(name)) && view === 'hung') speak('すごい！げいじゅつかだね！'); });
 };
 const framed = (x, attr = '') => `<figure class="framed" ${attr}><img src="${x.d}" alt="${x.t}"><figcaption>${x.t}</figcaption></figure>`;
 screens.hung = () => {
@@ -1006,8 +1028,8 @@ screens.parent = () => {
     <h2>Reading together</h2><p>Press “きく” to hear a page, then let T-chan read it. The space bar moves the yellow highlight one whole word at a time, so the eyes take in the word rather than single characters. Clicking any word says it. A small red わ marks each は that is read “wa”.</p>
     <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays. Missed days cost nothing. The buttons along the top are free practice and never lock. Tap anything in a story picture to hear its name.</p>
     <p style="margin-top:8px">On some days Ichigo-san offers an old story to read again (また よもう！). Rereading a story he knows is the quickest way to build speed.</p>
-    <h2>Voice</h2><p>${voices.length ? 'This computer has a Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : '. To hear the words, try Chrome or Edge, or add a Japanese voice in the computer’s speech settings.')} A family recording always plays first.</p>
-    <div class="acts" style="justify-content:flex-start;margin-top:12px">${voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーちゃん！">Test voice</button></div>
+    <h2>Voice</h2><p>${S.speaker === 'device' ? (voices.length ? 'Using this computer’s own Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : ', so nothing will be read aloud.')) : 'Using the recorded voice, the same one as the planet website. It sounds the same on every computer and phone.'} A family recording always plays first.</p>
+    <div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="ctl" data-a="speaker">${S.speaker === 'device' ? 'Use the recorded voice' : 'Use the computer’s voice instead'}</button>${S.speaker === 'device' && voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーちゃん！">Test voice</button></div>
     <h2>Review and record the stories</h2><p>Every line with its English meaning. You can record a family voice whenever you like: a recorded line replaces the computer voice, and the rest keep working. ${ready ? 'Recordings are saved privately to your account.' : 'Recordings are saved in this browser, so record on the computer T-chan plays on.'}</p>${studioList()}${note ? `<p class="note" role="status">${note}</p>` : ''}
     ${STORIES.map(s => `<details data-id="${s.id}" ${open[s.id] ? 'open' : ''}><summary>${markup(s.title)} (${s.en})</summary>${s.pages.map((p, i) => line(lineKey(s, i), p.t, p.en, p.say)).join('')}${line(s.id + '-ask', s.talk.ask, s.talk.en + ' (conversation question)', s.talk.say)}</details>`).join('')}
     <h2>Songs</h2><p>The tune plays and each sound lights up on its own note, so singing slows long words down and joins them up. The page plays the melody only; there is no singing voice. Tap a line to hear it spoken, or record it sung by family.</p>
@@ -1022,9 +1044,10 @@ screens.parent = () => {
 };
 app.addEventListener('toggle', e => { if (e.target.dataset?.id) open[e.target.dataset.id] = e.target.open; }, true);
 const redraw = () => { if (view === 'studio') return show(); if (view === 'parent') { const y = scrollY; show(); scrollTo(0, y); } };
+act.speaker = () => { S.speaker = S.speaker === 'device' ? '' : 'device'; hush(); save(); redraw(); };
 act.voice = () => { S.voice = S.voice === 'claude' ? 'computer' : 'claude'; save(); redraw(); };
 act.all = () => { S.all = !S.all; save(); redraw(); };
-act.reset = () => { if (!confirmReset) { confirmReset = true; redraw(); return; } confirmReset = false; S = { ...fresh(), epoch: Date.now(), voice: S.voice }; markDay(); save(); redraw(); };
+act.reset = () => { if (!confirmReset) { confirmReset = true; redraw(); return; } confirmReset = false; S = { ...fresh(), epoch: Date.now(), voice: S.voice, speaker: S.speaker }; markDay(); save(); redraw(); };
 act.demo = (v, el) => speak(el.dataset.s, v);
 act.unrec = async v => { try { await voiceCol.doc(v).delete(); delete recs[v]; note = ''; } catch { note = 'That recording could not be deleted. Please try again.'; } redraw(); };
 function stopRec(drop) { if (!rec) return; rec.drop = drop; clearTimeout(rec.t); if (rec.mr.state !== 'inactive') rec.mr.stop(); }

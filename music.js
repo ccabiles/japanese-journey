@@ -103,6 +103,7 @@ const Music = (() => {
 
   const run = (c, o, list, v, len = .18, gap = .1, type = 'triangle') => list.forEach((f, i) => note(c, o, f, c.currentTime + i * gap, len, v, type));
   const FX = {
+    thump: (c, o, t) => note(c, o, 150, t, .16, .32, 'sine', 65),
     pop: (c, o, t) => note(c, o, 380, t, .12, .22, 'sine', 900),
     boing: (c, o, t) => { note(c, o, 170, t, .3, .26, 'triangle', 520); note(c, o, 480, t + .16, .22, .14, 'triangle', 260); },
     snip: (c, o, t) => [0, .2].forEach(q => { puff(c, o, t + q, .04, 4200, .3); puff(c, o, t + q + .06, .05, 6200, .35); }),

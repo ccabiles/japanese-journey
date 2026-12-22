@@ -13,14 +13,14 @@ const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</s
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, music: true, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
@@ -204,8 +204,8 @@ LANDS.forEach((l, li) => {
 });
 const nodeAt = () => { const i = NODES.findIndex(n => !S.path[n.id]); return i < 0 ? NODES.length - 1 : i; };
 const nodeOpen = i => S.path[NODES[i].id] || S.all || (i === nodeAt() && NODES[i].li < openStories());
-const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
-const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
+const face = n => ({ words: '<b>ことば</b>', kana: `<b>${n.l.kana[0] ? 'ア' : 'あ'}</b>`, story: `<img src="${src(n.l.s.pic)}" alt="">`, kanji: `<b>${n.l.kanji[0]}</b>`, math: `<img src="${src({ where: 'ichigo', koe: '1f438', rhythm: '1f941' }[n.l.math] || 'one')}" alt="">`, song: '<img src="img/1f3b5.webp" alt="">', talk: '<img src="img/1f4ac.webp" alt="">' })[n.k];
+const label = n => ({ words: 'ことば', kana: n.l.kana[0] ? 'カタカナ' : 'ひらがな', story: 'おはなし', kanji: 'かんじ', song: 'うた', math: { where: 'ばしょ', koe: 'どうぶつの こえ', rhythm: 'リズムよみ' }[n.l.math] || 'かず', talk: 'おしゃべり' })[n.k];
 screens.home = () => {
   const cur = nodeAt(), at = NODES[cur], from = arg.from ? NODES.find(n => n.id === arg.from) : at;
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
@@ -303,7 +303,7 @@ act.node = i => {
   if (n.k === 'words') { const v = LEVELS[l.words[0]]; go('blend', { node: n.id, l: v, n: 0, j: 0, list: weigh(v.words.slice(l.words[1], l.words[2]), w => S.words[w[0]]).slice(0, 5) }); }
   if (n.k === 'kana') { const k = l.kana[0]; go('kanaquiz', { node: n.id, k, n: 0, list: weigh([...l.kana[1]], c => S.kana[k ? toKata(c) : c]).slice(0, 5) }); setTimeout(act.askkana, 250); }
   if (n.k === 'song') go('sing', { node: n.id, s: SONGS.find(x => x.id === l.song) });
-  if (n.k === 'math') startMath(l.math, n.id);
+  if (n.k === 'math') l.math === 'rhythm' ? startRhythm(LEVELS[l.words[0]].words.slice(l.words[1], l.words[2]), n.id) : startMath(l.math, n.id);
   if (n.k === 'story') go('story', { node: n.id, s: l.s, p: 0, w: -1 });
   if (n.k === 'kanji') { // this land's kanji twice, plus up to two from earlier lands
     const fresh2 = [...l.kanji], old = shuffle([...LANDS.slice(0, n.li).map(x => x.kanji).join('')]).slice(0, 2);
@@ -374,7 +374,7 @@ act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
-screens.words = () => head('ことば') + `<div class="wrap levels">${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
+screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
 act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: weigh(l.words, w => S.words[w[0]]).slice(0, 5), j: 0 }); };
 // Unread and often-missed items come first.
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
@@ -394,6 +394,58 @@ act.match = async (v, el) => {
   a.busy = 1; el.classList.add('good'); yay(); mark('words', w, true); await wait(350); if (arg !== a) return; await speak(w); await wait(350);
   if (arg !== a) return; a.busy = 0; a.o = null; a.j = 0; a.miss = 0; if (++a.n < a.list.length) show(); else finish('ことばが よめたね！', 'words');
 };
+
+/* rhythm reading: one tap for each beat, first one by one, then to a beat, then fast. っ ー and ん are beats too. It cannot be failed. */
+const morae = w => w.match(/.[ゃゅょャュョァィゥェォ]?/g);
+const SPEEDS = [['1f422', 'ゆっくり', 0], ['1f407', 'リズムで', 640], ['1f685', 'はやく！', 360]];
+const SCALE5 = [262, 294, 330, 392, 440, 523, 587, 659];
+function startRhythm(words, node) {
+  const list = weigh(words.filter(w => w[0].length > 1 && morae(w[0]).length <= 7), w => S.beat[w[0]] ? { ok: S.beat[w[0]], miss: 0 } : null).slice(0, 4).sort((a, b) => a[0].length - b[0].length);
+  go('rhythm', { node, list, n: 0, r: 0, i: 0, hits: [] });
+}
+act.rhythmgo = () => { tap(); startRhythm(LEVELS.filter((l, i) => levelOpen(i)).flatMap(l => l.words)); };
+screens.rhythm = () => {
+  if (!arg.list) { view = 'words'; return screens.words(); }
+  const [w, c] = arg.list[arg.n], gap = SPEEDS[arg.r][2]; keys = { ' ': beat, Enter: beat };
+  return head('リズムよみ', 'words') + `<div class="wrap game rhythm"><span class="dots">${arg.list.map((_, i) => `<i class="${i < arg.n ? 'star' : i === arg.n ? 'on' : ''}"></i>`).join('')}</span>
+    <div class="speeds">${SPEEDS.map(([p, t], i) => `<span class="${i === arg.r ? 'on' : i < arg.r ? 'did' : ''}"><img src="${src(p)}" alt="">${t}</span>`).join('')}</div>
+    <div class="beats r${arg.r}">${morae(w).map(t => `<b class="${/[っッ]/.test(t) ? 'rest' : ''}">${t}</b>`).join('')}<i class="ball"></i></div>
+    <div class="band"><div class="who">${meSvg('clap')}</div><button class="drum ${gap ? 'pulse' : ''}" style="--b:${gap}ms" data-beat aria-label="たいこ"><img src="img/1f941.webp" alt="" draggable="false"></button><div class="prize">${pics(c)}</div></div>
+    <p class="cue">${['たいこを たたいて、 1つずつ よもう！', 'ボールと いっしょに！', 'もっと はやく！'][arg.r]}</p></div>`;
+};
+const lightBeat = i => {
+  const ts = [...document.querySelectorAll('.beats b')], t = ts[i], ball = $('.ball'); if (!t) return;
+  ts.forEach((x, j) => { x.classList.toggle('on', j === i); if (j < i) x.classList.add('past'); });
+  ball.style.left = t.offsetLeft + t.offsetWidth / 2 + 'px'; ball.style.top = t.offsetTop + 'px'; ball.classList.remove('hopping'); void ball.offsetWidth; ball.classList.add('hopping');
+};
+const beatSound = i => { const rest = $(`.beats b:nth-child(${i + 1})`)?.classList.contains('rest'); try { Music.fx('thump', sound()); } catch {} if (!rest) tone([[SCALE5[i % 8] * (arg.r === 2 ? 1.26 : 1), 0, .22]]); };
+// The first tap starts the ball. After that it hops by itself, and taps close to a hop earn a star.
+function beat() {
+  if (view !== 'rhythm' || arg.rest || !$('.drum') || $('.pop')) return; const a = arg, n = morae(a.list[a.n][0]).length, gap = SPEEDS[a.r][2], d = $('.drum');
+  d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit'); $('.who').classList.toggle('up');
+  if (!gap) { lightBeat(a.i); beatSound(a.i); a.hits[a.i] = 1; star(a.i); if (++a.i >= n) endRound(650); return; }
+  const now = performance.now();
+  if (!a.t0) {
+    a.t0 = now; d.classList.remove('pulse'); lightBeat(0); beatSound(0); a.hits[0] = 1; star(0);
+    const hop = i => { a.hop = setTimeout(() => { if (arg !== a || view !== 'rhythm') return; if (i >= n) return endRound(200); lightBeat(i); if (!a.hits[i]) beatSound(i); hop(i + 1); }, Math.max(0, a.t0 + i * gap - performance.now())); };
+    return hop(1);
+  }
+  const x = (now - a.t0) / gap, i = Math.round(x);
+  if (i > 0 && i < n && !a.hits[i] && Math.abs(x - i) < .42) { a.hits[i] = 1; star(i); if (x < i) beatSound(i); }
+}
+const star = i => $(`.beats b:nth-child(${i + 1})`)?.classList.add('star');
+async function endRound(ms) {
+  const a = arg, [w] = a.list[a.n], n = morae(w).length, good = a.r && a.hits.filter(Boolean).length / n >= .7; a.rest = 1;
+  await wait(ms); if (arg !== a) return;
+  document.querySelectorAll('.beats b').forEach(b => b.classList.remove('on')); $('.ball').classList.add('gone');
+  const cue = t => { $('.cue').textContent = t; };
+  if (a.r < 2) { cue(good ? 'ぴったり！' : 'いいね！'); tone([[659, 0], [880, .1, .25]]); await wait(900); if (arg !== a) return; Object.assign(a, { r: a.r + 1, i: 0, hits: [], t0: 0, rest: 0 }); return show(); }
+  // All together now: the tiles close up, the word is spoken, and the picture appears.
+  $('.beats').classList.add('joined'); $('.prize').classList.add('show'); cue(good ? 'ぴったり！ よめたね！' : 'よめたね！'); yay();
+  S.beat[w] = (S.beat[w] || 0) + 1; save(); await wait(500); if (arg !== a) return; await speak(w); await wait(900); if (arg !== a) return;
+  if (++a.n >= a.list.length) return finish('リズムで よめたね！', 'words');
+  Object.assign(a, { r: 0, i: 0, hits: [], t0: 0, rest: 0 }); show();
+}
 
 /* kana */
 // The whole chart lies sideways: one column for each family of sounds, each with its own color. が is the color of か, because they are the same letters with dots.
@@ -626,6 +678,10 @@ document.addEventListener('keydown', e => {
   const typing = document.activeElement?.closest?.('button,summary') && (e.key === ' ' || e.key === 'Enter') && !$('.line');
   if (!typing && keys?.[e.key]) { e.preventDefault(); if (!e.repeat) keys[e.key](); }
 });
+// The drum answers the moment it is pressed. A click with no pointer (from the keyboard) counts too.
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-beat]')) beat(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-beat]')) e.preventDefault(); }); // keeps the space bar free for drumming
+document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest('[data-beat]')) beat(); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'home'; if (h !== view) go(h); });
 const start = d => {
   markDay(); const v = d?.view || location.hash.slice(1) || 'start';

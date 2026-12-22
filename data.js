@@ -351,6 +351,7 @@ const BADGES = [
   ['kanji', 'かんじ はかせ', '26f0', s => got(s.kanji) >= 6, 'Got 6 different kanji right'],
   ['talk', 'おしゃべり じょうず', '1f4ac', s => Object.keys(s.talk).length >= 4, 'Had four different conversations'],
   ['find', 'まちの たんてい', '1f50d', s => Object.keys(s.found).length >= 3, 'Found three signs around town'],
+  ['rhythm', 'リズム めいじん', '1f941', s => Object.keys(s.beat).length >= 12, 'Read 12 different words to the beat'],
   ['poke', 'たんけんか', '1f98b', s => Object.keys(s.poked).length >= 20, 'Tapped 20 different things along the path'],
   ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)']
 ];
@@ -362,20 +363,20 @@ const LANDS = [
   { story: 'kazu', song: 'wan', color: '#ffe9a6', words: [4, 0, 6], kana: [0, 'いこりけにまほたなお'], kanji: '一二四', math: 'add' },
   { story: 'iro', color: '#d9c8f0', words: [8, 0, 7], kana: [0, 'ばびぶべぼぱぴぷぺぽ'], kanji: '赤青', math: 'shape' },
   { story: 'doko', song: 'ichigo', color: '#ffd3da', words: [5, 0, 6], kana: [0, 'るろつうらちてそわれ'], kanji: '上下中', math: 'where' },
-  { story: 'dansu', song: 'dansu', color: '#ffc9b8', words: [11, 0, 11], kana: [0, 'あたかひざおしりみめ'], kanji: '足目耳', math: 'where' },
+  { story: 'dansu', song: 'dansu', color: '#ffc9b8', words: [11, 0, 11], kana: [0, 'あたかひざおしりみめ'], kanji: '足目耳', math: 'rhythm' },
   { story: 'densha', song: 'densha', color: '#d3ebbd', words: [0, 4, 8], kana: [1, 'あいうえおかきくけこ'], kanji: '口人' },
   { story: 'korokoro', color: '#c9e7c4', words: [7, 0, 6], kana: [1, 'ぱぴぷぺぽばびぶべぼ'], kanji: '車', math: 'count', scene: 'youchien' },
-  { story: 'inu', song: 'chocho', color: '#a5d584', words: [1, 0, 4], kana: [1, 'さしすせそたちつてと'], kanji: '犬', math: 'shape', scene: 'park' },
+  { story: 'inu', song: 'chocho', color: '#a5d584', words: [1, 0, 4], kana: [1, 'さしすせそたちつてと'], kanji: '犬', math: 'rhythm', scene: 'park' },
   { story: 'bike', color: '#ffe680', words: [7, 0, 7], kana: [1, 'ばいくびゆぬたそつし'], kanji: '黄', math: 'shape' },
   { story: 'zoo', color: '#cfe39a', words: [12, 0, 14], kana: [0, 'ぞきりんさるかめとら'], kanji: '鳥虫', math: 'koe' },
   { story: 'pan', color: '#ffd08a', words: [1, 4, 8], kana: [1, 'なにぬねのはひふへほ'], kanji: '三五', math: 'count', scene: 'store' },
-  { story: 'ryouri', song: 'onigiri', color: '#f9c9a8', words: [6, 0, 6], kana: [0, 'がぎぐげござじずぜぞ'], kanji: '手七', math: 'where' },
+  { story: 'ryouri', song: 'onigiri', color: '#f9c9a8', words: [6, 0, 6], kana: [0, 'がぎぐげござじずぜぞ'], kanji: '手七', math: 'rhythm' },
   { story: 'oyatsu', color: '#ffc4d0', words: [13, 0, 14], kana: [0, 'おやつりんごもぐたべ'], kanji: '大小', math: 'count' },
   { story: 'yama', color: '#86bf72', words: [2, 0, 4], kana: [1, 'まみむめもやゆよ'], kanji: '山日' },
   { story: 'tsuki', color: '#274a7c', words: [2, 4, 8], kana: [1, 'らりるれろわん'], kanji: '月六', math: 'times' },
   { story: 'jump', color: '#8fd0ee', words: [3, 0, 5], kana: [1, 'だでどがぎぐげごじず'], kanji: '右左', math: 'add' },
   { story: 'yuki', color: '#eef7fb', words: [3, 0, 8], kana: [1, 'がぎぐげござじずぜぞばびぶべぼぱぴぷぺぽ'], kanji: '木雨火', scene: 'home' },
-  { story: 'kisetsu', color: '#ffd6e2', words: [9, 0, 10], kana: [0, 'ひしくへふみゆよもや'], kanji: '花雪', math: 'count' },
+  { story: 'kisetsu', color: '#ffd6e2', words: [9, 0, 10], kana: [0, 'ひしくへふみゆよもや'], kanji: '花雪', math: 'rhythm' },
   { story: 'sekai', color: '#a9dcd6', words: [10, 0, 7], kana: [1, 'しつそんのぬふわねめ'], kanji: '海島', math: 'times' }
 ];
 BADGES.push(

@@ -348,3 +348,15 @@ main.enter{animation:enter .28s ease-out}@keyframes enter{from{opacity:0}}main.o
 @media(max-width:1000px){.places{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:8px}.places::-webkit-scrollbar{display:none}.places button{flex:0 0 74px;font-size:13px}}
 /* the short menu fits one row on every screen */
 @media(max-width:1000px){.places{overflow:visible;justify-content:center}.places button{flex:1 1 0;min-width:0;font-size:clamp(10px,2.9vw,16px)}}@media(max-width:760px){.places{gap:5px;padding:6px}.places img{width:34px;height:34px}.places b{font-size:30px;line-height:34px}}
+
+/* まねっこ: say it and compare */
+.mic{background:#2a8fb8;box-shadow:0 5px 0 #17607e;padding:12px 20px}
+.mane{gap:16px}.maneword{display:grid;justify-items:center;gap:6px}.maneword .pics img{height:120px;width:auto}.maneword .line{margin:0;font-size:52px}
+.maneword.long{width:min(100%,860px)}.maneword.long .stage{width:min(100%,430px);height:auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden}.maneword.long .line{font-size:clamp(26px,3.4vw,38px)}
+.pair{display:flex;gap:18px;justify-content:center}.pair button{background:var(--paper);border-radius:24px;padding:10px 20px;width:200px;display:grid;justify-items:center;gap:4px;font-size:20px;box-shadow:0 5px 0 #0002;border:4px solid transparent}
+.pair img,.pair button>svg{height:84px;width:auto;max-width:120px;overflow:visible}.pair button>svg.i{height:auto}.pair .on{border-color:var(--sun);transform:translateY(-4px)}.pair [disabled]{opacity:.45}.pair span .i{width:18px;height:18px}
+.mane .acts{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.rec{position:relative;--v:0;width:96px;height:96px}.rec::before{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 calc(var(--v)*34px) #e2432c55}.rec b{width:34px;height:34px;border-radius:7px;background:#fff}
+@media(max-width:760px){.maneword .line{font-size:40px}.pair{gap:10px}.pair button{width:auto;flex:1;padding:8px;font-size:16px}.pair img,.pair button>svg{height:62px}}
+@media(max-width:760px){.story .bar{gap:10px}.story .bar .big{font-size:20px;padding:10px 16px}.story .bar .dots{order:9;flex-basis:100%;justify-content:center}}
+@media(min-width:761px){.maneword.long .stage{width:min(100%,430px,46vh)}.mane:has(.long){gap:10px}.mane:has(.long) .pair :is(img,button>svg:not(.i)){height:58px}.mane:has(.long) .rec{width:80px;height:80px}.mane:has(.long) .cue{font-size:22px}}
+@media(max-width:760px){.story .bar .big{font-size:18px;padding:10px 13px}.story .bar{gap:8px}}

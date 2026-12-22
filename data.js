@@ -495,7 +495,8 @@ const BADGES = [
   ['days', '5にち あそんだ', '2600', s => s.days.length >= 5, 'Played on five different days (they need not be in a row)'],
   ['clock', 'とけい はかせ', 'tokei', s => s.math?.clock?.ok >= 10, 'Read the clock correctly 10 times'],
   ['tenki', 'てんき はかせ', '1f324', s => s.math?.tenki?.ok >= 10, 'Got the weather right 10 times'],
-  ['pocket', 'ポケット パンパン', 'donguri', s => Object.values(s.pocket || {}).reduce((a, b) => a + b, 0) >= 10, 'Put 10 acorns and stones in his pocket']
+  ['pocket', 'ポケット パンパン', 'donguri', s => Object.values(s.pocket || {}).reduce((a, b) => a + b, 0) >= 10, 'Put 10 acorns and stones in his pocket'],
+  ['mane', 'まねっこ めいじん', '1f3a4', s => Object.values(s.mane || {}).reduce((a, b) => a + b, 0) >= 10, 'Said 10 words or story pages aloud and listened back']
 ];
 
 // The adventure path: one land per story. Each land is a short run of steps, in order.

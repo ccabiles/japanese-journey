@@ -7,20 +7,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const toKata = s => s.replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
 const toHira = s => s.replace(/[ァ-ン]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const ico = { home: 'M4 14L15 4l11 10M7 12v14h16V12', play: 'M5 11v8h5l7 6V5l-7 6zM22 10q4 5 0 10', next: 'M6 15h18m-8-8l8 8-8 8', back: 'M24 15H6m8-8l-8 8 8 8', star: 'M15 4l3.400 7 7.600 1-5.500 5.300 1.400 7.700L15 21.300 8.100 25l1.400-7.700L4 12l7.600-1z', ok: 'M5 16l7 7L25 7', again: 'M25 15a10 10 0 1 1-3-7m3-4v6h-6' };
+const ico = { mic: 'M15 4a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4zM7 14a8 8 0 0 0 16 0M15 22v4M11 26h8', home: 'M4 14L15 4l11 10M7 12v14h16V12', play: 'M5 11v8h5l7 6V5l-7 6zM22 10q4 5 0 10', next: 'M6 15h18m-8-8l8 8-8 8', back: 'M24 15H6m8-8l-8 8 8 8', star: 'M15 4l3.400 7 7.600 1-5.500 5.300 1.400 7.700L15 21.300 8.100 25l1.400-7.700L4 12l7.600-1z', ok: 'M5 16l7 7L25 7', again: 'M25 15a10 10 0 1 1-3-7m3-4v6h-6' };
 const I = n => `<svg class="i" viewBox="0 0 30 30" aria-hidden="true"><path d="${ico[n]}"/></svg>`;
 const pics = c => { if (c[0] === '#') return `<span class="num">${c.slice(1)}</span>`; const [id, n = 1] = c.split('*'); return `<span class="pics${n > 1 ? ' m' : ''}">${`<img src="${src(id)}" alt="">`.repeat(n)}</span>`; };
 
 /* ---------- progress ---------- */
 const KEY = 'tsan-yomu-v1';
-const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, again: {}, last: {}, known: {}, later: {}, bonus: 0, pocket: {}, picked: {}, log: {}, music: true, all: false, voice: 'computer' });
+const fresh = () => ({ epoch: 0, days: [], read: {}, words: {}, kana: {}, kanji: {}, talk: {}, found: {}, path: {}, math: {}, sung: {}, badges: {}, look: {}, poked: {}, beat: {}, rolled: {}, seen: {}, pref: {}, drawn: {}, again: {}, last: {}, known: {}, later: {}, bonus: 0, pocket: {}, picked: {}, mane: {}, log: {}, music: true, all: false, voice: 'computer' });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // Progress only grows, so two copies combine by taking the larger count of each thing.
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return { ...fresh(), ...(a.epoch > b.epoch ? a : b) };
   const o = { ...fresh(), ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
-  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn', 'again', 'known', 'later', 'pocket', 'picked']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
+  for (const k of ['read', 'talk', 'found', 'path', 'sung', 'poked', 'beat', 'rolled', 'seen', 'drawn', 'again', 'known', 'later', 'pocket', 'picked', 'mane']) { o[k] = { ...b[k] }; for (const i in a[k]) o[k][i] = Math.max(a[k][i], o[k][i] || 0); }
   for (const k of ['words', 'kana', 'kanji', 'math', 'pref']) { o[k] = { ...b[k] }; for (const i in a[k]) { const v = o[k][i] || { ok: 0, miss: 0 }; o[k][i] = { ok: Math.max(v.ok, a[k][i].ok), miss: Math.max(v.miss, a[k][i].miss) }; } }
   o.look = Object.keys(a.look || {}).length ? a.look : b.look || {};
   o.badges = { ...a.badges, ...b.badges };
@@ -181,7 +181,7 @@ async function readLine(el, text, say, key) {
     if (performance.now() - t0 >= end && i < ws.length - 1) { i++; end += beats(parts[i]) / total * len; on(i); }
   }, 40);
   const done = await speak(say, key);
-  clearInterval(mine); if (done) on(-1);
+  clearInterval(mine); if (done) on(-1); return done;
 }
 
 /* ---------- screens ---------- */
@@ -191,6 +191,7 @@ const head = (t, to = UNDER[view] || 'home') => (arg.node && (to = 'home'), `<he
 function show(enter = '') { keys = null; app.innerHTML = `<main class="${enter}">${screens[view]()}</main>`; }
 function go(v, a = {}) {
   if (rec) stopRec(true);
+  stopMine(true);
   stopSong();
   hush(); clearInterval(lit); view = screens[v] ? v : 'home'; arg = a; if (view === 'home') arg.fresh = 1; show(view === 'story' ? 'openbook' : 'enter'); scrollTo(0, 0); Music.hush(false); if (view !== 'home') Music.stop(); tuneSoon();
   const h = view === 'home' || view === 'start' ? '' : view; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
@@ -432,7 +433,7 @@ screens.story = () => {
   const { s, p } = arg, pg = s.pages[p]; if (S.speaker !== 'device') pack(s.id);
   keys = { ArrowRight: act.step, ' ': act.step, ArrowLeft: act.prev, ArrowUp: act.hear, Enter: act.hear };
   return `<section class="story"><div class="stage"><button class="out" data-a="go" data-v="${arg.node ? 'home' : 'shelf'}" aria-label="もどる">${I(arg.node ? 'home' : 'back')}</button>${scene(pg, s.bg)}</div><div class="text"><p class="line">${wordsHtml(pg.t)}</p>
-    <div class="bar"><button class="big sun" data-a="prev" aria-label="まえ" ${p ? '' : 'disabled'}>${I('back')}</button><button class="big sun" data-a="hear">${I('play')} きく</button>
+    <div class="bar"><button class="big sun" data-a="prev" aria-label="まえ" ${p ? '' : 'disabled'}>${I('back')}</button><button class="big sun" data-a="hear">${I('play')} きく</button>${canRecord ? `<button class="big mic" data-a="manepage" aria-label="まねっこ">${I('mic')}</button>` : ''}
     <span class="dots">${s.pages.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</span><button class="big" data-a="turn">つぎ ${I('next')}</button></div></div></section>`;
 };
 act.hear = () => { arg.w = -1; const { s, p } = arg, pg = s.pages[p]; readLine($('.line'), pg.t, pg.say, lineKey(s, p)); };
@@ -467,7 +468,57 @@ act.askhear = () => speak(arg.s.talk.say, arg.s.id + '-ask');
 act.chatted = () => { const id = arg.s.id; S.read[id] = (S.read[id] || 0) + 1; S.last[id] = today(); diary('r', id); if (arg.again) { S.again[today()] = 1; S.talk['story-' + id] = 1; save(); hush(); return finish('すらすら よめたね！', 'home'); } S.talk['story-' + id] = 1; save(); hush(); finish('ぜんぶ よめたね！', 'shelf'); };
 
 /* word blending */
-screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="tenki"><img src="${src(GAMES.tenki[1])}" alt=""><small>${GAMES.tenki[0]}</small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
+screens.words = () => head('ことば') + `<div class="wrap levels"><button class="card" data-a="rhythmgo"><img src="img/1f941.webp" alt=""><small>リズムよみ</small></button><button class="card" data-a="marblego"><img src="img/bidama.svg" alt=""><small>ことば ころころ</small></button><button class="card" data-a="go" data-v="coaster"><img src="img/1f3a2.webp" alt=""><small>コースを つくろう</small></button>${canRecord ? '<button class="card" data-a="manego"><img src="img/1f3a4.webp" alt=""><small>まねっこ</small></button>' : ''}${LEVELS.map((l, i) => { const n = l.words.filter(w => S.words[w[0]]?.ok).length; return `<button class="card" data-a="blend" data-v="${i}" ${levelOpen(i) ? '' : 'disabled'}><img src="${src(l.words[0][1])}" alt="">${l.free ? '' : `<span>レベル ${i + 1}</span>`}<small>${l.name}</small><span class="track"><i style="width:${n / l.words.length * 100}%"></i></span></button>`; }).join('')}<button class="card" data-a="mathgo" data-v="where"><img src="img/ichigo.svg" alt=""><small><span>${markup(GAMES.where[0])}</span></small></button><button class="card" data-a="mathgo" data-v="tenki"><img src="${src(GAMES.tenki[1])}" alt=""><small>${GAMES.tenki[0]}</small></button><button class="card" data-a="mathgo" data-v="koe"><img src="${src(GAMES.koe[1])}" alt=""><small>${GAMES.koe[0]}</small></button></div>`;
+/* まねっこ: hear a word or a page, say it, then hear the two one after the other. No right or wrong, and his voice stays in this page's memory: it is never saved or sent. */
+const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+let mine = null; // the recording under way
+const forgetMine = () => { if (arg.url) URL.revokeObjectURL(arg.url); arg.url = null; };
+function stopMine(drop) { const m = mine; if (!m) return; if (drop) m.drop = 1; m.off = 1; if (m.mr?.state === 'recording') m.mr.stop(); }
+const maneWords = () => weigh(LEVELS.filter((l, i) => levelOpen(i)).flatMap(l => l.words), w => S.mane[w[0]] && { ok: S.mane[w[0]], miss: 0 }).slice(0, 5).map(([w, c]) => ({ t: w, say: w, c }));
+act.manego = () => { tap(); go('mane', { list: maneWords(), n: 0 }); act.model(); };
+act.manepage = () => { tap(); const a = arg, p = a.s.pages[a.p]; go('mane', { list: [{ t: p.t, say: p.say, key: lineKey(a.s, a.p), p }], n: 0, story: { s: a.s, p: a.p, w: -1, node: a.node, again: a.again } }); act.model(); };
+act.maneback = () => { tap(); const b = arg.story; forgetMine(); go(b ? 'story' : 'words', b || {}); };
+screens.mane = () => {
+  if (!arg.list) { view = 'words'; return screens.words(); }
+  const a = arg, x = a.list[a.n], last = a.n === a.list.length - 1, on = a.state === 'rec', busy = a.state === 'ask';
+  keys = { ' ': act.mane, Enter: () => a.url && !on && act.manenext(), ArrowUp: act.model, ArrowRight: () => a.url && !on && act.manenext() };
+  return `<header><button data-a="maneback" aria-label="もどる">${I('back')}</button><h1>まねっこ</h1></header><div class="wrap game mane">${a.list.length > 1 ? `<span class="dots">${a.list.map((_, i) => `<i class="${i < a.n ? 'star' : i === a.n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+    <div class="maneword${x.p ? ' long' : ''}">${x.p ? `<div class="stage">${scene(x.p, a.story.s.bg)}</div>` : pics(x.c)}<p class="line">${wordsHtml(x.t)}</p></div>
+    <div class="pair"><button data-a="model" ${on ? 'disabled' : ''}><img src="img/ichigo.svg" alt=""><span>${I('play')} おてほん</span></button><button data-a="mineplay" ${a.url && !on ? '' : 'disabled'}>${meSvg('wave', 'talk')}<span>${I('play')} きみの こえ</span></button></div>
+    <div class="acts"><button class="speaker rec${on ? ' on' : ''}" data-a="mane" ${busy ? 'disabled' : ''} aria-label="${on ? 'とめる' : 'ろくおん'}">${on ? '<b></b>' : I('mic')}</button>${a.url && !on ? `<button class="big sun" data-a="both">${I('again')} くらべる</button><button class="big" data-a="manenext">${last ? `${I('ok')} できた！` : `つぎ ${I('next')}`}</button>` : ''}</div>
+    <p class="cue" role="status">${a.oops === 'quiet' ? 'きこえなかったよ。 もういちど！' : a.oops ? '<span lang="en">Grown-ups: the microphone is off. Allow it for this page in the browser, then press the button again.</span>' : on ? 'どうぞ！ おわったら おしてね。' : a.url ? 'ふたつの こえを きいて みよう！' : 'きいてから、 マイクを おして いってみよう！'}</p></div>`;
+};
+const glow = who => { document.querySelectorAll('.pair button').forEach((b, i) => b.classList.toggle('on', i === who)); };
+// Each returns false when something else was pressed meanwhile.
+async function sayModel() { const a = arg, x = a.list[a.n]; glow(0); const ok = x.p ? await readLine($('.line'), x.t, x.say, x.key) : await speak(x.say); if (ok && arg === a) glow(-1); return ok && arg === a; }
+async function sayMine() { const a = arg; hush(); clearInterval(lit); glow(1); const me = talkId; try { await play(a.url, 25000); } catch {} if (me !== talkId || arg !== a) return false; playing = null; glow(-1); return true; }
+act.model = () => { if (!mine) return sayModel(); };
+act.mineplay = () => { if (!mine && arg.url) return sayMine(); };
+act.both = async () => { const a = arg; if (mine || !a.url) return; if (await sayModel()) { await wait(350); if (arg === a && !mine) await sayMine(); } };
+act.manenext = () => { const a = arg; tap(); hush(); forgetMine(); if (++a.n < a.list.length) { a.state = a.oops = null; show(); act.model(); } else if (a.story) { a.n--; act.maneback(); } else finish('まねっこ できたね！', 'words'); };
+act.mane = async () => {
+  if (mine) return mine.mr ? stopMine() : 0; const a = arg, x = a.list[a.n], m = mine = {}; hush(); clearInterval(lit); a.oops = null; a.state = 'ask'; show();
+  let st, tick; const done = () => { clearInterval(tick); st?.getTracks().forEach(t => t.stop()); if (mine === m) mine = null; };
+  try {
+    st = await navigator.mediaDevices.getUserMedia({ audio: true }); if (m.off || arg !== a) { done(); return; }
+    const mr = m.mr = new MediaRecorder(st), bits = [], c = sound(), ear = c.createAnalyser(), from = c.createMediaStreamSource(st), buf = new Float32Array(ear.fftSize = 1024); from.connect(ear);
+    let loud = 0, quietAt = 0, floor = .02; const t0 = performance.now(), most = x.p ? Math.min(20000, 6000 + x.say.length * 450) : 6000;
+    mr.ondataavailable = e => bits.push(e.data);
+    mr.onstop = async () => {
+      from.disconnect(); done(); if (m.drop || arg !== a) return; a.state = null;
+      if (loud < 3) { a.oops = 'quiet'; return show(); }
+      forgetMine(); a.url = URL.createObjectURL(new Blob(bits, { type: mr.mimeType })); S.mane[x.p ? x.key : x.say] = (S.mane[x.p ? x.key : x.say] || 0) + 1; save(); show(); await wait(250);
+      if (arg === a && !mine && await sayMine()) { await wait(350); if (arg === a && !mine) sayModel(); }
+    };
+    mr.start(); a.state = 'rec'; show();
+    tick = setInterval(() => { // the ring grows with his voice; two quiet seconds after he has spoken end it, and a slow reader can pause between sounds
+      ear.getFloatTimeDomainData(buf); const v = Math.sqrt(buf.reduce((s, y) => s + y * y, 0) / buf.length), now = performance.now(); if (now - t0 < 200) floor = Math.min(.05, Math.max(.012, v * 2.2));
+      $('.rec')?.style.setProperty('--v', Math.min(1, v * 7).toFixed(2)); if (v > floor) { loud++; quietAt = now; }
+      if (now - t0 > most || loud > 3 && now - quietAt > (x.p ? 2600 : 1700) || !loud && now - t0 > 6000) stopMine();
+    }, 60);
+  } catch { done(); if (arg === a) { a.state = null; a.oops = 'off'; show(); } }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && mine) { const a = arg; stopMine(true); a.state = null; if (view === 'mane') show(); } });
 act.blend = i => { tap(); const l = LEVELS[+i]; go('blend', { l, n: 0, list: weigh(l.words, w => S.words[w[0]]).slice(0, 5), j: 0 }); };
 // Unread and often-missed items come first.
 const weigh = (a, f) => shuffle(a).sort((x, y) => { const v = k => { const r = f(k); return r ? r.ok - r.miss * 1.5 : -1; }; return v(x) - v(y); });
@@ -1037,6 +1088,7 @@ screens.parent = () => {
     <h2>What the badges and signs mean</h2><details data-id="b" ${open.b ? 'open' : ''}><summary>Badges</summary>${BADGES.map(b => `<div class="ln"><div><b>${b[1]}</b>${b[4]}</div><div>${S.badges[b[0]] ? 'Earned ' + S.badges[b[0]] : ''}</div></div>`).join('')}</details>
     <details data-id="m" ${open.m ? 'open' : ''}><summary>Signs to find around town</summary>${MISSIONS.map(m => `<div class="ln"><div><b>${m[1]}</b>${m[4]}</div></div>`).join('')}</details>
     <details data-id="jp" ${open.jp ? 'open' : ''}><summary>The 47 prefectures</summary>${PREF.map(p => `<div class="ln"><div><b>${p[2]} ${p[1]}</b>${p[5]}<br>${p[6]}</div></div>`).join('')}</details>
+    <h2>Listen and compare (まねっこ)</h2><p>The microphone button is in ことば and on every story page. He hears the line, says it, then hears both voices one after the other. Nothing is marked right or wrong, so you can listen together and try again. His voice is not saved or sent anywhere, and it is gone when he moves on. The browser asks to use the microphone the first time.</p>
     <h2>Drawings</h2><p>Finished drawings hang in the museum (おえかき → びじゅつかん), up to 40 of them. They stay in this browser only and are never sent anywhere. On a trackpad, らくらくペン draws without holding the button: click once to start a line and once to stop.</p>
     ${placeBox()}
     <h2>Settings</h2><div class="acts" style="justify-content:flex-start"><button class="ctl alt" data-a="all">${S.all ? 'Go back to one new land a day' : 'Open every land, story and level now'}</button><button class="ctl ${confirmReset ? 'rec' : 'alt'}" data-a="reset">${confirmReset ? 'Press again to erase progress' : 'Start progress over'}</button></div>

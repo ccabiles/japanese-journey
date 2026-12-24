@@ -83,6 +83,8 @@ const lineKey = (s, i) => `${s.id}-${i}${s.pages[i].v || ''}`;
 // One land opens for each day he plays. A land that was added to the game behind him is always open and never holds him up.
 const rank = li => LANDS.slice(0, li).filter(l => !S.later[l.story]).length;
 const landOpen = li => S.all || li < LANDS.length && !!S.later[LANDS[li].story] || rank(li) < Math.max(1, S.days.length) + (S.bonus || 0);
+// One new land opens a day. "もっと あそぶ" opens the next one now, and S.flow (Grown-ups) does so every time.
+const openLand = li => { if (landOpen(li)) return; S.bonus = Math.max(S.bonus || 0, rank(li) + 1 - Math.max(1, S.days.length)); save(); };
 const levelOpen = i => S.all || i === 0 || LEVELS[i].free || LEVELS[i - 1].words.filter(w => S.words[w[0]]?.ok).length >= NEED;
 
 /* ---------- sound ---------- */
@@ -259,7 +261,7 @@ screens.home = () => {
   const place = (v, img, t) => `<button data-a="go" data-v="${v}">${img.length > 2 ? `<img src="${src(img)}" alt="">` : `<b>${img}</b>`}<span>${t}</span></button>`;
   const line = a => a.map((n, i) => i ? `C${a[i - 1].x} ${a[i - 1].y + 60} ${n.x} ${n.y - 60} ${n.x} ${n.y}` : `M${n.x} ${n.y}`).join('');
   const pal = ITEMS.find(x => x[0] === S.look.with);
-  arg.cur = cur; const waiting = !landOpen(at.li) && !S.path[at.id], memo = oldStory(waiting);
+  arg.cur = cur; if (S.flow && !S.path[at.id]) openLand(at.li); const waiting = !landOpen(at.li) && !S.path[at.id], memo = oldStory(waiting);
   keys = { ' ': act.walkon, Enter: act.walkon };
   setTimeout(() => {
     const t = $('.walker'); if (!t) return;
@@ -278,7 +280,7 @@ screens.home = () => {
       <h2>${markup(l.s.title)}${S.path[l.story + '-end'] ? `<em>${I('star')}</em>` : S.later[l.story] ? '<i class="fresh">あたらしい！</i>' : ''}</h2></div>`).join('')}
     <svg class="road" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l, i) => { const a = NODES.findIndex(n => n.li === i), b = NODES.findLastIndex(n => n.li === i); return roadArt(line(NODES.slice(a, b + 2)), SCENERY[l.story].road); }).join('')}<path d="${line(NODES.slice(0, cur + 1))}" stroke="#8a5a00" stroke-width="20"/><path d="${line(NODES.slice(0, cur + 1))}" stroke="#ffcb1f" stroke-width="14"/><path class="march" d="${line(NODES.slice(0, cur + 1))}" stroke="#fff" stroke-width="6" stroke-dasharray="0 26"/></svg>
     ${NODES.map((n, i) => `<button class="node ${S.path[n.id] ? 'done' : i === cur && !waiting ? 'now' : ''}" style="left:${n.x}%;top:${n.y}px" data-a="node" data-n="${n.id}" data-v="${i}" aria-label="${n.l.s.title.replace('^', '')} ${label(n)}" ${nodeOpen(i) ? '' : 'disabled'}>${face(n)}</button>`).join('')}
-    <div class="walker" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p>' : ''}</div></section>
+    <div class="walker${from.x > 60 ? ' atright' : ''}" style="left:${from.x}%;top:${from.y}px"><button class="me" data-a="go" data-v="kigae" aria-label="きせかえ">${meSvg(waiting ? 'wave' : 'peace')}</button>${pal ? palArt(pal) : ''}${waiting ? '<p>また あした！</p><button class="more-play" data-a="goon">もっと あそぶ！</button>' : ''}</div></section>
   ${memo ? `<button class="memo" data-a="reread" data-v="${memo.id}"><img src="img/ichigo.svg" alt=""><span class="cov"><img src="${src(memo.pic)}" alt=""></span><b>また よもう！</b></button>` : ''}
   <button class="tunes-btn ${S.music ? '' : 'off'}" data-a="music" aria-pressed="${S.music}" aria-label="おんがく"><img src="img/1f3b5.webp" alt=""></button>
   <div class="grown"><button data-a="go" data-v="parent">Grown-ups</button></div>`;
@@ -1077,7 +1079,7 @@ screens.parent = () => {
     <p class="note">${tricky.length ? `Worth practicing together: <b style="font-family:var(--kana);font-size:22px">${tricky.map(esc).join('、 ')}</b>. The games bring these back sooner.` : 'Characters and words T-chan finds tricky will be listed here.'}</p>
     <p style="margin-top:12px">${{ ok: 'Progress is saved to your Claude account.', wait: 'Connecting to saved progress…', none: 'Progress is saved in this browser only, because account saving is not available here.', fail: 'Progress is saved in this browser. Saving to your account did not work this time.' }[cloud]}</p>
     <h2>Reading together</h2><p>Press “きく” to hear a page, then let T-chan read it. The space bar moves the yellow highlight one whole word at a time, so the eyes take in the word rather than single characters. Clicking any word says it. A small red わ marks each は that is read “wa”.</p>
-    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays. Missed days cost nothing. The buttons along the top are free practice and never lock. Tap anything in a story picture to hear its name.</p>
+    <p style="margin-top:8px">The path has ${LANDS.length} lands. Each step opens the next, and one new land and story opens on each day T-chan plays, or sooner if he presses もっと あそぶ. Missed days cost nothing. The buttons along the top are free practice and never lock. Tap anything in a story picture to hear its name.</p>
     <p style="margin-top:8px">On some days Ichigo-san offers an old story to read again (また よもう！). Rereading a story he knows is the quickest way to build speed.</p>
     <h2>Voice</h2><p>${S.speaker === 'device' ? (voices.length ? 'Using this computer’s own Japanese voice.' : 'This browser has no Japanese voice' + (tts ? ', so Claude’s voice reads instead.' : ', so nothing will be read aloud.')) : 'Using the recorded voice, the same one as the planet website. It sounds the same on every computer and phone.'} A family recording always plays first.</p>
     <div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="ctl" data-a="speaker">${S.speaker === 'device' ? 'Use the recorded voice' : 'Use the computer’s voice instead'}</button>${S.speaker === 'device' && voices.length && tts ? `<button class="ctl" data-a="voice">Using ${S.voice === 'claude' ? 'Claude’s' : 'the computer’s'} voice. Switch</button>` : ''}<button class="ctl alt" data-a="sound" data-v="こんにちは、ティーちゃん！">Test voice</button></div>
@@ -1091,15 +1093,17 @@ screens.parent = () => {
     <h2>Listen and compare (まねっこ)</h2><p>The microphone button is in ことば and on every story page. He hears the line, says it, then hears both voices one after the other. Nothing is marked right or wrong, so you can listen together and try again. His voice is not saved or sent anywhere, and it is gone when he moves on. The browser asks to use the microphone the first time.</p>
     <h2>Drawings</h2><p>Finished drawings hang in the museum (おえかき → びじゅつかん), up to 40 of them. They stay in this browser only and are never sent anywhere. On a trackpad, らくらくペン draws without holding the button: click once to start a line and once to stop.</p>
     ${placeBox()}
-    <h2>Settings</h2><div class="acts" style="justify-content:flex-start"><button class="ctl alt" data-a="all">${S.all ? 'Go back to one new land a day' : 'Open every land, story and level now'}</button><button class="ctl ${confirmReset ? 'rec' : 'alt'}" data-a="reset">${confirmReset ? 'Press again to erase progress' : 'Start progress over'}</button></div>
+    <h2>Settings</h2><p>${S.flow ? 'The path keeps going: each land opens as soon as the one before it is finished.' : 'One new land opens each day he plays. When he reaches the end of today’s, he sees “また あした” (see you tomorrow) and a もっと あそぶ (play more) button that opens the next land right away.'}</p><div class="acts" style="justify-content:flex-start"><button class="ctl alt" data-a="flow">${S.flow ? 'Pause after one new land a day' : 'Let the path keep going without stopping'}</button><button class="ctl alt" data-a="all">${S.all ? 'Go back to opening lands in order' : 'Open every land, story and level now'}</button><button class="ctl ${confirmReset ? 'rec' : 'alt'}" data-a="reset">${confirmReset ? 'Press again to erase progress' : 'Start progress over'}</button></div>
     <p style="margin-top:30px;font-size:14px">Small 3D pictures: Fluent Emoji, © Microsoft Corporation, MIT License. Map of Japan: based on MapSVG and @svg-maps/japan, CC BY 4.0, simplified.</p></div>`;
 };
 app.addEventListener('toggle', e => { if (e.target.dataset?.id) open[e.target.dataset.id] = e.target.open; }, true);
 const redraw = () => { if (view === 'studio') return show(); if (view === 'parent') { const y = scrollY; show(); scrollTo(0, y); } };
 act.speaker = () => { S.speaker = S.speaker === 'device' ? '' : 'device'; hush(); save(); redraw(); };
 act.voice = () => { S.voice = S.voice === 'claude' ? 'computer' : 'claude'; save(); redraw(); };
+act.flow = () => { S.flow = !S.flow; save(); redraw(); };
+act.goon = () => { yay(); openLand(NODES[nodeAt()].li); go('home', { from: arg.from }); };
 act.all = () => { S.all = !S.all; save(); redraw(); };
-act.reset = () => { if (!confirmReset) { confirmReset = true; redraw(); return; } confirmReset = false; S = { ...fresh(), epoch: Date.now(), voice: S.voice, speaker: S.speaker }; markDay(); save(); redraw(); };
+act.reset = () => { if (!confirmReset) { confirmReset = true; redraw(); return; } confirmReset = false; S = { ...fresh(), epoch: Date.now(), voice: S.voice, speaker: S.speaker, flow: S.flow }; markDay(); save(); redraw(); };
 act.demo = (v, el) => speak(el.dataset.s, v);
 act.unrec = async v => { try { await voiceCol.doc(v).delete(); delete recs[v]; note = ''; } catch { note = 'That recording could not be deleted. Please try again.'; } redraw(); };
 function stopRec(drop) { if (!rec) return; rec.drop = drop; clearTimeout(rec.t); if (rec.mr.state !== 'inactive') rec.mr.stop(); }
